@@ -96,6 +96,16 @@ export const hasLocalAdminSession = (req) => {
   }
 };
 
+// JWT iat has one-second precision, so compare in whole seconds: the token
+// handed out in the same second as the change must stay valid.
+export const isTokenRevoked = (decoded, user) => {
+  if (!user?.passwordChangedAt) return false;
+  const changedAt = Math.floor(
+    new Date(user.passwordChangedAt).getTime() / 1000,
+  );
+  return typeof decoded?.iat !== 'number' || decoded.iat < changedAt;
+};
+
 export const verifyToken = async (req) => {
   const token = getRequestToken(req);
   if (!token) {
@@ -115,6 +125,9 @@ export const verifyToken = async (req) => {
   const user = await User.findById(decoded.userId).select('-passwordHash');
   if (!user || !user.isActive) {
     throw new AuthError('Invalid token or user not found');
+  }
+  if (isTokenRevoked(decoded, user)) {
+    throw new AuthError('Session ended after a password change');
   }
 
   return user;
