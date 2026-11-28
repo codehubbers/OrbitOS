@@ -422,3 +422,40 @@ body {
 .custom-scrollbar-contrast::-webkit-scrollbar-thumb:hover {
   background: #d1d5db !important;
 }
+
+/* Settings: category pages slide in softly (#143) */
+@keyframes settings-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-page-in {
+  animation: settings-page-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-page-in {
+    animation: none;
+  }
+}
+
+/* The Settings sidebar scrolls on short windows without a visible bar */
+.settings-nav {
+  scrollbar-width: none;
+}
+
+.settings-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Settings search has its own clear button */
+.settings-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
