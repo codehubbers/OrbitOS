@@ -1,12 +1,12 @@
 // src/context/SettingsContext.js
 
 import { createContext, useContext, useState, useEffect } from 'react';
+import { fetchSession } from '@/lib/session';
 
 // A list of your default wallpapers located in /public/backgrounds
 const defaultWallpapers = [
   '/backgrounds/orbit-default.jpg',
   '/backgrounds/orbit-default1.jpg',
-  
 ];
 
 // Ensure the context is created
@@ -26,18 +26,16 @@ export function SettingsProvider({ children }) {
     // Save locally first
     localStorage.setItem('orbitos_wallpaper', newWallpaper);
     setWallpaper(newWallpaper);
-    
+
     // Save to server
     try {
-      const response = await fetch('/api/auth/me');
-      if (response.ok) {
-        const { user } = await response.json();
-        
+      const { ok, user } = await fetchSession({ forceRefresh: true });
+      if (ok && user) {
         const updatedPreferences = {
           ...user.preferences,
-          wallpaper: newWallpaper
+          wallpaper: newWallpaper,
         };
-        
+
         await fetch('/api/users/preferences', {
           method: 'PUT',
           headers: {
