@@ -1,24 +1,25 @@
-## Description
-Please include a summary of the change.
+<!-- Thanks for contributing! Keep this short and delete anything that doesn't apply.
+     New here? Read CONTRIBUTING.md, and ask anything on Discord: https://discord.gg/NW2YZACf4k -->
 
-## Related Issue
-Fixes 
+Closes #
 
-## Type of change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Breaking change
-- [ ] Documentation update
+## What and why
 
-## How Has This Been Tested?
-- [ ] Unit tests
-- [ ] Integration tests
-- [ ] Manual testing
+<!-- What does this change, and why? One or two paragraphs is plenty. -->
+
+## How I tested it
+
+<!-- Tests you added or ran, and what you checked by hand. -->
+
+## Screenshots
+
+<!-- Needed for UI changes: before/after, or a short video. Delete for non-UI changes. -->
 
 ## Checklist
-- [ ] I have read the CONTRIBUTING guidelines
-- [ ] Tests added or updated
-- [ ] Documentation updated
 
-## Screenshots/Videos
-Please provide screenshots or videos if UI has been updated.
+- [ ] I read [CONTRIBUTING.md](https://github.com/codehubbers/OrbitOS/blob/main/CONTRIBUTING.md)
+- [ ] Commits follow `type(scope): summary`, for example `fix(calculator): keep history after reload`
+- [ ] Tests added or updated, and `npm test` passes
+- [ ] `npx prettier --check` passes on the files I changed
+- [ ] Screenshots attached for UI changes
+- [ ] CI is green

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Questions and help on Discord
+    url: https://discord.gg/NW2YZACf4k
+    about: Ask questions, get help with setup, pair up with others, or talk an idea through before opening an issue.
+  - name: 🌐 Try the live demo
+    url: https://orbitos.codehubbers.com
+    about: Check whether something still happens on the latest deployed version.

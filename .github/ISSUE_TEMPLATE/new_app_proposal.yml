@@ -1,0 +1,69 @@
+name: 🧩 New app proposal
+description: Propose a new app for the OrbitOS desktop.
+title: 'New app: '
+labels: ['new-app', 'enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Apps are what make OrbitOS feel like a real desktop. Tell us what you'd like to build or see.
+        Existing apps to look at: Notes, Calculator, Music Player and Weather in `src/pages/apps/`, registered in `src/system/services/AppRegistry.js`.
+
+  - type: input
+    id: name
+    attributes:
+      label: App name
+      placeholder: Paint
+    validations:
+      required: true
+
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What is it for?
+      description: Who would use it, and what can they do with it?
+      placeholder: A simple drawing app with brush, eraser, colours and save to My Files.
+    validations:
+      required: true
+
+  - type: textarea
+    id: mockup
+    attributes:
+      label: Mockup or sketch
+      description: A screenshot, sketch or link to a similar app. A rough drawing is fine.
+
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Does it need the backend?
+      options:
+        - No, it works fully in the browser
+        - Yes, it saves to the user's files or preferences
+        - Yes, it needs a new API route or model
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: data
+    attributes:
+      label: Data it needs
+      description: What it stores or reads, and where (localStorage, My Files, preferences, an external API).
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: ✅ Tasks
+      value: |
+        - [ ] App page in `src/pages/apps/`
+        - [ ] Register it in the AppRegistry with an icon
+        - [ ] Works in light, dark and high-contrast themes
+        - [ ] Tests for the main behaviour
+
+  - type: checkboxes
+    id: content
+    attributes:
+      label: Original content
+      options:
+        - label: The app and its assets are original or properly licensed (no copied games, music or artwork).
+          required: true

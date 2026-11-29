@@ -1,0 +1,76 @@
+name: ✨ Feature request
+description: Propose a new feature, app or improvement for OrbitOS.
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issues that get picked up fastest follow this shape: what and why, the technical details, where to look, a task list, and how we'll know it's done.
+        Good examples: [#127 Music Player playlist](https://github.com/codehubbers/OrbitOS/issues/127), [#154 favicon](https://github.com/codehubbers/OrbitOS/issues/154), [#151 contributing guide](https://github.com/codehubbers/OrbitOS/issues/151).
+        Want to talk an idea through first? Join us on [Discord](https://discord.gg/NW2YZACf4k).
+
+  - type: textarea
+    id: overview
+    attributes:
+      label: 🧭 Overview (what & why)
+      description: What should change, and why does it matter to people using OrbitOS?
+      placeholder: |
+        OrbitOS has no favicon, so the browser tab shows the default icon. That makes the site hard to spot among other tabs and looks unfinished when shared.
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical
+    attributes:
+      label: 🔧 Technical details
+      description: How it could work. Current state, suggested approach, constraints. Suggestions, not a spec.
+      placeholder: |
+        - Store `{ trackIds, currentIndex, volume }` in the user's preferences via `PUT /api/users/preferences`.
+        - Save only file ids, rebuild the list from `GET /api/files?meta=1` on load.
+
+  - type: textarea
+    id: where
+    attributes:
+      label: 📁 Where to look in the code
+      placeholder: |
+        - `src/context/MusicContext.js`
+        - `src/models/User.js`
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: ✅ Tasks
+      description: A checklist someone can work through.
+      value: |
+        - [ ]
+        - [ ]
+        - [ ] Tests for the new behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 🎯 Acceptance criteria
+      description: How a reviewer will know it's done.
+      placeholder: |
+        - Reloading keeps the playlist and settings.
+        - A deleted file is dropped quietly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tips
+    attributes:
+      label: 💡 Tips to get started
+      description: Optional. Pointers for a first-time contributor.
+
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Rough difficulty
+      options:
+        - Easy (good first issue)
+        - Medium
+        - Hard
+        - Not sure
