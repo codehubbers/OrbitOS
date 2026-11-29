@@ -152,7 +152,7 @@ describe('LockScreen', () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
-  it('stays locked and shows an error for a too many attempts', async () => {
+  it('stays locked and shows an error for exceeding allowed attempts', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 429,

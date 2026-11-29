@@ -32,6 +32,7 @@ import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
+import { useLock } from '@/context/LockContext';
 
 const appComponents = {
   notes: NotesApp,
@@ -113,7 +114,7 @@ export default function Desktop() {
   useStartupSound();
   // Lock screen (#98): Ctrl+Alt+L locks; unlocking checks the password on
   // the server. Windows stay mounted (inert) underneath.
-  const { locked, unlock } = useLockScreen({ enabled: Boolean(user) });
+  const { locked, unlock } = useLock();
   const [appPositions, setAppPositions] = useState({});
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
 

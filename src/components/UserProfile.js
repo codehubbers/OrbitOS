@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import AvatarEditor from './AvatarEditor';
+import { useLock } from '@/context/LockContext';
 
 export default function UserProfile({ onClose, onAvatarEdit }) {
   const { user, logout } = useAuth();
-  const { theme } = useTheme();
+  const { lock } = useLock();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showLockConfirm, setShowLockConfirm] = useState(false);
 
   const handleLogout = async () => {
     await logout();
+    onClose();
+  };
+
+  const handleLock = () => {
+    lock();
     onClose();
   };
 
@@ -28,7 +33,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
 
   return (
     <AnimatePresence>
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -47,11 +52,11 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
           <div className="text-white/60 text-sm">↑</div>
         </motion.div>
 
-        <motion.div 
-          initial={{ y: "100%" }}
+        <motion.div
+          initial={{ y: '100%' }}
           animate={{ y: 0 }}
-          exit={{ y: "100%" }}
-          transition={{ type: "spring", damping: 25, stiffness: 200 }}
+          exit={{ y: '100%' }}
+          transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           className="absolute bottom-0 left-0 right-0 mx-[25%] bg-gray-900/95 backdrop-blur-xl rounded-t-3xl border-t border-l border-r border-white/20 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
@@ -71,10 +76,15 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                 <div className="relative">
                   <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center overflow-hidden">
                     {user?.avatar ? (
-                      <img src={user.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                      <img
+                        src={user.avatar}
+                        alt="Avatar"
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <span className="text-white font-semibold text-2xl">
-                        {user?.displayName?.charAt(0).toUpperCase() || user?.username?.charAt(0).toUpperCase()}
+                        {user?.displayName?.charAt(0).toUpperCase() ||
+                          user?.username?.charAt(0).toUpperCase()}
                       </span>
                     )}
                   </div>
@@ -87,7 +97,9 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                   </button>
                 </div>
                 <div>
-                  <p className="text-white font-semibold text-lg">{user?.displayName || user?.username}</p>
+                  <p className="text-white font-semibold text-lg">
+                    {user?.displayName || user?.username}
+                  </p>
                   <p className="text-gray-400">{user?.email}</p>
                 </div>
               </div>
@@ -96,28 +108,42 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                 <div className="space-y-3">
                   <div className="flex justify-between">
                     <span className="text-gray-400">Username:</span>
-                    <span className="text-white font-medium">{user?.username}</span>
+                    <span className="text-white font-medium">
+                      {user?.username}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-400">Member since:</span>
                     <span className="text-white font-medium">
-                      {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
+                      {user?.createdAt
+                        ? new Date(user.createdAt).toLocaleDateString()
+                        : 'N/A'}
                     </span>
                   </div>
                 </div>
               </div>
 
               <div className="border-t border-white/20 pt-6 space-y-3">
-                {!showLogoutConfirm ? (
-                  <button
-                    onClick={() => setShowLogoutConfirm(true)}
-                    className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors font-medium"
-                  >
-                    Sign Out
-                  </button>
-                ) : (
+                {!showLogoutConfirm && !showLockConfirm ? (
+                  <div className="flex flex-row space-x-3">
+                    <button
+                      onClick={() => setShowLockConfirm(true)}
+                      className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors font-medium"
+                    >
+                      Lock
+                    </button>
+                    <button
+                      onClick={() => setShowLogoutConfirm(true)}
+                      className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors font-medium"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : showLogoutConfirm ? (
                   <div className="space-y-3">
-                    <p className="text-gray-300 text-center">Are you sure you want to sign out?</p>
+                    <p className="text-gray-300 text-center">
+                      Are you sure you want to sign out?
+                    </p>
                     <div className="flex space-x-3">
                       <button
                         onClick={handleLogout}
@@ -133,13 +159,31 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                       </button>
                     </div>
                   </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-gray-300 text-center">
+                      Are you sure you want to lock screen?
+                    </p>
+                    <div className="flex space-x-3">
+                      <button
+                        onClick={() => handleLock()}
+                        className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors font-medium"
+                      >
+                        Yes, Lock Screen
+                      </button>
+                      <button
+                        onClick={() => setShowLockConfirm(false)}
+                        className="flex-1 py-3 px-4 bg-gray-600 hover:bg-gray-700 text-white rounded-xl transition-colors font-medium"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
           </div>
         </motion.div>
-        
-
       </motion.div>
     </AnimatePresence>
   );
