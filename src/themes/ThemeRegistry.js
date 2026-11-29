@@ -1,9 +1,7 @@
-// src/themes/ThemeRegistry.js
-
-// Import the themes from their dedicated files.
 import { lightTheme } from './lightTheme';
 import { darkTheme } from './darkTheme';
 import { highContrastTheme } from './highContrastTheme';
+
 import { nordTheme } from './nordTheme';
 import { solarizedTheme } from './solarizedTheme';
 import { draculaTheme } from './draculaTheme';
@@ -11,53 +9,138 @@ import { draculaTheme } from './draculaTheme';
 class ThemeRegistry {
   constructor() {
     this.themes = new Map();
-    this.defaultThemeId = 'light';
-    this.currentThemeId = 'light'; // Keep track of the active theme ID
 
-    // Register all available themes
+    this.defaultThemeId = 'light';
+    this.currentThemeId = this.defaultThemeId;
+
+    // Register built-in themes.
     this.register(lightTheme);
     this.register(darkTheme);
     this.register(highContrastTheme);
+
+    // Register additional color themes.
     this.register(nordTheme);
     this.register(solarizedTheme);
     this.register(draculaTheme);
 
-    // Keep your custom CSS injection
     this.injectCSS();
   }
 
   /**
-   * Adds a theme object to the registry.
-   * @param {object} theme - A theme object with a unique 'id'.
+   * Register a theme after validating its identifier.
+   *
+   * @param {object} theme
+   * @returns {boolean}
    */
   register(theme) {
-    if (theme && theme.id) {
-      this.themes.set(theme.id, theme);
-    } else {
+    if (
+      !theme ||
+      typeof theme !== 'object' ||
+      typeof theme.id !== 'string' ||
+      !theme.id.trim()
+    ) {
       console.warn('Attempted to register an invalid theme.', theme);
+      return false;
     }
-  }
 
-  // Your custom animation injector - unchanged.
-  injectCSS() {
-    if (typeof document !== 'undefined') {
-      const style = document.createElement('style');
-      style.textContent = `
-        @keyframes slideInFromRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes slideOutToRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
-        @keyframes shrinkProgress { from { width: 100%; } to { width: 0%; } }
-        .auth-form { backdrop-filter: blur(20px); background: rgba(0, 0, 0, 0.3); }
-        .auth-input:focus { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); }
-        .password-strength-weak { background: linear-gradient(90deg, #ef4444 0%, #f87171 100%); }
-        .password-strength-medium { background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%); }
-        .password-strength-strong { background: linear-gradient(90deg, #10b981 0%, #34d399 100%); }
-      `;
-      document.head.appendChild(style);
+    if (this.themes.has(theme.id)) {
+      console.warn(`Theme "${theme.id}" is already registered.`);
+      return false;
     }
+
+    this.themes.set(theme.id, theme);
+
+    return true;
   }
 
   /**
-   * Returns an array of all registered theme objects.
+   * Inject global animation and authentication styles.
+   * Avoid injecting duplicate style elements.
+   */
+  injectCSS() {
+    if (
+      typeof document === 'undefined' ||
+      document.getElementById('orbitos-theme-registry-styles')
+    ) {
+      return;
+    }
+
+    const style = document.createElement('style');
+
+    style.id = 'orbitos-theme-registry-styles';
+
+    style.textContent = `
+      @keyframes slideInFromRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideOutToRight {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+      }
+
+      @keyframes shrinkProgress {
+        from {
+          width: 100%;
+        }
+        to {
+          width: 0%;
+        }
+      }
+
+      .auth-form {
+        backdrop-filter: blur(20px);
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .auth-input:focus {
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+      }
+
+      .password-strength-weak {
+        background: linear-gradient(
+          90deg,
+          #ef4444 0%,
+          #f87171 100%
+        );
+      }
+
+      .password-strength-medium {
+        background: linear-gradient(
+          90deg,
+          #f59e0b 0%,
+          #fbbf24 100%
+        );
+      }
+
+      .password-strength-strong {
+        background: linear-gradient(
+          90deg,
+          #10b981 0%,
+          #34d399 100%
+        );
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  /**
+   * Return all registered themes.
+   *
    * @returns {Array<object>}
    */
   getAllThemes() {
@@ -65,17 +148,20 @@ class ThemeRegistry {
   }
 
   /**
-   * Retrieves a theme object by its ID.
-   * @param {string} themeId - The ID of the theme.
-   * @returns {object} The theme object.
+   * Retrieve a theme by ID.
+   * Falls back to the default theme for unknown IDs.
+   *
+   * @param {string} themeId
+   * @returns {object|undefined}
    */
   getTheme(themeId) {
     return this.themes.get(themeId) || this.themes.get(this.defaultThemeId);
   }
 
   /**
-   * Returns whether a theme is registered under the supplied ID.
-   * @param {string} themeId - The ID to look up.
+   * Check whether a theme is registered.
+   *
+   * @param {string} themeId
    * @returns {boolean}
    */
   hasTheme(themeId) {
@@ -83,24 +169,31 @@ class ThemeRegistry {
   }
 
   /**
-   * Gets the currently active theme object.
-   * @returns {object}
+   * Return the currently active theme.
+   *
+   * @returns {object|undefined}
    */
   getCurrentTheme() {
     return this.getTheme(this.currentThemeId);
   }
 
   /**
-   * Sets the active theme ID.
-   * @param {string} themeId - The ID of the theme to set.
+   * Set the active theme.
+   *
+   * @param {string} themeId
+   * @returns {boolean}
    */
   setTheme(themeId) {
-    if (this.hasTheme(themeId)) {
-      this.currentThemeId = themeId;
+    if (!this.hasTheme(themeId)) {
+      return false;
     }
+
+    this.currentThemeId = themeId;
+
+    return true;
   }
 }
 
-// Export a single instance for the whole app.
 const instance = new ThemeRegistry();
+
 export default instance;

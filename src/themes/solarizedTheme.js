@@ -1,95 +1,102 @@
 export const solarizedTheme = {
   id: 'solarized',
-  name: 'Solarized Dark',
+  name: 'Solarized Light',
 
-  desktop: 'bg-gradient-to-br from-[#002b36] via-[#073642] to-[#0b3e4a]',
+  desktop: 'bg-gradient-to-br from-[#eee8d5] to-[#fdf6e3]',
 
-  taskbar: 'bg-[#002b36]/90 backdrop-blur-lg border-t border-[#586e75]',
+  taskbar: 'bg-[#eee8d5]/90 border-t border-[#93a1a1]/50',
 
   window: {
-    bg: 'bg-[#073642]',
-    border: 'border-[#586e75]',
-    header: 'bg-[#002b36] border-b border-[#586e75]',
-    text: 'text-[#fdf6e3]',
-    content: 'text-[#fdf6e3] bg-[#073642]',
-    scrollbar: 'custom-scrollbar-dark',
+    bg: 'bg-[#fdf6e3]',
+    border: 'border-[#93a1a1]/50',
+    header: 'bg-[#eee8d5] border-b border-[#93a1a1]/50',
+    text: 'text-[#586e75]',
+    content: 'text-[#586e75] bg-[#fdf6e3]',
+    scrollbar: 'custom-scrollbar-light',
   },
 
-  startMenu: 'bg-[#073642] border border-[#586e75]',
+  startMenu: 'bg-[#fdf6e3] border border-[#93a1a1]/50',
 
-  glass: 'bg-[#073642]/70 backdrop-blur-sm border border-[#586e75]',
+  glass: 'bg-[#eee8d5]/60 backdrop-blur-sm border border-[#93a1a1]/30',
 
   text: {
-    primary: 'text-[#fdf6e3]',
-    secondary: 'text-[#93a1a1]',
-    window: 'text-[#fdf6e3]',
-    startMenu: 'text-[#fdf6e3]',
+    primary: 'text-[#073642]',
+    secondary: 'text-[#586e75]',
+    window: 'text-[#586e75]',
+    startMenu: 'text-[#073642]',
   },
 
   app: {
-    bg: 'bg-[#073642]',
-    text: 'text-[#fdf6e3]',
+    bg: 'bg-[#fdf6e3]',
+    text: 'text-[#586e75]',
 
-    input: 'bg-[#002b36] border-[#586e75] text-[#fdf6e3] placeholder-[#93a1a1]',
+    input:
+      'bg-[#fdf6e3] border-[#93a1a1]/60 text-[#586e75] placeholder-[#93a1a1]',
 
-    button:
-      'bg-[#002b36] hover:bg-[#586e75] text-[#fdf6e3] border border-[#586e75]',
+    button: 'bg-[#eee8d5] hover:bg-[#e4ddc8] text-[#586e75]',
 
-    table: 'bg-[#073642] border-[#586e75]',
-    tableHeader: 'bg-[#002b36] text-[#fdf6e3]',
-    tableCell: 'bg-[#073642] text-[#fdf6e3] border-[#586e75]',
+    table: 'bg-[#fdf6e3] border-[#93a1a1]/50',
+    tableHeader: 'bg-[#eee8d5] text-[#073642]',
+    tableCell: 'bg-[#fdf6e3] text-[#586e75] border-[#93a1a1]/40',
 
-    toolbar: 'bg-[#002b36] border-b border-[#586e75]',
+    toolbar: 'bg-[#eee8d5] border-b border-[#93a1a1]/50',
 
-    toolbarButton: 'text-[#eee8d5] hover:text-[#fdf6e3] hover:bg-[#586e75]',
+    toolbarButton: 'text-[#657b83] hover:text-[#073642] hover:bg-[#e4ddc8]',
 
-    paper_bg: 'bg-[#073642]',
-    badge: 'bg-[#586e75] text-[#fdf6e3]',
-    button_subtle_hover: 'hover:bg-[#002b36]',
+    paper_bg: 'bg-[#fdf6e3]',
+    badge: 'bg-[#eee8d5] text-[#657b83]',
+    button_subtle_hover: 'hover:bg-[#eee8d5]',
     text_subtle: 'text-[#93a1a1]',
 
-    dropdown_bg: 'bg-[#073642]/95 backdrop-blur-md border border-[#586e75]',
+    dropdown_bg: 'bg-[#fdf6e3]/95 backdrop-blur-md border border-[#93a1a1]/50',
 
-    dropdown_item_hover: 'hover:bg-[#268bd2] hover:text-white',
+    dropdown_item_hover: 'hover:bg-[#268bd2] hover:text-[#fdf6e3]',
 
-    toolbar_button_active: 'bg-[#2aa198] text-[#002b36]',
+    toolbar_button_active: 'bg-[#b3dce8] text-[#075985]',
   },
 
   calculator: {
-    bg: 'bg-gradient-to-br from-[#002b36] to-[#073642]',
+    bg: 'bg-gradient-to-br from-[#fdf6e3] to-[#eee8d5]',
 
     display:
-      'bg-[#002b36]/80 backdrop-blur-xl border border-[#586e75] shadow-2xl',
+      'bg-[#fdf6e3]/90 backdrop-blur-xl border border-[#93a1a1]/40 shadow-2xl',
 
-    displayText: 'text-[#fdf6e3]',
-    displaySubtext: 'text-[#93a1a1]',
+    displayText: 'text-[#073642]',
+    displaySubtext: 'text-[#657b83]',
 
     numberButton:
-      'bg-[#073642] hover:bg-[#586e75] active:bg-[#002b36] text-[#fdf6e3] border border-[#586e75] backdrop-blur-sm shadow-lg hover:shadow-xl',
+      'bg-[#fdf6e3]/80 hover:bg-[#eee8d5] active:bg-[#e4ddc8] text-[#586e75] border border-[#93a1a1]/40 backdrop-blur-sm shadow-lg hover:shadow-xl',
 
     operatorButton:
-      'bg-[#268bd2] hover:bg-[#2aa198] active:bg-[#1f78b4] text-white font-bold shadow-lg hover:shadow-xl border-0',
+      'bg-[#268bd2] hover:bg-[#1e78b8] active:bg-[#17679e] text-white font-bold shadow-lg hover:shadow-xl border-0',
 
     equalsButton:
-      'bg-[#cb4b16] hover:bg-[#dc322f] active:bg-[#b53f11] text-white font-bold shadow-lg hover:shadow-xl border-0',
+      'bg-[#cb4b16] hover:bg-[#b44313] active:bg-[#9f3b11] text-white font-bold shadow-lg hover:shadow-xl border-0',
 
     functionButton:
-      'bg-[#586e75] hover:bg-[#657c83] active:bg-[#465a61] text-[#fdf6e3] border border-[#657c83] backdrop-blur-sm',
+      'bg-[#eee8d5]/80 hover:bg-[#e4ddc8] active:bg-[#d8d1bd] text-[#657b83] border border-[#93a1a1]/40 backdrop-blur-sm',
 
     memoryButton:
-      'bg-[#6c71c4]/25 hover:bg-[#6c71c4]/40 active:bg-[#6c71c4]/55 text-[#d3d5ff] border border-[#6c71c4]/50 backdrop-blur-sm',
+      'bg-[#d6c9e8]/70 hover:bg-[#c9b8df] active:bg-[#b9a5d4] text-[#6c71c4] border border-[#6c71c4]/20 backdrop-blur-sm',
 
-    historyPanel: 'bg-[#002b36]/95 border border-[#586e75] shadow-xl',
-    historyTitle: 'text-[#fdf6e3]',
+    historyPanel: 'bg-[#fdf6e3]/95 border border-[#93a1a1]/50 shadow-xl',
+
+    historyTitle: 'text-[#073642]',
+
     historyMuted: 'text-[#93a1a1]',
+
     historyItem:
-      'bg-[#073642] border border-[#586e75] hover:bg-[#002b36] text-[#fdf6e3]',
-    historyItemHoverText: 'group-hover:text-[#fdf6e3]',
-    historyResult: 'text-[#2aa198]',
-    historyAction: 'text-[#93a1a1] hover:bg-[#586e75] hover:text-[#fdf6e3]',
+      'bg-[#fdf6e3]/80 border border-[#93a1a1]/40 hover:bg-[#eee8d5] text-[#586e75]',
+
+    historyItemHoverText: 'group-hover:text-[#073642]',
+
+    historyResult: 'text-[#268bd2]',
+
+    historyAction: 'text-[#93a1a1] hover:bg-[#fbe5df] hover:text-[#dc322f]',
+
     historyToggle:
-      'bg-[#002b36] border border-[#586e75] text-[#eee8d5] hover:bg-[#586e75]',
+      'bg-[#fdf6e3]/80 border border-[#93a1a1]/40 text-[#586e75] hover:bg-[#eee8d5]',
   },
 
-  notification: 'bg-[#073642] text-[#fdf6e3] border border-[#586e75]',
+  notification: 'bg-[#fdf6e3] text-[#586e75] border border-[#93a1a1]/50',
 };

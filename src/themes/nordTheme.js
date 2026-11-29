@@ -2,22 +2,22 @@ export const nordTheme = {
   id: 'nord',
   name: 'Nord',
 
-  desktop: 'bg-gradient-to-br from-[#2e3440] via-[#3b4252] to-[#434c5e]',
+  desktop: 'bg-gradient-to-br from-[#2e3440] to-[#434c5e]',
 
-  taskbar: 'bg-[#2e3440]/90 backdrop-blur-lg border-t border-[#4c566a]',
+  taskbar: 'bg-[#2e3440]/90 border-t border-[#4c566a]',
 
   window: {
     bg: 'bg-[#3b4252]',
     border: 'border-[#4c566a]',
-    header: 'bg-[#434c5e] border-b border-[#4c566a]',
+    header: 'bg-[#2e3440] border-b border-[#4c566a]',
     text: 'text-[#eceff4]',
     content: 'text-[#eceff4] bg-[#3b4252]',
     scrollbar: 'custom-scrollbar-dark',
   },
 
-  startMenu: 'bg-[#3b4252] border border-[#4c566a]',
+  startMenu: 'bg-[#2e3440] border border-[#4c566a]',
 
-  glass: 'bg-[#3b4252]/70 backdrop-blur-sm border border-[#4c566a]',
+  glass: 'bg-[#3b4252]/60 backdrop-blur-sm border border-[#4c566a]/50',
 
   text: {
     primary: 'text-[#eceff4]',
@@ -32,64 +32,70 @@ export const nordTheme = {
 
     input: 'bg-[#2e3440] border-[#4c566a] text-[#eceff4] placeholder-[#81a1c1]',
 
-    button:
-      'bg-[#434c5e] hover:bg-[#4c566a] text-[#eceff4] border border-[#4c566a]',
+    button: 'bg-[#434c5e] hover:bg-[#4c566a] text-[#eceff4]',
 
     table: 'bg-[#3b4252] border-[#4c566a]',
-    tableHeader: 'bg-[#434c5e] text-[#eceff4]',
+    tableHeader: 'bg-[#2e3440] text-[#eceff4]',
     tableCell: 'bg-[#3b4252] text-[#eceff4] border-[#4c566a]',
 
-    toolbar: 'bg-[#434c5e] border-b border-[#4c566a]',
+    toolbar: 'bg-[#2e3440] border-b border-[#4c566a]',
 
-    toolbarButton: 'text-[#d8dee9] hover:text-[#eceff4] hover:bg-[#4c566a]',
+    toolbarButton: 'text-[#d8dee9] hover:text-[#eceff4] hover:bg-[#434c5e]',
 
     paper_bg: 'bg-[#3b4252]',
-    badge: 'bg-[#4c566a] text-[#eceff4]',
+    badge: 'bg-[#434c5e] text-[#eceff4]',
     button_subtle_hover: 'hover:bg-[#434c5e]',
-    text_subtle: 'text-[#d8dee9]',
+    text_subtle: 'text-[#81a1c1]',
 
-    dropdown_bg: 'bg-[#3b4252]/95 backdrop-blur-md border border-[#4c566a]',
+    dropdown_bg: 'bg-[#2e3440]/95 backdrop-blur-md border border-[#4c566a]',
 
-    dropdown_item_hover: 'hover:bg-[#5e81ac] hover:text-white',
+    dropdown_item_hover: 'hover:bg-[#5e81ac] hover:text-[#eceff4]',
 
-    toolbar_button_active: 'bg-[#88c0d0] text-[#2e3440]',
+    toolbar_button_active: 'bg-[#5e81ac] text-[#eceff4]',
   },
 
   calculator: {
-    bg: 'bg-gradient-to-br from-[#2e3440] to-[#3b4252]',
+    bg: 'bg-gradient-to-br from-[#3b4252] to-[#2e3440]',
 
     display:
-      'bg-[#2e3440]/80 backdrop-blur-xl border border-[#4c566a] shadow-2xl',
+      'bg-[#2e3440]/90 backdrop-blur-xl border border-[#4c566a]/70 shadow-2xl',
 
     displayText: 'text-[#eceff4]',
-    displaySubtext: 'text-[#d8dee9]',
+    displaySubtext: 'text-[#81a1c1]',
 
     numberButton:
-      'bg-[#434c5e] hover:bg-[#4c566a] active:bg-[#2e3440] text-[#eceff4] border border-[#4c566a] backdrop-blur-sm shadow-lg hover:shadow-xl',
+      'bg-[#434c5e]/80 hover:bg-[#4c566a] active:bg-[#3b4252] text-[#eceff4] border border-[#4c566a] backdrop-blur-sm shadow-lg hover:shadow-xl',
 
     operatorButton:
-      'bg-[#5e81ac] hover:bg-[#81a1c1] active:bg-[#4c6a91] text-white font-bold shadow-lg hover:shadow-xl border-0',
+      'bg-[#5e81ac] hover:bg-[#81a1c1] active:bg-[#4c566a] text-[#eceff4] font-bold shadow-lg hover:shadow-xl border-0',
 
     equalsButton:
-      'bg-[#d08770] hover:bg-[#bf7461] active:bg-[#b46a58] text-white font-bold shadow-lg hover:shadow-xl border-0',
+      'bg-[#a3be8c] hover:bg-[#8fbc8f] active:bg-[#88c0d0] text-[#2e3440] font-bold shadow-lg hover:shadow-xl border-0',
 
     functionButton:
-      'bg-[#4c566a] hover:bg-[#5b667b] active:bg-[#434c5e] text-[#eceff4] border border-[#5b667b] backdrop-blur-sm',
+      'bg-[#4c566a]/70 hover:bg-[#434c5e] active:bg-[#3b4252] text-[#d8dee9] border border-[#4c566a] backdrop-blur-sm',
 
     memoryButton:
-      'bg-[#b48ead]/25 hover:bg-[#b48ead]/40 active:bg-[#b48ead]/55 text-[#e5c6df] border border-[#b48ead]/50 backdrop-blur-sm',
+      'bg-[#b48ead]/20 hover:bg-[#b48ead]/30 active:bg-[#b48ead]/40 text-[#b48ead] border border-[#b48ead]/30 backdrop-blur-sm',
 
     historyPanel: 'bg-[#2e3440]/95 border border-[#4c566a] shadow-xl',
+
     historyTitle: 'text-[#eceff4]',
-    historyMuted: 'text-[#d8dee9]',
+
+    historyMuted: 'text-[#81a1c1]',
+
     historyItem:
-      'bg-[#3b4252] border border-[#4c566a] hover:bg-[#434c5e] text-[#eceff4]',
+      'bg-[#3b4252]/80 border border-[#4c566a] hover:bg-[#434c5e] text-[#eceff4]',
+
     historyItemHoverText: 'group-hover:text-[#eceff4]',
+
     historyResult: 'text-[#88c0d0]',
-    historyAction: 'text-[#d8dee9] hover:bg-[#4c566a] hover:text-[#eceff4]',
+
+    historyAction: 'text-[#81a1c1] hover:bg-[#bf616a]/20 hover:text-[#bf616a]',
+
     historyToggle:
-      'bg-[#434c5e] border border-[#4c566a] text-[#eceff4] hover:bg-[#4c566a]',
+      'bg-[#3b4252]/80 border border-[#4c566a] text-[#d8dee9] hover:bg-[#434c5e]',
   },
 
-  notification: 'bg-[#3b4252] text-[#eceff4] border border-[#4c566a]',
+  notification: 'bg-[#2e3440] text-[#eceff4] border border-[#4c566a]',
 };
