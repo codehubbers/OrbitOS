@@ -132,7 +132,7 @@ describe('Music Player playlist persistence (#127)', () => {
     );
   });
 
-  it('saves changes debounced, merged into the existing preferences', async () => {
+  it('saves changes debounced, sending only the music key', async () => {
     const puts = mockFetch({
       preferences: { theme: 'dark', music: savedMusic() },
       files: [FILE_A, FILE_B],
@@ -158,7 +158,9 @@ describe('Music Player playlist persistence (#127)', () => {
     });
 
     expect(puts).toHaveLength(1);
-    expect(puts[0].preferences.theme).toBe('dark'); // untouched prefs kept
+    // Only the music key is sent; the API merges per key so untouched
+    // preferences (theme, weather, ...) are preserved server-side.
+    expect(Object.keys(puts[0].preferences)).toEqual(['music']);
     expect(puts[0].preferences.music).toEqual({
       trackIds: ['orbitos-theme', 'file-aaa', 'file-bbb'],
       currentIndex: 2,

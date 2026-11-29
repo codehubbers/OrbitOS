@@ -393,11 +393,14 @@ export function MusicProvider({ children }) {
         shuffle: shuffleRef.current,
         repeat: repeatRef.current,
       };
+      // Send only the music key: the preferences API merges per top-level
+      // key, so untouched preferences (theme, weather, ...) are preserved
+      // server-side and a stale local snapshot can never wipe them (#127).
       fetch('/api/users/preferences', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          preferences: { ...basePreferencesRef.current, music },
+          preferences: { music },
         }),
       })
         .then((res) => {
