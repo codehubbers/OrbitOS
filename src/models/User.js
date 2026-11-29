@@ -22,6 +22,12 @@ const userSchema = new mongoose.Schema({
     required: true,
     minlength: 6,
   },
+  // Set when the password changes. Tokens issued before it are rejected,
+  // so changing the password signs out every other session.
+  passwordChangedAt: {
+    type: Date,
+    default: null,
+  },
   displayName: {
     type: String,
     trim: true,
