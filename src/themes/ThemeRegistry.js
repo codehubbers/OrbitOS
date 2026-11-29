@@ -4,6 +4,9 @@
 import { lightTheme } from './lightTheme';
 import { darkTheme } from './darkTheme';
 import { highContrastTheme } from './highContrastTheme';
+import { nordTheme } from './nordTheme';
+import { solarizedTheme } from './solarizedTheme';
+import { draculaTheme } from './draculaTheme';
 
 class ThemeRegistry {
   constructor() {
@@ -15,6 +18,9 @@ class ThemeRegistry {
     this.register(lightTheme);
     this.register(darkTheme);
     this.register(highContrastTheme);
+    this.register(nordTheme);
+    this.register(solarizedTheme);
+    this.register(draculaTheme);
 
     // Keep your custom CSS injection
     this.injectCSS();
@@ -68,19 +74,28 @@ class ThemeRegistry {
   }
 
   /**
+   * Returns whether a theme is registered under the supplied ID.
+   * @param {string} themeId - The ID to look up.
+   * @returns {boolean}
+   */
+  hasTheme(themeId) {
+    return this.themes.has(themeId);
+  }
+
+  /**
    * Gets the currently active theme object.
    * @returns {object}
    */
   getCurrentTheme() {
     return this.getTheme(this.currentThemeId);
   }
-  
+
   /**
    * Sets the active theme ID.
    * @param {string} themeId - The ID of the theme to set.
    */
   setTheme(themeId) {
-    if (this.themes.has(themeId)) {
+    if (this.hasTheme(themeId)) {
       this.currentThemeId = themeId;
     }
   }

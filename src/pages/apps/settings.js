@@ -107,6 +107,7 @@ export default function SettingsApp() {
             <div className="flex items-center justify-between">
               <label className="font-medium">Theme</label>
               <select
+                aria-label="Theme"
                 value={currentTheme}
                 onChange={(e) => switchTheme(e.target.value)}
                 className={`border rounded px-2 py-1 ${theme.app.input}`}

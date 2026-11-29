@@ -9,6 +9,10 @@ export function ThemeProvider({ children }) {
   const [currentTheme, setCurrentTheme] = useState('light');
 
   const switchTheme = (themeId) => {
+    if (!ThemeRegistry.hasTheme(themeId)) {
+      return;
+    }
+
     setCurrentTheme(themeId);
     ThemeRegistry.setTheme(themeId);
   };
@@ -16,7 +20,14 @@ export function ThemeProvider({ children }) {
   const theme = ThemeRegistry.getTheme(currentTheme);
 
   return (
-    <ThemeContext.Provider value={{ theme, currentTheme, switchTheme, themes: ThemeRegistry.getAllThemes() }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        currentTheme,
+        switchTheme,
+        themes: ThemeRegistry.getAllThemes(),
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
