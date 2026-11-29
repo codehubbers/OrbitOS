@@ -21,7 +21,7 @@ const separatorStyle = 'w-px h-8 bg-white/20';
 const IconDisplay = ({ icon, alt, className }) => {
   const isImagePath = icon.startsWith('/');
   return isImagePath ? (
-    <img src={icon} alt={alt} className={className} />
+    <img src={icon} alt={alt} draggable={false} className={className} />
   ) : (
     <span className={`flex items-center justify-center text-3xl ${className}`}>
       {icon}

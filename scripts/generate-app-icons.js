@@ -1,0 +1,137 @@
+// Generates the OrbitOS built-in app icon set as standalone SVGs.
+// Usage: node scripts/generate-app-icons.js   (writes to public/icons/apps)
+// To add an app: add a colour pair to PALETTE, a glyph to GLYPHS and a name
+// to NAMES, then run the script. The file name is the app id.
+// Every icon shares one tile (64x64 viewBox, 60px square, radius 14, the
+// same as the OrbitOS favicon), one lighting model (top-to-bottom gradient
+// plus a soft top highlight) and one glyph style (white, 3px strokes, round
+// caps, secondary parts at 60% white).
+const fs = require('fs');
+const path = require('path');
+
+const out = path.join(__dirname, '..', 'public', 'icons', 'apps');
+fs.mkdirSync(out, { recursive: true });
+
+const W = '#ffffff';
+const SOFT = 'rgba(255,255,255,0.6)';
+
+// [top, bottom] gradient per app: same saturation band, different hues.
+const PALETTE = {
+  notes: ['#f7c24a', '#e79a1a'],
+  browser: ['#5b86f6', '#3a5fdc'],
+  settings: ['#8a93a6', '#5c6578'],
+  appstore: ['#9476e0', '#6b4cc2'],
+  filemanager: ['#38c3b2', '#17958a'],
+  calculator: ['#f58a5c', '#dc5a33'],
+  monitor: ['#55cc84', '#2b9f5a'],
+  'music-player': ['#f2689f', '#cf3d7b'],
+  weather: ['#49bdf2', '#1f8fd1'],
+};
+
+const gear = (cx, cy, rOut, rIn, teeth) => {
+  const pts = [];
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step - Math.PI / 2;
+    const w = step * 0.22;
+    for (const [ang, r] of [
+      [a - step / 2 + w, rIn],
+      [a - w * 1.1, rOut],
+      [a + w * 1.1, rOut],
+      [a + step / 2 - w, rIn],
+    ]) {
+      pts.push(
+        `${(cx + r * Math.cos(ang)).toFixed(2)} ${(cy + r * Math.sin(ang)).toFixed(2)}`,
+      );
+    }
+  }
+  return `M ${pts.join(' L ')} Z`;
+};
+
+const GLYPHS = {
+  // A page with a folded corner and three lines of text.
+  notes: (c) => `
+    <path d="M20 14h18l8 8v26a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="${W}"/>
+    <path d="M38 14v6a2 2 0 0 0 2 2h6" fill="${SOFT}"/>
+    <path d="M23 30h17M23 36h17M23 42h11" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  // A globe: outline, a meridian and two latitude lines.
+  browser: () => `
+    <circle cx="32" cy="32" r="16" fill="none" stroke="${W}" stroke-width="3"/>
+    <ellipse cx="32" cy="32" rx="7" ry="16" fill="none" stroke="${W}" stroke-width="3"/>
+    <path d="M17 27h30M17 37h30" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>`,
+  // A gear with a hole.
+  settings: (c) => `
+    <path d="${gear(32, 32, 18, 13.5, 8)}" fill="${W}" stroke="${W}" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="6" fill="${c}"/>`,
+  // Four app tiles, one of them a plus.
+  appstore: () => `
+    <rect x="16" y="16" width="14" height="14" rx="4" fill="${W}"/>
+    <rect x="34" y="16" width="14" height="14" rx="4" fill="${W}"/>
+    <rect x="16" y="34" width="14" height="14" rx="4" fill="${W}"/>
+    <path d="M41 35v12M35 41h12" stroke="${SOFT}" stroke-width="3.5" stroke-linecap="round"/>`,
+  // A folder with a tab and a lighter front flap.
+  filemanager: () => `
+    <path d="M14 20a3 3 0 0 1 3-3h9l4 4h17a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="${SOFT}"/>
+    <path d="M14 27a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="${W}"/>`,
+  // A calculator: body, display, and a 3x3 key grid.
+  calculator: (c) => {
+    let keys = '';
+    for (let r = 0; r < 3; r++)
+      for (let k = 0; k < 3; k++)
+        keys += `<rect x="${23 + k * 7}" y="${30 + r * 7}" width="4" height="4" rx="1.2" fill="${c}"/>`;
+    return `
+    <rect x="19" y="13" width="26" height="38" rx="5" fill="${W}"/>
+    <rect x="23" y="18" width="18" height="8" rx="2" fill="${c}" fill-opacity="0.85"/>
+    ${keys}`;
+  },
+  // A screen with a pulse line, on a stand.
+  monitor: (c) => `
+    <rect x="13" y="15" width="38" height="27" rx="4" fill="${W}"/>
+    <path d="M18 30h7l3-7 5 12 3-5h10" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 49h10M32 42v7" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>`,
+  // Two beamed eighth notes.
+  'music-player': () => `
+    <path d="M27 42V20l17-4v22" fill="none" stroke="${W}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 24l17-4" stroke="${SOFT}" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="22.5" cy="43" rx="5.5" ry="4.5" fill="${W}"/>
+    <ellipse cx="39.5" cy="39" rx="5.5" ry="4.5" fill="${W}"/>`,
+  // A sun behind a cloud.
+  weather: () => `
+    <circle cx="26" cy="25" r="9" fill="#ffe08a"/>
+    <path d="M26 11v3M14.5 15.5l2 2M12 25h3M37.5 15.5l-2 2" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M24 48a8 8 0 0 1-.6-16 11 11 0 0 1 21.2-2.6A8.5 8.5 0 0 1 43 48z" fill="${W}"/>`,
+};
+
+const NAMES = {
+  notes: 'Notes',
+  browser: 'Browser',
+  settings: 'Settings',
+  appstore: 'App Store',
+  filemanager: 'File Manager',
+  calculator: 'Calculator',
+  monitor: 'System Monitor',
+  'music-player': 'Music Player',
+  weather: 'Weather',
+};
+
+for (const [id, [top, bottom]] of Object.entries(PALETTE)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="${NAMES[id]}">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${top}"/>
+      <stop offset="1" stop-color="${bottom}"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  ${GLYPHS[id](bottom).trim()}
+</svg>
+`;
+  fs.writeFileSync(path.join(out, `${id}.svg`), svg);
+}
+console.log('wrote', Object.keys(PALETTE).length, 'icons to', out);
