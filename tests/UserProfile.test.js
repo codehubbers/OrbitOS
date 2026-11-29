@@ -66,7 +66,7 @@ describe('UserProfile', () => {
     expect(
       screen.getByRole('button', { name: 'Yes, Sign Out' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 
   it('should show confirmation message before locking screen', () => {
@@ -77,10 +77,10 @@ describe('UserProfile', () => {
     expect(
       screen.getByRole('button', { name: 'Yes, Lock Screen' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 
-  it("doesn't signs out after clicking cancel button", () => {
+  it("doesn't sign out after clicking cancel button", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign Out' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(mockLogout).not.toHaveBeenCalled();
