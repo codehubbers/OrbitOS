@@ -3,8 +3,8 @@ import useLockScreen from '@/hooks/useLockScreen';
 
 const LockContext = createContext();
 
-export function LockProvider({ children, enabled = true }) {
-  const { locked, lock, unlock } = useLockScreen({ enabled });
+export function LockProvider({ children, enabled = true, idleMinutes }) {
+  const { locked, lock, unlock } = useLockScreen({ enabled, idleMinutes });
 
   return (
     <LockContext.Provider value={{ locked, lock, unlock }}>

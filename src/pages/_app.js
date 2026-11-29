@@ -14,7 +14,16 @@ import { MusicProvider } from '@/context/MusicContext';
 function LockContent({ children }) {
   const { user } = useAuth();
 
-  return <LockProvider enabled={Boolean(user)}>{children}</LockProvider>;
+  // Idle timeout from Settings → Security (#139); useLockScreen falls back
+  // to 10 minutes when the preference is unset.
+  return (
+    <LockProvider
+      enabled={Boolean(user)}
+      idleMinutes={user?.preferences?.security?.lockAfterMinutes}
+    >
+      {children}
+    </LockProvider>
+  );
 }
 
 // We will use one function for our app wrapper

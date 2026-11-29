@@ -112,7 +112,9 @@ export default function Desktop() {
   // Plays the startup sound once per session when enabled in Settings.
   useStartupSound();
   // Lock screen (#98): Ctrl+Alt+L locks; unlocking checks the password on
-  // the server. Windows stay mounted (inert) underneath.
+  // the server. Windows stay mounted (inert) underneath. The state lives in
+  // LockContext so the user menu can lock too; the idle timeout comes from
+  // Settings → Security (see LockContent in _app.js).
   const { locked, unlock } = useLock();
   const [appPositions, setAppPositions] = useState({});
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
