@@ -143,6 +143,36 @@ describe('local admin authentication', () => {
     expect(res.status).toHaveBeenCalledWith(404);
   });
 
+  describe('inside the dev compose network', () => {
+    const gatewayRequest = () => ({
+      ...localRequest(),
+      socket: { remoteAddress: '172.18.0.1' },
+      headers: { host: 'localhost:3000' },
+    });
+
+    afterEach(() => {
+      delete process.env.ORBITOS_LOCAL_ADMIN_DOCKER;
+    });
+
+    it('rejects the compose gateway address by default', () => {
+      expect(isLocalAdminRequest(gatewayRequest())).toBe(false);
+    });
+
+    it('trusts the gateway when the compose env flag is set', () => {
+      process.env.ORBITOS_LOCAL_ADMIN_DOCKER = 'true';
+      expect(isLocalAdminRequest(gatewayRequest())).toBe(true);
+    });
+
+    it('still rejects public client addresses with the flag set', () => {
+      process.env.ORBITOS_LOCAL_ADMIN_DOCKER = 'true';
+      const req = {
+        ...gatewayRequest(),
+        socket: { remoteAddress: '203.0.113.9' },
+      };
+      expect(isLocalAdminRequest(req)).toBe(false);
+    });
+  });
+
   it('disables the endpoint and existing local tokens outside development', async () => {
     const token = generateLocalAdminToken();
     process.env.NODE_ENV = 'production';

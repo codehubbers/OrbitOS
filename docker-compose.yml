@@ -29,6 +29,9 @@ services:
       # Bind mounts on macOS/Windows don't deliver file events into the
       # container, so the dev server's watcher has to poll.
       WATCHPACK_POLLING: 'true'
+      # The app is published on 127.0.0.1 only, but requests arrive from the
+      # compose gateway, not loopback — let the local admin login work.
+      ORBITOS_LOCAL_ADMIN_DOCKER: 'true'
     ports:
       - '127.0.0.1:${PORT:-3000}:3000'
     volumes:
