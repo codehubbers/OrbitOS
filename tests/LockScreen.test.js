@@ -19,6 +19,7 @@ import useLockScreen, {
   LOCK_STORAGE_KEY,
   isLockShortcut,
 } from '@/hooks/useLockScreen';
+import { LockProvider, useLock } from '@/context/LockContext';
 import { AuthError } from '@/lib/authErrors';
 import User from '@/models/User';
 
@@ -277,6 +278,26 @@ describe('LockScreen', () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
+  it('stays locked and shows an error for exceeding allowed attempts', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      json: async () => ({ error: 'Too many attempts' }),
+    });
+    const onUnlock = jest.fn();
+    render(<LockScreen user={user} onUnlock={onUnlock} />);
+
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'nope' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many attempts. Please wait and try again.',
+    );
+    expect(onUnlock).not.toHaveBeenCalled();
+  });
+
   it('shows "Too many attempts" when the real endpoint rate limits', async () => {
     // fetch goes straight to the API route, so this checks the 429 the
     // server really sends, not a hand-written one.
@@ -463,5 +484,36 @@ describe('useLockScreen idle timeout', () => {
     expect(result.current.locked).toBe(false);
     act(() => jest.advanceTimersByTime(1000));
     expect(result.current.locked).toBe(true);
+  });
+});
+
+describe('LockProvider', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window.sessionStorage.clear();
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  const withProvider =
+    (props) =>
+    ({ children }) => <LockProvider {...props}>{children}</LockProvider>;
+
+  it('passes the Settings → Security idle time to the lock', () => {
+    const { result } = renderHook(() => useLock(), {
+      wrapper: withProvider({ enabled: true, idleMinutes: 2 }),
+    });
+    act(() => jest.advanceTimersByTime(2 * 60 * 1000 - 1000));
+    expect(result.current.locked).toBe(false);
+    act(() => jest.advanceTimersByTime(1000));
+    expect(result.current.locked).toBe(true);
+  });
+
+  it('never locks on idle when the user picked "Never"', () => {
+    const { result } = renderHook(() => useLock(), {
+      wrapper: withProvider({ enabled: true, idleMinutes: 0 }),
+    });
+    act(() => jest.advanceTimersByTime(2 * 60 * 60 * 1000));
+    expect(result.current.locked).toBe(false);
   });
 });
