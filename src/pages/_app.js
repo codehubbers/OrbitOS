@@ -6,9 +6,25 @@ import { CollaborationProvider } from '@/context/CollaborationContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { NotificationProvider } from '@/system/services/NotificationRegistry';
 import { SettingsProvider } from '@/context/SettingsContext';
-import { AuthProvider } from '@/context/AuthContext';
+import { LockProvider } from '@/context/LockContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DriveProvider } from '@/context/DriveContext';
 import { MusicProvider } from '@/context/MusicContext';
+
+function LockContent({ children }) {
+  const { user } = useAuth();
+
+  // Idle timeout from Settings → Security (#139); useLockScreen falls back
+  // to 10 minutes when the preference is unset.
+  return (
+    <LockProvider
+      enabled={Boolean(user)}
+      idleMinutes={user?.preferences?.security?.lockAfterMinutes}
+    >
+      {children}
+    </LockProvider>
+  );
+}
 
 // We will use one function for our app wrapper
 export default function MyApp({ Component, pageProps }) {
@@ -16,17 +32,19 @@ export default function MyApp({ Component, pageProps }) {
     <ThemeProvider>
       <AuthProvider>
         <AppProvider>
-          <NotificationProvider>
-            <CollaborationProvider>
-              <SettingsProvider>
-                <DriveProvider>
-                  <MusicProvider>
-                    <Component {...pageProps} />
-                  </MusicProvider>
-                </DriveProvider>
-              </SettingsProvider>
-            </CollaborationProvider>
-          </NotificationProvider>
+          <LockContent>
+            <NotificationProvider>
+              <CollaborationProvider>
+                <SettingsProvider>
+                  <DriveProvider>
+                    <MusicProvider>
+                      <Component {...pageProps} />
+                    </MusicProvider>
+                  </DriveProvider>
+                </SettingsProvider>
+              </CollaborationProvider>
+            </NotificationProvider>
+          </LockContent>
         </AppProvider>
       </AuthProvider>
     </ThemeProvider>

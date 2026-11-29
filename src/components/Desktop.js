@@ -6,7 +6,6 @@ import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import useStartupSound from '@/hooks/useStartupSound';
-import useLockScreen from '@/hooks/useLockScreen';
 
 import AppIcon from './AppIcon';
 import Window from './Window';
@@ -32,6 +31,7 @@ import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
+import { useLock } from '@/context/LockContext';
 
 const appComponents = {
   notes: NotesApp,
@@ -112,12 +112,10 @@ export default function Desktop() {
   // Plays the startup sound once per session when enabled in Settings.
   useStartupSound();
   // Lock screen (#98): Ctrl+Alt+L locks; unlocking checks the password on
-  // the server. Windows stay mounted (inert) underneath. Idle timeout from
-  // Settings → Security (defaults to 10 min when the preference is unset).
-  const { locked, unlock } = useLockScreen({
-    enabled: Boolean(user),
-    idleMinutes: user?.preferences?.security?.lockAfterMinutes,
-  });
+  // the server. Windows stay mounted (inert) underneath. The state lives in
+  // LockContext so the user menu can lock too; the idle timeout comes from
+  // Settings → Security (see LockContent in _app.js).
+  const { locked, unlock } = useLock();
   const [appPositions, setAppPositions] = useState({});
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
 
