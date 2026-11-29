@@ -367,8 +367,10 @@ function SoundPage({ highlight, values, onToggle }) {
     setSaving(true);
     setError('');
     try {
+      // Send only the sound key: the preferences API merges per top-level
+      // key, and spreading a stale AuthContext snapshot would overwrite
+      // newer keys saved by other writers (#127).
       const preferences = {
-        ...user?.preferences,
         sound: { ...user?.preferences?.sound, startupSound: enabled },
       };
       const res = await fetch('/api/users/preferences', {

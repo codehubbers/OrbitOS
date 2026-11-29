@@ -44,8 +44,24 @@ async function handler(req, res) {
     return res.status(400).json({ error: 'Preferences data is required' });
   }
 
+  // Merge per top-level key instead of replacing the whole preferences
+  // document. Every client (music player, weather, wallpaper...) builds its
+  // PUT body from a snapshot that may predate another feature's save, so a
+  // full replace quietly wipes keys the writer never touched (#127). Key
+  // names are restricted so a crafted key cannot escape the preferences
+  // subdocument via dotted paths.
+  const SAFE_KEY = /^[A-Za-z0-9_-]+$/;
+  const setOps = {};
+  for (const [key, value] of Object.entries(preferences)) {
+    if (!SAFE_KEY.test(key) || key === '__proto__') continue;
+    setOps[`preferences.${key}`] = value;
+  }
+  if (Object.keys(setOps).length === 0) {
+    return res.status(400).json({ error: 'Preferences data is required' });
+  }
+
   try {
-    await User.findByIdAndUpdate(user._id, { preferences });
+    await User.findByIdAndUpdate(user._id, { $set: setOps });
     return res.json({ message: 'Preferences updated successfully' });
   } catch (error) {
     // A database hiccup isn't an auth problem: don't tell the client to sign in.
