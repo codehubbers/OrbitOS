@@ -9,7 +9,11 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import verifyPassword from '@/pages/api/auth/verify-password';
+import jwt from 'jsonwebtoken';
+import verifyPassword, {
+  UNLOCK_IP_LIMIT,
+  UNLOCK_LIMIT,
+} from '@/pages/api/auth/verify-password';
 import LockScreen from '@/components/LockScreen';
 import useLockScreen, {
   LOCK_STORAGE_KEY,
@@ -45,7 +49,21 @@ const response = () => {
   return res;
 };
 
-const post = (body) => ({ method: 'POST', body, headers: {} });
+let ipCounter = 0;
+// Each request gets its own client IP unless a test passes one, so the
+// rate-limit buckets (kept for the whole module) don't leak between tests.
+const freshIp = () => `198.51.100.${++ipCounter}`;
+// An unsigned session token is enough here: verifyToken is mocked, and the
+// limiter only reads the userId to pick a bucket.
+const tokenFor = (userId) => jwt.sign({ userId }, 'test-secret');
+
+const post = (body, { ip = freshIp(), userId } = {}) => ({
+  method: 'POST',
+  body,
+  headers: {},
+  cookies: userId ? { token: tokenFor(userId) } : {},
+  socket: { remoteAddress: ip },
+});
 
 describe('POST /api/auth/verify-password', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -114,6 +132,104 @@ describe('POST /api/auth/verify-password', () => {
   });
 });
 
+describe('verify-password rate limit', () => {
+  const wrongPassword = () =>
+    User.findById.mockResolvedValue({
+      comparePassword: jest.fn().mockResolvedValue(false),
+    });
+  const rightPassword = () =>
+    User.findById.mockResolvedValue({
+      comparePassword: jest.fn().mockResolvedValue(true),
+    });
+  const attempt = async (password, options) => {
+    const res = response();
+    await verifyPassword(post({ password }, options), res);
+    return res;
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.requireMock('@/lib/auth').hasLocalAdminSession.mockReturnValue(false);
+  });
+
+  it(`answers 429 after ${UNLOCK_LIMIT.max} wrong passwords`, async () => {
+    wrongPassword();
+    const who = { ip: freshIp(), userId: 'user-1' };
+    for (let i = 0; i < UNLOCK_LIMIT.max; i++) {
+      expect((await attempt('guess', who)).statusCode).toBe(401);
+    }
+
+    const blocked = await attempt('guess', who);
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.body.error).toBe(
+      'Too many attempts. Please wait and try again.',
+    );
+    expect(blocked.setHeader).toHaveBeenCalledWith(
+      'Retry-After',
+      expect.any(String),
+    );
+    // Blocked requests never reach bcrypt.
+    const checks = User.findById.mock.calls.length;
+    rightPassword();
+    expect((await attempt('right', who)).statusCode).toBe(429);
+    expect(User.findById.mock.calls.length).toBe(checks);
+  });
+
+  it('starts counting again after a correct password', async () => {
+    const who = { ip: freshIp(), userId: 'user-1' };
+    wrongPassword();
+    for (let i = 0; i < UNLOCK_LIMIT.max - 1; i++) {
+      await attempt('guess', who);
+    }
+    rightPassword();
+    expect((await attempt('right', who)).statusCode).toBe(200);
+
+    wrongPassword();
+    for (let i = 0; i < UNLOCK_LIMIT.max; i++) {
+      expect((await attempt('guess', who)).statusCode).toBe(401);
+    }
+  });
+
+  it("doesn't lock out another account on the same network", async () => {
+    const ip = freshIp();
+    wrongPassword();
+    for (let i = 0; i <= UNLOCK_LIMIT.max; i++) {
+      await attempt('guess', { ip, userId: 'user-1' });
+    }
+    expect((await attempt('guess', { ip, userId: 'user-1' })).statusCode).toBe(
+      429,
+    );
+
+    rightPassword();
+    expect((await attempt('right', { ip, userId: 'user-2' })).statusCode).toBe(
+      200,
+    );
+  });
+
+  it(`caps one IP at ${UNLOCK_IP_LIMIT.max} wrong passwords across sessions`, async () => {
+    const ip = freshIp();
+    wrongPassword();
+    // A few failures per session, never reaching the per-session limit.
+    for (let i = 0; i < UNLOCK_IP_LIMIT.max; i++) {
+      const userId = `user-${Math.floor(i / (UNLOCK_LIMIT.max - 1))}`;
+      expect((await attempt('guess', { ip, userId })).statusCode).toBe(401);
+    }
+    expect(
+      (await attempt('guess', { ip, userId: 'fresh-user' })).statusCode,
+    ).toBe(429);
+  });
+
+  it('never counts successful unlocks against the IP', async () => {
+    const ip = freshIp();
+    rightPassword();
+    for (let i = 0; i < UNLOCK_IP_LIMIT.max + 5; i++) {
+      expect(
+        (await attempt('right', { ip, userId: 'user-1' })).statusCode,
+      ).toBe(200);
+    }
+  });
+});
+
 describe('LockScreen', () => {
   const user = { displayName: 'Ada Lovelace', avatar: null };
 
@@ -179,6 +295,52 @@ describe('LockScreen', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Too many attempts. Please wait and try again.',
     );
+    expect(onUnlock).not.toHaveBeenCalled();
+  });
+
+  it('shows "Too many attempts" when the real endpoint rate limits', async () => {
+    // fetch goes straight to the API route, so this checks the 429 the
+    // server really sends, not a hand-written one.
+    const who = { ip: freshIp(), userId: 'user-1' };
+    User.findById.mockResolvedValue({
+      comparePassword: jest.fn().mockResolvedValue(false),
+    });
+    global.fetch = jest.fn(async (_url, options) => {
+      const res = response();
+      await verifyPassword(post(JSON.parse(options.body), who), res);
+      return {
+        ok: res.statusCode < 400,
+        status: res.statusCode,
+        json: async () => res.body,
+      };
+    });
+    const onUnlock = jest.fn();
+    render(<LockScreen user={user} onUnlock={onUnlock} />);
+
+    let tries = 0;
+    const tryPassword = async () => {
+      tries += 1;
+      fireEvent.change(screen.getByLabelText('Password'), {
+        target: { value: 'nope' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+      // Each try is done once its request was sent and the field cleared.
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledTimes(tries);
+        expect(screen.getByLabelText('Password')).toHaveValue('');
+      });
+    };
+
+    for (let i = 0; i < UNLOCK_LIMIT.max; i++) {
+      await tryPassword();
+      expect(screen.getByRole('alert')).toHaveTextContent('Wrong password');
+    }
+    await tryPassword();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Too many attempts. Please wait and try again.',
+    );
+    expect(global.fetch).toHaveBeenCalledTimes(UNLOCK_LIMIT.max + 1);
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
