@@ -6,7 +6,6 @@ import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import useStartupSound from '@/hooks/useStartupSound';
-import useLockScreen from '@/hooks/useLockScreen';
 
 import AppIcon from './AppIcon';
 import Window from './Window';

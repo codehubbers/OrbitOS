@@ -1,7 +1,7 @@
 import UserProfile from '@/components/UserProfile';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ThemeProvider } from '@/context/ThemeContext';
 
+const mockDate = new Date(2026, 10, 25);
 const mockLogout = jest.fn();
 const mockLock = jest.fn();
 const mockOnClose = jest.fn();
@@ -14,7 +14,7 @@ jest.mock('@/context/AuthContext', () => ({
     user: {
       username: 'Ada Lovelace',
       email: 'ada@test.com',
-      createdAt: new Date(2026, 10, 25),
+      createdAt: mockDate,
     },
     logout: mockLogout,
   }),
@@ -28,11 +28,7 @@ jest.mock('@/context/LockContext', () => ({
 
 describe('UserProfile', () => {
   beforeEach(() => {
-    render(
-      <ThemeProvider>
-        <UserProfile onClose={mockOnClose} onAvatarEdit={mockOnEdit} />
-      </ThemeProvider>,
-    );
+    render(<UserProfile onClose={mockOnClose} onAvatarEdit={mockOnEdit} />);
   });
 
   it('should render correctly', () => {
@@ -43,7 +39,7 @@ describe('UserProfile', () => {
     const elements = screen.getAllByText('Ada Lovelace');
     expect(elements).toHaveLength(2);
     expect(screen.getByText('ada@test.com')).toBeInTheDocument();
-    expect(screen.getByText('25/11/2026')).toBeInTheDocument();
+    expect(screen.getByText(mockDate.toLocaleDateString())).toBeInTheDocument();
     const [label, username] = elements;
     expect(label).toBeInTheDocument();
     expect(username).toBeInTheDocument();
