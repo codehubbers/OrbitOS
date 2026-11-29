@@ -74,6 +74,8 @@ const userSchema = new mongoose.Schema({
       shuffle: { type: Boolean, default: false },
       repeat: { type: String, enum: ['off', 'all', 'one'], default: 'off' },
     },
+    // UI language (#100): an i18n locale id like 'en' or 'zh-CN'.
+    language: { type: String, trim: true, maxlength: 20 },
   },
   installedApps: [
     {

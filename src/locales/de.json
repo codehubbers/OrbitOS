@@ -1,0 +1,49 @@
+{
+  "taskbar": {
+    "groups": "Gruppen",
+    "windowGroupManager": "Fenstergruppen-Verwaltung",
+    "signedInAs": "Angemeldet als {{name}}",
+    "avatarAlt": "Profilbild",
+    "selectYear": "Jahr auswählen",
+    "selectMonthYear": "Monat auswählen - {{year}}"
+  },
+  "settings": {
+    "title": "Systemeinstellungen",
+    "appearance": "Darstellung",
+    "theme": "Design",
+    "language": "Sprache",
+    "languageDescription": "Wähle die Sprache der Oberfläche",
+    "languageSaveError": "Konnte nicht in deinem Konto gespeichert werden. Die Sprache gilt nur auf diesem Gerät.",
+    "wallpaper": "Hintergrundbild",
+    "wallpaperThumbnail": "Hintergrundbild-Vorschau",
+    "integrations": "Integrationen",
+    "checkingStatus": "Status wird geprüft...",
+    "disconnect": "Trennen",
+    "connect": "Verbinden",
+    "general": "Allgemein",
+    "notifications": "Benachrichtigungen",
+    "autoSave": "Automatisches Speichern",
+    "playStartupSound": "Startsound abspielen",
+    "settingSaveError": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "display": "Anzeige",
+    "windowAnimations": "Fensteranimationen",
+    "transparencyEffects": "Transparenzeffekte",
+    "performance": "Leistung",
+    "hardwareAcceleration": "Hardwarebeschleunigung",
+    "reduceMotion": "Bewegung reduzieren",
+    "privacy": "Datenschutz",
+    "analytics": "Analyse",
+    "errorReporting": "Fehlerberichte"
+  },
+  "apps": {
+    "appstore": "App Store",
+    "browser": "Browser",
+    "calculator": "Rechner",
+    "filemanager": "Dateimanager",
+    "monitor": "Systemmonitor",
+    "music-player": "Musikplayer",
+    "notes": "Notizen",
+    "settings": "Einstellungen",
+    "weather": "Wetter"
+  }
+}

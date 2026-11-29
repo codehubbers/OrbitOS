@@ -14,6 +14,7 @@ import {
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import ChangePasswordForm from '@/components/settings/ChangePasswordForm';
 import { usePalette } from '@/components/settings/palette';
 import {
@@ -154,9 +155,54 @@ function PersonalizationPage({ highlight }) {
   const p = usePalette();
   const { currentTheme, switchTheme, themes } = useTheme();
   const { wallpaper, changeWallpaper, availableWallpapers } = useSettings();
+  const { locale, locales, setLocale, t } = useI18n();
+  const [languageSaving, setLanguageSaving] = useState(false);
+  const [languageError, setLanguageError] = useState('');
+
+  // Language picker (#100) — switches the whole UI instantly and persists
+  // the choice to the user's preferences when signed in.
+  const handleLanguageChange = async (nextLocale) => {
+    setLanguageSaving(true);
+    setLanguageError('');
+    try {
+      const saved = await setLocale(nextLocale);
+      if (!saved) setLanguageError(t('settings.languageSaveError'));
+    } finally {
+      setLanguageSaving(false);
+    }
+  };
 
   return (
     <>
+      <SettingGroup title={t('settings.language')}>
+        <SettingRow
+          id="language"
+          icon={setting('language').icon}
+          title={t('settings.language')}
+          description={t('settings.languageDescription')}
+          highlighted={highlight === 'language'}
+        >
+          <select
+            aria-label={t('settings.language')}
+            value={locale}
+            disabled={languageSaving}
+            onChange={(event) => handleLanguageChange(event.target.value)}
+            className={`rounded-lg px-2 py-1.5 text-sm ${p.input}`}
+          >
+            {locales.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </SettingRow>
+        {languageError && (
+          <p role="alert" className={`px-4 py-3 text-sm ${p.error}`}>
+            {languageError}
+          </p>
+        )}
+      </SettingGroup>
+
       <SettingGroup title="Theme">
         <SettingRow
           id="theme"
