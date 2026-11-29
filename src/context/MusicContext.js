@@ -28,6 +28,10 @@ export const DEFAULT_PLAYLIST = [
 /** Largest audio file the player will upload (stored base64 in MongoDB). */
 export const MAX_AUDIO_UPLOAD_BYTES = 8 * 1024 * 1024;
 
+/** Saves to /api/users/preferences are debounced by this much (#127), so
+ * dragging the volume slider doesn't spam the API. */
+export const MUSIC_SAVE_DEBOUNCE_MS = 2000;
+
 const REPEAT_MODES = ['off', 'all', 'one'];
 
 /** Audio mime types and extensions recognised when scanning user files. */
@@ -292,6 +296,126 @@ export function MusicProvider({ children }) {
         REPEAT_MODES[(REPEAT_MODES.indexOf(prev) + 1) % REPEAT_MODES.length],
     );
   }, []);
+
+  // --- Playlist persistence (#127) -------------------------------------
+  // Restores the playlist from the user's preferences on load and saves it
+  // back (debounced) whenever it changes. Only file ids are stored; the
+  // track list is rebuilt from /api/files?meta=1, and ids that no longer
+  // exist (deleted files) are dropped quietly.
+  const restoreStateRef = useRef('pending'); // 'pending' | 'done'
+  const basePreferencesRef = useRef(null); // null until we know the user
+  const saveTimerRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const restore = async () => {
+      try {
+        const meRes = await fetch('/api/auth/me');
+        if (!meRes.ok) return; // not signed in: keep the default playlist
+        const { user } = await meRes.json();
+        basePreferencesRef.current = user?.preferences || {};
+
+        const saved = user?.preferences?.music;
+        if (
+          !saved ||
+          !Array.isArray(saved.trackIds) ||
+          !saved.trackIds.length
+        ) {
+          return;
+        }
+
+        let files = [];
+        try {
+          const filesRes = await fetch('/api/files?meta=1');
+          if (filesRes.ok) files = (await filesRes.json()).files || [];
+        } catch {
+          // Files unavailable: only the bundled track can be restored.
+        }
+        const fileByTrackId = new Map(files.map((f) => [`file-${f._id}`, f]));
+
+        const tracks = [];
+        for (const id of saved.trackIds) {
+          if (id === DEFAULT_PLAYLIST[0].id) {
+            tracks.push(DEFAULT_PLAYLIST[0]);
+            continue;
+          }
+          const file = fileByTrackId.get(id);
+          if (!file) continue; // deleted file: drop it quietly
+          tracks.push({
+            id,
+            title: (file.name || 'Untitled').replace(/\.[^/.]+$/, ''),
+            artist: 'My Files',
+            album: 'OrbitOS Files',
+            src: `/api/files/${file._id}`,
+          });
+        }
+        if (cancelled) return;
+        if (tracks.length === 0) tracks.push(...DEFAULT_PLAYLIST);
+        setPlaylist(tracks);
+        setCurrentIndex(
+          Math.min(Math.max(0, saved.currentIndex ?? 0), tracks.length - 1),
+        );
+        if (typeof saved.volume === 'number') {
+          const clamped = Math.min(1, Math.max(0, saved.volume));
+          setVolumeState(clamped);
+          if (audioRef.current) audioRef.current.volume = clamped;
+        }
+        if (typeof saved.shuffle === 'boolean') setShuffle(saved.shuffle);
+        if (REPEAT_MODES.includes(saved.repeat)) setRepeat(saved.repeat);
+      } catch {
+        // Offline or server error: keep the default playlist.
+      } finally {
+        if (!cancelled) restoreStateRef.current = 'done';
+      }
+    };
+
+    restore();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Nothing to save until the restore finished (or we know there is no
+    // signed-in user with preferences to merge into).
+    if (restoreStateRef.current !== 'done' || !basePreferencesRef.current) {
+      return undefined;
+    }
+
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      const music = {
+        trackIds: playlistRef.current.map((t) => t.id),
+        currentIndex: currentIndexRef.current,
+        volume,
+        shuffle: shuffleRef.current,
+        repeat: repeatRef.current,
+      };
+      fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          preferences: { ...basePreferencesRef.current, music },
+        }),
+      })
+        .then((res) => {
+          // Merge forward so the next save builds on what the server has.
+          if (res.ok) {
+            basePreferencesRef.current = {
+              ...basePreferencesRef.current,
+              music,
+            };
+          }
+        })
+        .catch(() => {
+          // Saving is best effort; playback must never break over it.
+        });
+    }, MUSIC_SAVE_DEBOUNCE_MS);
+
+    return () => clearTimeout(saveTimerRef.current);
+  }, [playlist, currentIndex, volume, shuffle, repeat]);
 
   /**
    * Lazily creates a Web Audio AnalyserNode for the visualiser.
