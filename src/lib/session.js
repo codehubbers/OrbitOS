@@ -3,6 +3,7 @@
 let cachedSession = null;
 let inFlightPromise = null;
 let inFlightIsForced = false;
+let currentGeneration = 0;
 
 /**
  * Fetches the current user session from /api/auth/me, deduplicating
@@ -14,30 +15,6 @@ let inFlightIsForced = false;
  */
 export async function fetchSession(options = {}) {
   const { forceRefresh = false } = options;
-
-  // On the server, avoid cross-request cache leakage
-  if (typeof window === 'undefined') {
-    try {
-      const response = await fetch('/api/auth/me', { credentials: 'include' });
-      const data = response.ok ? await response.json() : null;
-      return {
-        ok: response.ok,
-        status: response.status,
-        user: data?.user || null,
-        data,
-        json: async () => data,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        status: 0,
-        user: null,
-        data: null,
-        error,
-        json: async () => null,
-      };
-    }
-  }
 
   if (forceRefresh) {
     cachedSession = null;
@@ -52,7 +29,10 @@ export async function fetchSession(options = {}) {
     }
   }
 
+  currentGeneration++;
+  const requestGen = currentGeneration;
   inFlightIsForced = forceRefresh;
+
   inFlightPromise = (async () => {
     try {
       const fetchOptions = {
@@ -81,9 +61,11 @@ export async function fetchSession(options = {}) {
         json: async () => data,
       };
 
-      // Cache known authentication states (success or unauthorized)
-      if (response.ok || response.status === 401) {
-        cachedSession = result;
+      // Only write cachedSession if generation still matches
+      if (requestGen === currentGeneration) {
+        if (response.ok || response.status === 401) {
+          cachedSession = result;
+        }
       }
 
       return result;
@@ -97,8 +79,10 @@ export async function fetchSession(options = {}) {
         json: async () => null,
       };
     } finally {
-      inFlightPromise = null;
-      inFlightIsForced = false;
+      if (requestGen === currentGeneration) {
+        inFlightPromise = null;
+        inFlightIsForced = false;
+      }
     }
   })();
 
@@ -110,6 +94,7 @@ export async function fetchSession(options = {}) {
  * @param {Object|null} user
  */
 export function setCachedSession(user) {
+  currentGeneration++;
   if (user) {
     cachedSession = {
       ok: true,
@@ -127,6 +112,7 @@ export function setCachedSession(user) {
  * Clear the cached session and any in-flight promise (e.g. on logout).
  */
 export function clearSessionCache() {
+  currentGeneration++;
   cachedSession = null;
   inFlightPromise = null;
   inFlightIsForced = false;
