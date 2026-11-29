@@ -4,8 +4,10 @@ const path = require('path');
 const nextConfig = {
   reactStrictMode: true,
   // Docker image: emit .next/standalone with a traced, minimal node_modules
-  // so the production image stays small. Local `next build/start` is
-  // unaffected. The tracing root is pinned so server.js lands at
+  // so the production image stays small. `next dev` is unaffected; a local
+  // `next start` still works but prints a harmless warning that standalone
+  // output should be served with `node .next/standalone/server.js`.
+  // The tracing root is pinned so server.js lands at
   // .next/standalone/server.js no matter what the checkout directory is
   // called (without a lockfile Next otherwise guesses a parent directory
   // and nests the output).

@@ -143,10 +143,13 @@ container with a named volume, so your data survives restarts. Extras:
 
 - `docker compose --profile tools up` also starts mongo-express at
   http://localhost:8081 to browse the database.
-- Set `PORT` in `.env` to change the host port.
+- Set `ORBITOS_DEV_PORT` in `.env` to change the host port (default 3000),
+  and `MONGO_PORT` if 27017 is already taken by a local MongoDB.
 - After changing dependencies in `package.json`, rebuild with
-  `docker compose up --build` (if the old install seems stuck,
-  `docker compose down -v` clears the cached `node_modules` volume too).
+  `docker compose up --build -V`. The `-V` renews the anonymous
+  `node_modules` volume while leaving your database alone.
+  **Avoid `docker compose down -v`**: it also deletes the named
+  `mongo-data` volume and wipes your database.
 - On macOS/Windows the file watcher polls (via `WATCHPACK_POLLING`), which
   costs a little CPU; native Linux doesn't need it.
 
@@ -154,7 +157,8 @@ How `.env` maps into compose: `MONGODB_URI` and `PORT` are overridden for
 the containers (MongoDB is the `mongo` service, not `localhost`;
 `next dev` always listens on 3000 inside). Everything else in `.env` —
 `JWT_SECRET`, `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN`, and so on — is passed
-through as-is.
+through as-is. `ORBITOS_DEV_PORT` and `MONGO_PORT` are read by compose
+itself when publishing ports.
 
 **Or: install locally**
 
