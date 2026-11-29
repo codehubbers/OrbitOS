@@ -72,7 +72,7 @@ describe('UserProfile', () => {
   it('should show confirmation message before locking screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Lock' }));
     expect(
-      screen.getByText('Are you sure you want to lock screen?'),
+      screen.getByText('Are you sure you want to lock the screen?'),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Yes, Lock Screen' }),
