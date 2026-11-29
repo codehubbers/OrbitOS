@@ -1,5 +1,6 @@
 // src/pages/api/auth/status.js
-import { google } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
+import { drive as createDriveClient } from '@googleapis/drive';
 import * as cookie from 'cookie';
 
 function getCallbackUrl(req) {
@@ -19,14 +20,14 @@ export default async function handler(req, res) {
       return res.status(200).json({ connected: false });
     }
 
-    const oauth2Client = new google.auth.OAuth2(
+    const oauth2Client = new OAuth2Client(
       process.env.GOOGLE_CLIENT_ID,
       process.env.GOOGLE_CLIENT_SECRET,
       getCallbackUrl(req),
     );
 
     oauth2Client.setCredentials({ access_token: accessToken });
-    const drive = google.drive({ version: 'v3', auth: oauth2Client });
+    const drive = createDriveClient({ version: 'v3', auth: oauth2Client });
 
     // Test app data folder access
     await drive.files.list({

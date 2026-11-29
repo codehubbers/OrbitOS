@@ -1,4 +1,4 @@
-import { google } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
 import * as cookie from 'cookie';
 
 function getCallbackUrl(req) {
@@ -10,7 +10,7 @@ function getCallbackUrl(req) {
 }
 
 export default async function handler(req, res) {
-  const oauth2Client = new google.auth.OAuth2(
+  const oauth2Client = new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
     getCallbackUrl(req),
