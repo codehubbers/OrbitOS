@@ -84,9 +84,14 @@ describe('localeFromNavigator', () => {
     expect(localeFromNavigator('es-ES')).toBe('es');
   });
 
-  it('maps Traditional Chinese browsers to Cantonese and the rest to Simplified', () => {
-    expect(localeFromNavigator('zh-TW')).toBe('zh-HK');
+  it('maps Hong Kong and Macau browsers to Cantonese, other Chinese variants to Simplified', () => {
+    // zh-HK is colloquial Cantonese, so Taiwan/generic Traditional get
+    // zh-CN until a dedicated zh-TW file exists.
+    expect(localeFromNavigator('zh-HK')).toBe('zh-HK');
+    expect(localeFromNavigator('zh-MO')).toBe('zh-HK');
     expect(localeFromNavigator('zh-Hant-HK')).toBe('zh-HK');
+    expect(localeFromNavigator('zh-TW')).toBe('zh-CN');
+    expect(localeFromNavigator('zh-Hant-TW')).toBe('zh-CN');
     expect(localeFromNavigator('zh-SG')).toBe('zh-CN');
   });
 

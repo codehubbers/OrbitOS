@@ -24,7 +24,7 @@
     "notifications": "通知",
     "autoSave": "自动保存",
     "playStartupSound": "播放开机音效",
-    "settingSaveError": "无法保存此设置，请重试。",
+    "settingSaveError": "无法保存到你的账户，此语言设置仅保留在当前设备上。",
     "display": "显示",
     "windowAnimations": "窗口动画",
     "transparencyEffects": "透明效果",

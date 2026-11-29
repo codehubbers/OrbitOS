@@ -24,7 +24,7 @@
     "notifications": "Benachrichtigungen",
     "autoSave": "Automatisches Speichern",
     "playStartupSound": "Startsound abspielen",
-    "settingSaveError": "Diese Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "settingSaveError": "Konnte nicht in deinem Konto gespeichert werden. Die Sprache gilt nur auf diesem Gerät.",
     "display": "Anzeige",
     "windowAnimations": "Fensteranimationen",
     "transparencyEffects": "Transparenzeffekte",

@@ -42,7 +42,15 @@ export function I18nProvider({ children }) {
 
   useEffect(() => {
     const fromPrefs = user?.preferences?.language;
-    const fromStorage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    // localStorage throws a SecurityError when site data is blocked; the
+    // provider wraps the whole app, so an unguarded read would take down
+    // the entire desktop, not just the language picker.
+    let fromStorage = null;
+    try {
+      fromStorage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    } catch {
+      fromStorage = null;
+    }
     setLocaleState(
       resolveLocale(fromPrefs) ||
         resolveLocale(fromStorage) ||
@@ -65,7 +73,12 @@ export function I18nProvider({ children }) {
     async (next) => {
       const resolved = resolveLocale(next) || DEFAULT_LOCALE;
       setLocaleState(resolved);
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, resolved);
+      // Best effort only: blocked site data must not break the switch.
+      try {
+        window.localStorage.setItem(LANGUAGE_STORAGE_KEY, resolved);
+      } catch {
+        /* storage unavailable: the choice simply won't survive a reload */
+      }
       if (!user) return true;
       try {
         const res = await fetch('/api/users/preferences', {

@@ -24,7 +24,7 @@
     "notifications": "Notifications",
     "autoSave": "Auto Save",
     "playStartupSound": "Play startup sound",
-    "settingSaveError": "Couldn't save this setting. Please try again.",
+    "settingSaveError": "Couldn't save to your account, so this language is set on this device only.",
     "display": "Display",
     "windowAnimations": "Window Animations",
     "transparencyEffects": "Transparency Effects",

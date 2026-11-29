@@ -21,7 +21,7 @@ export const LOCALES = [
   { id: 'en', name: 'English', dir: 'ltr', messages: en },
   { id: 'de', name: 'Deutsch', dir: 'ltr', messages: de },
   { id: 'zh-CN', name: '简体中文', dir: 'ltr', messages: zhCN },
-  { id: 'zh-HK', name: '粵語', dir: 'ltr', messages: zhHK },
+  { id: 'zh-HK', name: '粵語（香港）', dir: 'ltr', messages: zhHK },
   { id: 'es', name: 'Español', dir: 'ltr', messages: es },
 ];
 
@@ -41,20 +41,20 @@ export function resolveLocale(id) {
 }
 
 /**
- * Picks the shipped locale that best matches a browser language tag. Any
- * Chinese variant we don't ship maps to the closest one (Traditional/HK/TW
- * to zh-HK, everything else to zh-CN); unknown languages fall back to en.
+ * Picks the shipped locale that best matches a browser language tag.
+ * zh-HK/zh-MO map to our Cantonese file; every other Chinese variant,
+ * including Traditional (TW/Hant), maps to zh-CN until a dedicated zh-TW
+ * file exists, because the zh-HK file is colloquial Cantonese (揀, 唔到),
+ * which reads wrong for Taiwan. Unknown languages fall back to en.
  */
 export function localeFromNavigator(navigatorLanguage) {
   const tag = (navigatorLanguage || '').toLowerCase();
   const exact = LOCALES.find((l) => l.id.toLowerCase() === tag);
   if (exact) return exact.id;
-  // Chinese needs the variant before any base-language match: Traditional
-  // (TW/HK/Hant) maps to zh-HK, everything else to zh-CN.
+  // Chinese needs the variant before any base-language match: HK/MO get
+  // Cantonese, everything else (including TW and generic Hant) gets zh-CN.
   if (tag.startsWith('zh')) {
-    return tag.includes('tw') || tag.includes('hk') || tag.includes('hant')
-      ? 'zh-HK'
-      : 'zh-CN';
+    return tag.includes('hk') || tag.includes('mo') ? 'zh-HK' : 'zh-CN';
   }
   return resolveLocale(navigatorLanguage) || DEFAULT_LOCALE;
 }
