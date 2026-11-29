@@ -127,9 +127,10 @@ describe('Weather app', () => {
         ([url]) => url === '/api/users/preferences',
       );
       const lastRequest = preferenceCalls[preferenceCalls.length - 1][1];
+      // Only the weather key is sent: the API merges per top-level key, so
+      // other preferences (theme, music, ...) must not ride along (#127).
       expect(JSON.parse(lastRequest.body)).toEqual({
         preferences: {
-          theme: 'light',
           weather: { unit: 'F' },
         },
       });
