@@ -6,7 +6,6 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const defaultWallpapers = [
   '/backgrounds/orbit-default.jpg',
   '/backgrounds/orbit-default1.jpg',
-  
 ];
 
 // Ensure the context is created
@@ -26,24 +25,20 @@ export function SettingsProvider({ children }) {
     // Save locally first
     localStorage.setItem('orbitos_wallpaper', newWallpaper);
     setWallpaper(newWallpaper);
-    
+
     // Save to server
     try {
       const response = await fetch('/api/auth/me');
       if (response.ok) {
-        const { user } = await response.json();
-        
-        const updatedPreferences = {
-          ...user.preferences,
-          wallpaper: newWallpaper
-        };
-        
+        // Send only the wallpaper key: the preferences API merges per
+        // top-level key, and a full snapshot can overwrite newer keys
+        // saved by other writers in the meantime (#127).
         await fetch('/api/users/preferences', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ preferences: updatedPreferences }),
+          body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
         });
       }
     } catch (error) {

@@ -1,7 +1,10 @@
 // Playlist persistence (#127): the playlist, current track, volume,
 // shuffle and repeat survive a reload, saved ids that no longer exist are
-// dropped quietly, and saves are debounced.
+// dropped quietly, saves are debounced, a failed files request never wipes
+// the saved ids, and the whole flow re-runs when the signed-in account
+// changes so one user's playlist can never leak into another's.
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import {
   MusicProvider,
   useMusic,
@@ -28,6 +31,32 @@ function Probe() {
       <span data-testid="repeat">{music.repeat}</span>
       <button onClick={() => music.setVolume(0.3)}>volume</button>
       <button onClick={music.toggleShuffle}>shuffle</button>
+      <button
+        onClick={() =>
+          music.addTrack({
+            id: 'file-new',
+            title: 'New Song',
+            src: '/api/files/new',
+          })
+        }
+      >
+        add
+      </button>
+    </div>
+  );
+}
+
+// Probe that can also sign users in and out, for the account-switch tests.
+function SwitchProbe() {
+  const music = useMusic();
+  const auth = useAuth();
+  return (
+    <div>
+      <span data-testid="ids">{music.playlist.map((t) => t.id).join(',')}</span>
+      <button onClick={() => auth.login('a@example.com', 'pw')}>login-a</button>
+      <button onClick={() => auth.login('b@example.com', 'pw')}>login-b</button>
+      <button onClick={() => auth.logout()}>logout</button>
+      <button onClick={music.toggleShuffle}>shuffle</button>
     </div>
   );
 }
@@ -44,20 +73,29 @@ const savedMusic = (overrides = {}) => ({
   ...overrides,
 });
 
-// fetch mock: /api/auth/me answers the given preferences (or a status),
-// /api/files?meta=1 answers the given files, PUTs are recorded.
-function mockFetch({ meStatus = 200, preferences = {}, files = [] } = {}) {
+// fetch mock: /api/auth/me answers as the given user (or a status),
+// /api/files?meta=1 answers the given files (or a status), PUTs recorded.
+function mockFetch({
+  meStatus = 200,
+  preferences = {},
+  files = [],
+  filesStatus = 200,
+} = {}) {
   const puts = [];
   global.fetch = jest.fn(async (url, options) => {
     if (url === '/api/auth/me') {
       return {
         ok: meStatus === 200,
         status: meStatus,
-        json: async () => ({ user: { preferences } }),
+        json: async () => ({ user: { _id: 'user-1', preferences } }),
       };
     }
     if (url === '/api/files?meta=1') {
-      return { ok: true, status: 200, json: async () => ({ files }) };
+      return {
+        ok: filesStatus === 200,
+        status: filesStatus,
+        json: async () => (filesStatus === 200 ? { files } : {}),
+      };
     }
     if (url === '/api/users/preferences' && options?.method === 'PUT') {
       puts.push(JSON.parse(options.body));
@@ -66,6 +104,59 @@ function mockFetch({ meStatus = 200, preferences = {}, files = [] } = {}) {
     throw new Error(`unexpected fetch: ${url}`);
   });
   return puts;
+}
+
+// Stateful mock for the account-switch tests: login/logout change who
+// /api/auth/me reports.
+function mockAuthFlow() {
+  const puts = [];
+  const USER_A = { _id: 'user-a', preferences: { music: savedMusic() } };
+  const USER_B = { _id: 'user-b', preferences: {} };
+  let currentUser = null;
+
+  global.fetch = jest.fn(async (url, options) => {
+    if (url === '/api/auth/login') {
+      currentUser =
+        JSON.parse(options.body).email === 'a@example.com' ? USER_A : USER_B;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ user: currentUser }),
+      };
+    }
+    if (url === '/api/auth/logout') {
+      currentUser = null;
+      return { ok: true, status: 200, json: async () => ({}) };
+    }
+    if (url === '/api/auth/me') {
+      return currentUser
+        ? { ok: true, status: 200, json: async () => ({ user: currentUser }) }
+        : { ok: false, status: 401, json: async () => ({}) };
+    }
+    if (url === '/api/files?meta=1') {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ files: [FILE_A, FILE_B] }),
+      };
+    }
+    if (url === '/api/users/preferences' && options?.method === 'PUT') {
+      puts.push(JSON.parse(options.body));
+      return { ok: true, status: 200, json: async () => ({}) };
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  });
+  return puts;
+}
+
+function renderPlayer() {
+  return render(
+    <AuthProvider>
+      <MusicProvider>
+        <Probe />
+      </MusicProvider>
+    </AuthProvider>,
+  );
 }
 
 afterEach(() => {
@@ -79,11 +170,7 @@ describe('Music Player playlist persistence (#127)', () => {
       preferences: { theme: 'dark', music: savedMusic() },
       files: [FILE_A, FILE_B],
     });
-    render(
-      <MusicProvider>
-        <Probe />
-      </MusicProvider>,
-    );
+    renderPlayer();
 
     await waitFor(() =>
       expect(screen.getByTestId('ids').textContent).toBe(
@@ -106,11 +193,7 @@ describe('Music Player playlist persistence (#127)', () => {
       },
       files: [FILE_A],
     });
-    render(
-      <MusicProvider>
-        <Probe />
-      </MusicProvider>,
-    );
+    renderPlayer();
 
     await waitFor(() =>
       expect(screen.getByTestId('ids').textContent).toBe('file-aaa'),
@@ -121,11 +204,7 @@ describe('Music Player playlist persistence (#127)', () => {
 
   it('keeps the default playlist when there is nothing saved', async () => {
     mockFetch({ preferences: {}, files: [] });
-    render(
-      <MusicProvider>
-        <Probe />
-      </MusicProvider>,
-    );
+    renderPlayer();
 
     await waitFor(() =>
       expect(screen.getByTestId('ids').textContent).toBe('orbitos-theme'),
@@ -137,11 +216,7 @@ describe('Music Player playlist persistence (#127)', () => {
       preferences: { theme: 'dark', music: savedMusic() },
       files: [FILE_A, FILE_B],
     });
-    render(
-      <MusicProvider>
-        <Probe />
-      </MusicProvider>,
-    );
+    renderPlayer();
     await waitFor(() =>
       expect(screen.getByTestId('volume').textContent).toBe('0.4'),
     );
@@ -172,12 +247,8 @@ describe('Music Player playlist persistence (#127)', () => {
 
   it('does not save when there is no signed-in user', async () => {
     const puts = mockFetch({ meStatus: 401 });
-    render(
-      <MusicProvider>
-        <Probe />
-      </MusicProvider>,
-    );
-    await act(async () => {}); // let the failed restore settle
+    renderPlayer();
+    await act(async () => {}); // let the failed auth check settle
 
     jest.useFakeTimers();
     act(() => {
@@ -187,5 +258,150 @@ describe('Music Player playlist persistence (#127)', () => {
       jest.advanceTimersByTime(MUSIC_SAVE_DEBOUNCE_MS + 100);
     });
     expect(puts).toHaveLength(0);
+  });
+
+  it('does not save anything right after a restore that changed nothing', async () => {
+    const puts = mockFetch({
+      preferences: { music: savedMusic() },
+      files: [FILE_A, FILE_B],
+    });
+    renderPlayer();
+    await waitFor(() =>
+      expect(screen.getByTestId('ids').textContent).toBe(
+        'orbitos-theme,file-aaa,file-bbb',
+      ),
+    );
+
+    jest.useFakeTimers();
+    await act(async () => {
+      jest.advanceTimersByTime(MUSIC_SAVE_DEBOUNCE_MS + 100);
+    });
+    // The restore itself must not count as a change worth persisting.
+    expect(puts).toHaveLength(0);
+  });
+
+  it('blocks all saves when the files request fails, so the saved ids survive', async () => {
+    const puts = mockFetch({
+      preferences: {
+        music: savedMusic({ trackIds: ['file-aaa', 'file-bbb'] }),
+      },
+      filesStatus: 503,
+    });
+    renderPlayer();
+
+    // The files fetch fails: nothing can be restored, the default shows.
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith('/api/files?meta=1'),
+    );
+    await act(async () => {});
+    await act(async () => {});
+    expect(screen.getByTestId('ids').textContent).toBe('orbitos-theme');
+
+    // Even a real user change must not be persisted this session: a PUT
+    // would overwrite the saved file ids with the wiped list.
+    jest.useFakeTimers();
+    act(() => {
+      screen.getByText('volume').click();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(MUSIC_SAVE_DEBOUNCE_MS + 100);
+    });
+    expect(puts).toHaveLength(0);
+  });
+
+  it('keeps tracks that were added while the restore was still in flight', async () => {
+    let resolveFiles;
+    global.fetch = jest.fn(async (url, options) => {
+      if (url === '/api/auth/me') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            user: { _id: 'user-1', preferences: { music: savedMusic() } },
+          }),
+        };
+      }
+      if (url === '/api/files?meta=1') {
+        return new Promise((resolve) => {
+          resolveFiles = () =>
+            resolve({
+              ok: true,
+              status: 200,
+              json: async () => ({ files: [FILE_A, FILE_B] }),
+            });
+        });
+      }
+      if (url === '/api/users/preferences' && options?.method === 'PUT') {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    renderPlayer();
+
+    // The add lands before the restore completes.
+    await waitFor(() => expect(resolveFiles).toBeDefined());
+    act(() => {
+      screen.getByText('add').click();
+    });
+    await act(async () => {
+      resolveFiles();
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ids').textContent).toBe(
+        'orbitos-theme,file-aaa,file-bbb,file-new',
+      ),
+    );
+  });
+
+  it('re-restores when the account changes and never saves the previous user’s ids', async () => {
+    const puts = mockAuthFlow();
+    render(
+      <AuthProvider>
+        <MusicProvider>
+          <SwitchProbe />
+        </MusicProvider>
+      </AuthProvider>,
+    );
+
+    // Signed out: default playlist.
+    await waitFor(() =>
+      expect(screen.getByTestId('ids').textContent).toBe('orbitos-theme'),
+    );
+
+    // Sign in as A (in-app navigation, no reload): A's playlist restores.
+    await act(async () => {
+      screen.getByText('login-a').click();
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('ids').textContent).toBe(
+        'orbitos-theme,file-aaa,file-bbb',
+      ),
+    );
+
+    // Sign out, then sign in as B (who has nothing saved).
+    await act(async () => {
+      screen.getByText('logout').click();
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('ids').textContent).toBe('orbitos-theme'),
+    );
+    await act(async () => {
+      screen.getByText('login-b').click();
+    });
+    await act(async () => {});
+
+    // B changes something: the save must contain B's playlist only.
+    jest.useFakeTimers();
+    act(() => {
+      screen.getByText('shuffle').click();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(MUSIC_SAVE_DEBOUNCE_MS + 100);
+    });
+
+    expect(puts.length).toBeGreaterThan(0);
+    const lastPut = puts[puts.length - 1];
+    expect(lastPut.preferences.music.trackIds).toEqual(['orbitos-theme']);
   });
 });

@@ -44,17 +44,12 @@ describe('PUT /api/users/preferences', () => {
   it('sets every sent key and skips keys that could escape via dots', async () => {
     const User = jest.requireMock('@/models/User').default;
     const res = createResponse();
-    await handler(
-      put({
-        preferences: {
-          theme: 'dark',
-          music: { trackIds: ['orbitos-theme'] },
-          'evil.key': 'nope',
-          __proto__: 'nope',
-        },
-      }),
-      res,
+    // JSON.parse gives __proto__ a real own property; an object literal
+    // would just set the prototype and the guard would go untested.
+    const preferences = JSON.parse(
+      '{"theme":"dark","music":{"trackIds":["orbitos-theme"]},"evil.key":"nope","__proto__":"nope"}',
     );
+    await handler(put({ preferences }), res);
     expect(User.findByIdAndUpdate).toHaveBeenCalledWith('user-1', {
       $set: {
         'preferences.theme': 'dark',

@@ -24,8 +24,10 @@ export default function useWeather() {
   const saveWeatherPreferences = useCallback(
     async (updates) => {
       if (!user) return;
+      // Send only the weather key: the preferences API merges per
+      // top-level key, and spreading the (possibly stale) AuthContext
+      // snapshot here would overwrite newer keys like `music` (#127).
       const preferences = {
-        ...user.preferences,
         weather: { ...user.preferences?.weather, ...updates },
       };
       const response = await fetch('/api/users/preferences', {

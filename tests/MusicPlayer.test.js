@@ -15,6 +15,13 @@ beforeAll(() => {
   window.HTMLMediaElement.prototype.load = jest.fn();
 });
 
+// These tests exercise playback only, with no signed-in user: the
+// persistence flow stays inert (covered separately in
+// MusicPersistence.test.js).
+jest.mock('@/context/AuthContext', () => ({
+  useAuth: () => ({ user: null, isLoading: false }),
+}));
+
 describe('Music Player app manifest', () => {
   it('defines id, name, icon and component', () => {
     expect(MusicPlayerApp.id).toBe('music-player');

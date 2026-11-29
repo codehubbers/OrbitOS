@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useAuth } from '@/context/AuthContext';
 
 /**
  * The player ships with a single bundled track: the "OrbitOS Theme", an
@@ -82,12 +83,14 @@ export function MusicProvider({ children }) {
   const currentIndexRef = useRef(currentIndex);
   const shuffleRef = useRef(shuffle);
   const repeatRef = useRef(repeat);
+  const volumeRef = useRef(volume);
   const hasStartedRef = useRef(hasStarted);
   const isPlayingRef = useRef(isPlaying);
   playlistRef.current = playlist;
   currentIndexRef.current = currentIndex;
   shuffleRef.current = shuffle;
   repeatRef.current = repeat;
+  volumeRef.current = volume;
   hasStartedRef.current = hasStarted;
   isPlayingRef.current = isPlaying;
 
@@ -298,41 +301,93 @@ export function MusicProvider({ children }) {
   }, []);
 
   // --- Playlist persistence (#127) -------------------------------------
-  // Restores the playlist from the user's preferences on load and saves it
-  // back (debounced) whenever it changes. Only file ids are stored; the
-  // track list is rebuilt from /api/files?meta=1, and ids that no longer
-  // exist (deleted files) are dropped quietly.
+  // Restores the playlist from the signed-in user's preferences and saves
+  // it back (debounced) whenever it changes. Only file ids are stored; the
+  // track list is rebuilt from /api/files?meta=1, and ids whose files were
+  // deleted are dropped quietly.
+  //
+  // The whole flow is keyed on the signed-in user's id: sign-in is an
+  // in-app navigation, so a fresh restore has to run when the account
+  // changes, and a sign-out or account switch must never leak user A's
+  // playlist into user B's preferences.
+  const { user, isLoading: authLoading } = useAuth();
+  const userId = user?._id || null;
+
   const restoreStateRef = useRef('pending'); // 'pending' | 'done'
   const basePreferencesRef = useRef(null); // null until we know the user
+  // True when the files list could not be loaded: we then can't tell a
+  // deleted file from an unreachable one, so all saves are blocked for the
+  // session rather than risking overwriting the saved ids.
+  const saveBlockedRef = useRef(false);
+  // Signature of the state we last restored or successfully saved; the
+  // save effect skips the PUT when nothing actually changed.
+  const lastSavedSignatureRef = useRef(null);
   const saveTimerRef = useRef(null);
 
+  const musicSignature = (m) =>
+    JSON.stringify([
+      m.trackIds || [],
+      m.currentIndex ?? 0,
+      typeof m.volume === 'number' ? m.volume : null,
+      !!m.shuffle,
+      m.repeat || 'off',
+    ]);
+
   useEffect(() => {
+    if (authLoading) return undefined;
     let cancelled = false;
+
+    restoreStateRef.current = 'pending';
+    basePreferencesRef.current = null;
+    saveBlockedRef.current = false;
+    lastSavedSignatureRef.current = null;
+    clearTimeout(saveTimerRef.current);
+
+    // New account (or sign-out): drop the previous playlist immediately so
+    // it is never visible to — or saved into — another user's preferences.
+    // DEFAULT_PLAYLIST is a module constant, so this is a no-op when the
+    // default is already showing.
+    setPlaylist(DEFAULT_PLAYLIST);
+    setCurrentIndex(0);
+
+    if (!userId) {
+      // Signed out: keep the default playlist, never save.
+      restoreStateRef.current = 'done';
+      return undefined;
+    }
 
     const restore = async () => {
       try {
-        const meRes = await fetch('/api/auth/me');
-        if (!meRes.ok) return; // not signed in: keep the default playlist
-        const { user } = await meRes.json();
         basePreferencesRef.current = user?.preferences || {};
-
         const saved = user?.preferences?.music;
+
         if (
           !saved ||
           !Array.isArray(saved.trackIds) ||
           !saved.trackIds.length
         ) {
+          // Nothing saved: the freshly reset default state is the baseline,
+          // so no save fires until the user actually changes something.
+          lastSavedSignatureRef.current = musicSignature({
+            trackIds: playlistRef.current.map((t) => t.id),
+            currentIndex: 0,
+            volume: volumeRef.current,
+            shuffle: shuffleRef.current,
+            repeat: repeatRef.current,
+          });
           return;
         }
 
-        let files = [];
+        let files = null; // null = request failed, [] = loaded but empty
         try {
           const filesRes = await fetch('/api/files?meta=1');
           if (filesRes.ok) files = (await filesRes.json()).files || [];
         } catch {
-          // Files unavailable: only the bundled track can be restored.
+          // Files unreachable: handled below via saveBlockedRef.
         }
-        const fileByTrackId = new Map(files.map((f) => [`file-${f._id}`, f]));
+        const fileByTrackId = new Map(
+          (files || []).map((f) => [`file-${f._id}`, f]),
+        );
 
         const tracks = [];
         for (const id of saved.trackIds) {
@@ -341,7 +396,10 @@ export function MusicProvider({ children }) {
             continue;
           }
           const file = fileByTrackId.get(id);
-          if (!file) continue; // deleted file: drop it quietly
+          if (!file) {
+            if (files === null) saveBlockedRef.current = true;
+            continue;
+          }
           tracks.push({
             id,
             title: (file.name || 'Untitled').replace(/\.[^/.]+$/, ''),
@@ -351,18 +409,46 @@ export function MusicProvider({ children }) {
           });
         }
         if (cancelled) return;
-        if (tracks.length === 0) tracks.push(...DEFAULT_PLAYLIST);
-        setPlaylist(tracks);
-        setCurrentIndex(
-          Math.min(Math.max(0, saved.currentIndex ?? 0), tracks.length - 1),
+
+        // Keep anything the user added in this session before the restore
+        // landed (other than the default placeholder track).
+        const extras = playlistRef.current.filter(
+          (t) =>
+            t.id !== DEFAULT_PLAYLIST[0].id &&
+            !tracks.some((r) => r.id === t.id),
         );
-        if (typeof saved.volume === 'number') {
-          const clamped = Math.min(1, Math.max(0, saved.volume));
-          setVolumeState(clamped);
-          if (audioRef.current) audioRef.current.volume = clamped;
-        }
-        if (typeof saved.shuffle === 'boolean') setShuffle(saved.shuffle);
-        if (REPEAT_MODES.includes(saved.repeat)) setRepeat(saved.repeat);
+        const merged = [...tracks, ...extras];
+        const finalList = merged.length ? merged : DEFAULT_PLAYLIST;
+        const nextIndex = Math.min(
+          Math.max(0, saved.currentIndex ?? 0),
+          finalList.length - 1,
+        );
+        const nextVolume =
+          typeof saved.volume === 'number'
+            ? Math.min(1, Math.max(0, saved.volume))
+            : volumeRef.current;
+        const nextShuffle =
+          typeof saved.shuffle === 'boolean'
+            ? saved.shuffle
+            : shuffleRef.current;
+        const nextRepeat = REPEAT_MODES.includes(saved.repeat)
+          ? saved.repeat
+          : repeatRef.current;
+
+        setPlaylist(finalList);
+        setCurrentIndex(nextIndex);
+        setVolumeState(nextVolume);
+        if (audioRef.current) audioRef.current.volume = nextVolume;
+        setShuffle(nextShuffle);
+        setRepeat(nextRepeat);
+
+        lastSavedSignatureRef.current = musicSignature({
+          trackIds: finalList.map((t) => t.id),
+          currentIndex: nextIndex,
+          volume: nextVolume,
+          shuffle: nextShuffle,
+          repeat: nextRepeat,
+        });
       } catch {
         // Offline or server error: keep the default playlist.
       } finally {
@@ -374,13 +460,20 @@ export function MusicProvider({ children }) {
     return () => {
       cancelled = true;
     };
+    // Keyed on the account, not the user object: refreshUser() gives `user`
+    // a new identity on every preference save and must not retrigger this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [userId, authLoading]);
 
   useEffect(() => {
-    // Nothing to save until the restore finished (or we know there is no
-    // signed-in user with preferences to merge into).
-    if (restoreStateRef.current !== 'done' || !basePreferencesRef.current) {
+    // Nothing to save until the restore finished, we know the signed-in
+    // user, and the files list loaded (otherwise a failed files request
+    // would overwrite the saved ids with a wiped list).
+    if (
+      restoreStateRef.current !== 'done' ||
+      !basePreferencesRef.current ||
+      saveBlockedRef.current
+    ) {
       return undefined;
     }
 
@@ -393,6 +486,11 @@ export function MusicProvider({ children }) {
         shuffle: shuffleRef.current,
         repeat: repeatRef.current,
       };
+      // Restores (and failed saves) set this signature; if nothing changed
+      // since, there is no reason to write.
+      const signature = musicSignature(music);
+      if (signature === lastSavedSignatureRef.current) return;
+
       // Send only the music key: the preferences API merges per top-level
       // key, so untouched preferences (theme, weather, ...) are preserved
       // server-side and a stale local snapshot can never wipe them (#127).
@@ -406,6 +504,7 @@ export function MusicProvider({ children }) {
         .then((res) => {
           // Merge forward so the next save builds on what the server has.
           if (res.ok) {
+            lastSavedSignatureRef.current = signature;
             basePreferencesRef.current = {
               ...basePreferencesRef.current,
               music,
