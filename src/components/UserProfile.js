@@ -162,7 +162,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                 ) : (
                   <div className="space-y-3">
                     <p className="text-gray-300 text-center">
-                      Are you sure you want to lock screen?
+                      Are you sure you want to lock the screen?
                     </p>
                     <div className="flex space-x-3">
                       <button
