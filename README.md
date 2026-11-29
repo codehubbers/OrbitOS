@@ -126,6 +126,38 @@ web-os-project/
 
 ### Installation
 
+**Easiest: Docker (one command, no local MongoDB or Node setup)**
+
+You need Docker with the Compose plugin.
+
+```bash
+git clone https://github.com/codehubbers/OrbitOS
+cd OrbitOS
+cp .env.example .env
+docker compose up
+```
+
+The app is at http://localhost:3000 and hot-reloads when you edit files —
+your source is mounted into the container. MongoDB runs in a second
+container with a named volume, so your data survives restarts. Extras:
+
+- `docker compose --profile tools up` also starts mongo-express at
+  http://localhost:8081 to browse the database.
+- Set `PORT` in `.env` to change the host port.
+- After changing dependencies in `package.json`, rebuild with
+  `docker compose up --build` (if the old install seems stuck,
+  `docker compose down -v` clears the cached `node_modules` volume too).
+- On macOS/Windows the file watcher polls (via `WATCHPACK_POLLING`), which
+  costs a little CPU; native Linux doesn't need it.
+
+How `.env` maps into compose: `MONGODB_URI` and `PORT` are overridden for
+the containers (MongoDB is the `mongo` service, not `localhost`;
+`next dev` always listens on 3000 inside). Everything else in `.env` —
+`JWT_SECRET`, `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN`, and so on — is passed
+through as-is.
+
+**Or: install locally**
+
 1.  **Clone the repository**
 
     ```bash
@@ -272,6 +304,7 @@ web-os-project/
       // ...
     }
     ```
+
     - Finally, open `src/components/Desktop.js`.
     - Import your UI component from Step 1.
     - Add it to the `appComponents` map, using the unique key from Step 2.

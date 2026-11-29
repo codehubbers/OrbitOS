@@ -1,5 +1,17 @@
-# OrbitOS production image (Next.js).
-# Build:  docker build -t orbitos .
+# OrbitOS image (Next.js).
+# Dev (docker-compose.yml at the repo root):  docker compose up
+# Production (deploy/docker-compose.yml):     docker build -t orbitos .
+
+# Development target: dependencies preinstalled, source comes from the
+# compose bind mount, so `npm run dev` hot-reloads host edits.
+FROM node:20-alpine AS dev
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json ./
+# package-lock.json is not tracked in this repo, so use npm install.
+RUN npm install --no-audit --no-fund --ignore-scripts
+CMD ["npm", "run", "dev"]
+
 FROM node:20-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
