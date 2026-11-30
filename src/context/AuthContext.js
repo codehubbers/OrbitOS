@@ -1,9 +1,5 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
-import {
-  fetchSession,
-  setCachedSession,
-  clearSessionCache,
-} from '@/lib/session';
+import { fetchSession, clearSessionCache } from '@/lib/session';
 
 const AuthContext = createContext();
 
@@ -78,7 +74,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Login failed');
       }
 
-      setCachedSession(data.user);
+      clearSessionCache();
       dispatch({ type: 'LOGIN_SUCCESS', payload: data });
       return data;
     } catch (error) {
@@ -99,7 +95,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Local admin login failed');
       }
 
-      setCachedSession(data.user);
+      clearSessionCache();
       dispatch({ type: 'LOGIN_SUCCESS', payload: data });
       return data;
     } catch (error) {
@@ -125,7 +121,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Registration failed');
       }
 
-      setCachedSession(data.user);
+      clearSessionCache();
       dispatch({ type: 'LOGIN_SUCCESS', payload: data });
       return data;
     } catch (error) {

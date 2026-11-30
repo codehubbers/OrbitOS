@@ -3,7 +3,6 @@
 let cachedSession = null;
 let inFlightPromise = null;
 let currentGeneration = 0;
-let lastFetch = null;
 
 /**
  * Fetches the current user session from /api/auth/me, deduplicating
@@ -15,15 +14,6 @@ let lastFetch = null;
  */
 export async function fetchSession(options = {}) {
   const { forceRefresh = false } = options;
-
-  if (typeof fetch !== 'undefined') {
-    if (lastFetch !== null && fetch !== lastFetch) {
-      cachedSession = null;
-      inFlightPromise = null;
-      currentGeneration++;
-    }
-    lastFetch = fetch;
-  }
 
   if (forceRefresh) {
     cachedSession = null;
@@ -102,9 +92,6 @@ export async function fetchSession(options = {}) {
  * @param {Object|null} user
  */
 export function setCachedSession(user) {
-  if (typeof fetch !== 'undefined') {
-    lastFetch = fetch;
-  }
   currentGeneration++;
   cachedSession = user
     ? {
@@ -120,9 +107,6 @@ export function setCachedSession(user) {
  * Clear the cached session and any in-flight promise (e.g. on logout).
  */
 export function clearSessionCache() {
-  if (typeof fetch !== 'undefined') {
-    lastFetch = fetch;
-  }
   currentGeneration++;
   cachedSession = null;
   inFlightPromise = null;
