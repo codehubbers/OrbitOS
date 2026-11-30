@@ -88,6 +88,49 @@ describe('session deduplication and caching (fetchSession)', () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
+  it('produces two network requests for two forced calls in a row (no reuse)', async () => {
+    let resolveFirst, resolveSecond;
+    const firstPromise = new Promise((resolve) => {
+      resolveFirst = resolve;
+    });
+    const secondPromise = new Promise((resolve) => {
+      resolveSecond = resolve;
+    });
+
+    global.fetch
+      .mockReturnValueOnce(firstPromise)
+      .mockReturnValueOnce(secondPromise);
+
+    const forced1 = fetchSession({ forceRefresh: true });
+    const forced2 = fetchSession({ forceRefresh: true });
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+
+    const user1 = { id: 'u1', username: 'first' };
+    const user2 = { id: 'u2', username: 'second' };
+
+    resolveFirst({
+      ok: true,
+      status: 200,
+      json: async () => ({ user: user1 }),
+    });
+    const res1 = await forced1;
+
+    resolveSecond({
+      ok: true,
+      status: 200,
+      json: async () => ({ user: user2 }),
+    });
+    const res2 = await forced2;
+
+    expect(res2.user).toEqual(user2);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+
+    const cached = await fetchSession();
+    expect(cached.user).toEqual(user2);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('caches a 401 response', async () => {
     global.fetch.mockResolvedValue({
       ok: false,
@@ -151,13 +194,45 @@ describe('session deduplication and caching (fetchSession)', () => {
         json: async () => ({ user: staleUser }),
       });
       const normalResult = await slowNormal;
-      expect(normalResult.user).toEqual(staleUser);
+      expect(normalResult.user).toEqual(updatedUser);
 
       // Subsequent call must return the forced result from cache, NOT the stale one
       const cached = await fetchSession();
       expect(cached.user).toEqual(updatedUser);
       // No extra fetch should have been made for the cache read
       expect(global.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('returns fresh cached session when forced call is in flight during setCachedSession', async () => {
+      let resolveFetch;
+      const fetchPromise = new Promise((resolve) => {
+        resolveFetch = resolve;
+      });
+      global.fetch.mockReturnValueOnce(fetchPromise);
+
+      const forcedCall = fetchSession({ forceRefresh: true });
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+
+      const loginUser = { id: 'login', username: 'logged-in' };
+      setCachedSession(loginUser);
+
+      const normalCall = fetchSession();
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+
+      resolveFetch({
+        ok: true,
+        status: 200,
+        json: async () => ({ user: { id: 'old', username: 'stale' } }),
+      });
+
+      const [forcedRes, normalRes] = await Promise.all([
+        forcedCall,
+        normalCall,
+      ]);
+
+      expect(forcedRes.user).toEqual(loginUser);
+      expect(normalRes.user).toEqual(loginUser);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
     it('does not repopulate the cache when a response lands after logout', async () => {

@@ -168,7 +168,6 @@ export function AuthProvider({ children }) {
       const { ok, user } = await fetchSession({ forceRefresh: true });
 
       if (ok && user) {
-        console.log('Refreshed user data:', user);
         dispatch({ type: 'UPDATE_USER', payload: user });
       }
     } catch (error) {

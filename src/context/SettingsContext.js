@@ -1,7 +1,6 @@
 // src/context/SettingsContext.js
 
 import { createContext, useContext, useState, useEffect } from 'react';
-import { fetchSession } from '@/lib/session';
 
 // A list of your default wallpapers located in /public/backgrounds
 const defaultWallpapers = [
@@ -29,21 +28,13 @@ export function SettingsProvider({ children }) {
 
     // Save to server
     try {
-      const { ok, user } = await fetchSession({ forceRefresh: true });
-      if (ok && user) {
-        const updatedPreferences = {
-          ...user.preferences,
-          wallpaper: newWallpaper,
-        };
-
-        await fetch('/api/users/preferences', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ preferences: updatedPreferences }),
-        });
-      }
+      await fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
+      });
     } catch (error) {
       console.error('Failed to save preferences to server:', error);
     }
