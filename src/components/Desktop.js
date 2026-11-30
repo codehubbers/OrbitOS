@@ -1,6 +1,7 @@
 // src/components/Desktop.js
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
@@ -19,31 +20,35 @@ import TopBarInfoAboutService from '@/system/services/TopBarInfoAboutService';
 import WindowTopBarKeyShortcutRegistrationService from '@/system/services/WindowTopBarKeyShortcutRegistrationService';
 import AppRegistry from '@/system/services/AppRegistry';
 
-// App component imports for the mapping
-import NotesApp from '@/pages/apps/notes';
-import BrowserApp from '@/pages/apps/browser';
-import SettingsApp from '@/pages/apps/settings';
-import MonitorApp from '@/pages/apps/monitor';
-import FilemanagerApp from '@/pages/apps/filemanager';
-import Calculator from '@/pages/apps/calculator';
-import AppStoreApp from '@/pages/apps/appstore';
-import WeatherApp from '@/pages/apps/weather';
-import MusicPlayerApp from '@/pages/apps/musicplayer';
-import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
 
+const AppLoading = () => (
+  <div
+    className="flex h-full min-h-24 items-center justify-center text-sm opacity-70"
+    role="status"
+  >
+    Loading app...
+  </div>
+);
+
+const loadApp = (loader) =>
+  dynamic(loader, {
+    loading: AppLoading,
+    ssr: false,
+  });
+
 const appComponents = {
-  notes: NotesApp,
-  browser: BrowserApp,
-  settings: SettingsApp,
-  monitor: MonitorApp,
-  filemanager: FilemanagerApp,
-  calculator: Calculator,
-  appstore: AppStoreApp,
-  weather: WeatherApp,
-  musicplayer: MusicPlayerApp,
-  'tab-manager': TabManager,
+  notes: loadApp(() => import('@/pages/apps/notes')),
+  browser: loadApp(() => import('@/pages/apps/browser')),
+  settings: loadApp(() => import('@/pages/apps/settings')),
+  monitor: loadApp(() => import('@/pages/apps/monitor')),
+  filemanager: loadApp(() => import('@/pages/apps/filemanager')),
+  calculator: loadApp(() => import('@/pages/apps/calculator')),
+  appstore: loadApp(() => import('@/pages/apps/appstore')),
+  weather: loadApp(() => import('@/pages/apps/weather')),
+  musicplayer: loadApp(() => import('@/pages/apps/musicplayer')),
+  'tab-manager': loadApp(() => import('./TabManager')),
 };
 
 // Dynamic app component for installed apps
