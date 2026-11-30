@@ -19,6 +19,12 @@ import TopBarDropdownService from '@/system/services/TopBarDropdownService';
 import TopBarInfoAboutService from '@/system/services/TopBarInfoAboutService';
 import WindowTopBarKeyShortcutRegistrationService from '@/system/services/WindowTopBarKeyShortcutRegistrationService';
 import AppRegistry from '@/system/services/AppRegistry';
+import {
+  createSandboxedAppDocument,
+  isValidAppCode,
+  isValidAppId,
+  loadReactRuntime,
+} from '@/lib/sandboxedApp';
 
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
@@ -77,38 +83,53 @@ const appComponents = {
 
 // Dynamic app component for installed apps
 const DynamicApp = ({ appId }) => {
-  const [AppComponent, setAppComponent] = useState(null);
+  const [source, setSource] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
     const loadApp = async () => {
       try {
+        if (!isValidAppId(appId)) {
+          throw new Error('Invalid app identifier.');
+        }
+
         // Get app code from GitHub
-        const response = await fetch(
-          `https://raw.githubusercontent.com/codehubbers/OrbitOSPackages/main/${appId}/App.jsx`,
+        const runtimePromise = loadReactRuntime();
+        const responsePromise = fetch(
+          `https://raw.githubusercontent.com/codehubbers/OrbitOSPackages/main/${encodeURIComponent(appId)}/App.jsx`,
+          { signal: controller.signal },
         );
+        const [response, runtime] = await Promise.all([
+          responsePromise,
+          runtimePromise,
+        ]);
+        if (!response.ok) throw new Error('App could not be loaded.');
+        const contentLength = Number(response.headers.get('content-length'));
+        if (contentLength > 1024 * 1024) {
+          throw new Error('App code is invalid or exceeds 1 MB.');
+        }
         const appCode = await response.text();
+        if (!isValidAppCode(appCode)) {
+          throw new Error('App code is invalid or exceeds 1 MB.');
+        }
 
-        // Create sandboxed component
-        const componentFactory = new Function(
-          'React',
-          `
-          ${appCode}
-          return App;
-        `,
-        );
-
-        const Component = componentFactory(React);
-        setAppComponent(() => Component);
+        if (active) setSource(createSandboxedAppDocument(appCode, ...runtime));
       } catch (err) {
-        setError(err.message);
+        if (active) setError(err.message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadApp();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [appId]);
 
   if (loading)
@@ -123,14 +144,22 @@ const DynamicApp = ({ appId }) => {
       { style: { padding: '20px', color: 'red' } },
       `Error: ${error}`,
     );
-  if (!AppComponent)
+  if (!source)
     return React.createElement(
       'div',
       { style: { padding: '20px' } },
       'App not found',
     );
 
-  return React.createElement(AppComponent);
+  return (
+    <iframe
+      title={`${appId} app`}
+      srcDoc={source}
+      sandbox="allow-scripts"
+      referrerPolicy="no-referrer"
+      className="h-full w-full border-0"
+    />
+  );
 };
 
 export default function Desktop() {
