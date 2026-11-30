@@ -2,6 +2,25 @@ import { Server } from 'socket.io';
 import { verifyToken } from '../../../lib/auth';
 import Document from '../../../models/Document';
 import { Delta } from 'quill-delta';
+import { hasDocumentPermission } from '../../../lib/documentAccess';
+
+const DOCUMENT_ID = /^[a-f0-9]{24}$/i;
+
+const loadAuthorizedDocument = async (socket, documentId, permission) => {
+  if (typeof documentId !== 'string' || !DOCUMENT_ID.test(documentId)) {
+    return null;
+  }
+
+  const document = await Document.findById(documentId);
+  return hasDocumentPermission(document, socket.userId, permission)
+    ? document
+    : null;
+};
+
+const denyDocumentEvent = (socket) =>
+  socket.emit('document-error', {
+    error: 'Document not found or access denied',
+  });
 
 const socketHandler = (req, res) => {
   if (!res.socket.server.io) {
@@ -32,55 +51,108 @@ const socketHandler = (req, res) => {
 
       // Join document room
       socket.on('join-document', async (documentId) => {
-        socket.join(documentId);
+        try {
+          const document = await loadAuthorizedDocument(
+            socket,
+            documentId,
+            'view',
+          );
+          if (!document) return denyDocumentEvent(socket);
 
-        // Notify others of new user
-        socket.to(documentId).emit('user-joined', {
-          userId: socket.userId,
-          timestamp: new Date(),
-        });
-
-        // Send current document state
-        const document = await Document.findById(documentId);
-        socket.emit('document-state', document.content);
+          await socket.join(documentId);
+          socket.emit('document-state', document.content);
+          socket.to(documentId).emit('user-joined', {
+            userId: socket.userId,
+            timestamp: new Date(),
+          });
+        } catch (error) {
+          denyDocumentEvent(socket);
+        }
       });
 
       // Handle document changes with Operational Transform
-      socket.on('document-change', async (data) => {
-        const { documentId, delta, version } = data;
+      socket.on('document-change', async (data = {}) => {
+        const { documentId, delta } = data;
+        try {
+          if (!socket.rooms.has(documentId)) return denyDocumentEvent(socket);
+          const document = await loadAuthorizedDocument(
+            socket,
+            documentId,
+            'edit',
+          );
+          if (!document) return denyDocumentEvent(socket);
 
-        const document = await Document.findById(documentId);
-        const currentDelta = new Delta(document.content);
-        const incomingDelta = new Delta(delta);
+          const operations = Array.isArray(delta) ? delta : delta?.ops;
+          if (!Array.isArray(operations) || operations.length > 1000) {
+            return socket.emit('document-error', {
+              error: 'Invalid document change',
+            });
+          }
 
-        // Transform deltas to handle concurrent edits :cite[1]
-        const transformedDelta = currentDelta.transform(incomingDelta, true);
-        const newDelta = currentDelta.compose(transformedDelta);
+          const currentDelta = new Delta(document.content);
+          const incomingDelta = new Delta(operations);
 
-        // Update document
-        await Document.findByIdAndUpdate(documentId, {
-          content: newDelta.ops,
-          lastModified: new Date(),
-          lastModifiedBy: socket.userId,
-          version: version + 1,
-        });
+          // Transform deltas to handle concurrent edits :cite[1]
+          const transformedDelta = currentDelta.transform(incomingDelta, true);
+          const newDelta = currentDelta.compose(transformedDelta);
+          const version = (document.version || 0) + 1;
 
-        // Broadcast to other users
-        socket.to(documentId).emit('document-update', {
-          delta: transformedDelta,
-          version: version + 1,
-          userId: socket.userId,
-        });
+          // Use the server's version, never a version supplied by the client.
+          const updated = await Document.findOneAndUpdate(
+            {
+              _id: documentId,
+              $or: [
+                { owner: socket.userId },
+                {
+                  collaborators: {
+                    $elemMatch: {
+                      user: socket.userId,
+                      permission: 'edit',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              content: newDelta.ops,
+              lastModified: new Date(),
+              lastModifiedBy: socket.userId,
+              version,
+            },
+          );
+          if (!updated) return denyDocumentEvent(socket);
+
+          socket.to(documentId).emit('document-update', {
+            delta: transformedDelta,
+            version,
+            userId: socket.userId,
+          });
+        } catch (error) {
+          denyDocumentEvent(socket);
+        }
       });
 
       // Presence indicators :cite[8]
-      socket.on('user-activity', (data) => {
-        socket.to(data.documentId).emit('user-active', {
-          userId: socket.userId,
-          activity: data.activity,
-          position: data.position,
-          timestamp: new Date(),
-        });
+      socket.on('user-activity', async (data = {}) => {
+        const { documentId, activity, position } = data;
+        try {
+          if (!socket.rooms.has(documentId)) return denyDocumentEvent(socket);
+          const document = await loadAuthorizedDocument(
+            socket,
+            documentId,
+            'view',
+          );
+          if (!document) return denyDocumentEvent(socket);
+
+          socket.to(documentId).emit('user-active', {
+            userId: socket.userId,
+            activity,
+            position,
+            timestamp: new Date(),
+          });
+        } catch (error) {
+          denyDocumentEvent(socket);
+        }
       });
 
       socket.on('disconnect', () => {
