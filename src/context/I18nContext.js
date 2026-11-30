@@ -3,9 +3,10 @@
 // React wiring for the i18n core in src/lib/i18n.js (#100).
 //
 // Language resolution order once auth state is known:
-//   1. user.preferences.language (signed in)
-//   2. localStorage (survives reloads for signed-out visitors)
-//   3. navigator.language
+//   1. pending device-only override (a choice whose account save failed)
+//   2. user.preferences.language (signed in)
+//   3. localStorage (survives reloads for signed-out visitors)
+//   4. navigator.language
 // Switching language updates the whole UI without a reload: the provider
 // re-renders consumers, sets <html lang> and <html dir> (RTL-ready), stores
 // the choice locally and, when signed in, persists it to user preferences.
@@ -31,6 +32,10 @@ import {
 import en from '@/locales/en.json';
 
 export const LANGUAGE_STORAGE_KEY = 'orbitos_language';
+// A choice whose account save failed. Kept separate from the plain local
+// copy so it can win over a stale user.preferences.language after a reload,
+// and cleared once the account is back in sync.
+export const PENDING_LANGUAGE_STORAGE_KEY = 'orbitos_language_pending';
 
 const I18nContext = createContext(null);
 
@@ -46,13 +51,17 @@ export function I18nProvider({ children }) {
     // provider wraps the whole app, so an unguarded read would take down
     // the entire desktop, not just the language picker.
     let fromStorage = null;
+    let pending = null;
     try {
       fromStorage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      pending = window.localStorage.getItem(PENDING_LANGUAGE_STORAGE_KEY);
     } catch {
       fromStorage = null;
+      pending = null;
     }
     setLocaleState(
-      resolveLocale(fromPrefs) ||
+      resolveLocale(pending) ||
+        resolveLocale(fromPrefs) ||
         resolveLocale(fromStorage) ||
         localeFromNavigator(window.navigator.language),
     );
@@ -91,10 +100,23 @@ export function I18nProvider({ children }) {
             preferences: { language: resolved },
           }),
         });
-        if (!res.ok) return false;
+        if (!res.ok) throw new Error('save failed');
+        // Back in sync: the device-only override has served its purpose.
+        try {
+          window.localStorage.removeItem(PENDING_LANGUAGE_STORAGE_KEY);
+        } catch {
+          /* storage unavailable */
+        }
         await refreshUser();
         return true;
       } catch {
+        // The account keeps the old language. Remember the choice as a
+        // device-only override so a reload does not silently revert it.
+        try {
+          window.localStorage.setItem(PENDING_LANGUAGE_STORAGE_KEY, resolved);
+        } catch {
+          /* storage unavailable */
+        }
         return false;
       }
     },

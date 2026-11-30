@@ -136,3 +136,100 @@ describe('messagesFor / dirFor', () => {
     expect(dirFor('klingon')).toBe('ltr');
   });
 });
+
+// Regression: a failed account save must not silently drop the new language
+// on reload. The provider used to always prefer user.preferences.language
+// over localStorage, so a stale account preference clobbered the device-only
+// choice that the error message promises to keep.
+jest.mock('@/context/AuthContext', () => ({
+  useAuth: () => ({ user: mockUser, refreshUser: mockRefreshUser }),
+}));
+
+import { act, render, screen } from '@testing-library/react';
+import {
+  I18nProvider,
+  useI18n,
+  PENDING_LANGUAGE_STORAGE_KEY,
+} from '@/context/I18nContext';
+
+let mockUser;
+const mockRefreshUser = jest.fn(async () => {});
+
+const Probe = () => {
+  const { locale, setLocale } = useI18n();
+  return (
+    <div>
+      <span data-testid="locale">{locale}</span>
+      <button onClick={() => setLocale('es')}>es</button>
+    </div>
+  );
+};
+
+describe('I18nProvider device-only fallback', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    mockUser = { id: 'u1', preferences: { language: 'de' } };
+    mockRefreshUser.mockClear();
+    global.fetch = jest.fn();
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('keeps the new language across a reload when the account save fails', async () => {
+    global.fetch.mockResolvedValue({ ok: false });
+
+    // 1+2: signed in with a saved preference; the save fails.
+    const first = render(
+      <I18nProvider>
+        <Probe />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId('locale').textContent).toBe('de');
+
+    await act(async () => {
+      screen.getByText('es').click();
+    });
+    expect(screen.getByTestId('locale').textContent).toBe('es');
+    expect(window.localStorage.getItem(PENDING_LANGUAGE_STORAGE_KEY)).toBe(
+      'es',
+    );
+    first.unmount();
+
+    // 3+4: reload with the account preference still stale: the device-only
+    // choice wins.
+    render(
+      <I18nProvider>
+        <Probe />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId('locale').textContent).toBe('es');
+  });
+
+  it('clears the pending override once the account save succeeds', async () => {
+    global.fetch.mockResolvedValue({ ok: true });
+
+    render(
+      <I18nProvider>
+        <Probe />
+      </I18nProvider>,
+    );
+    await act(async () => {
+      screen.getByText('es').click();
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/users/preferences',
+      expect.objectContaining({
+        body: JSON.stringify({ preferences: { language: 'es' } }),
+      }),
+    );
+    expect(
+      window.localStorage.getItem(PENDING_LANGUAGE_STORAGE_KEY),
+    ).toBeNull();
+    expect(mockRefreshUser).toHaveBeenCalled();
+  });
+});
