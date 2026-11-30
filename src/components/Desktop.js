@@ -132,11 +132,7 @@ export default function Desktop() {
 
   const createAppServices = (app) => {
     if (app.id === 'notes') {
-      const topBarService = new TopBarService(
-        app.id,
-        app.name,
-        '/icons/notes.png',
-      );
+      const topBarService = new TopBarService(app.id, app.name, app.icon);
       const dropdownService = new TopBarDropdownService();
       const keyShortcutService =
         new WindowTopBarKeyShortcutRegistrationService();
