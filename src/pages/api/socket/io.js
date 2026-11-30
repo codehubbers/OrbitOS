@@ -3,6 +3,10 @@ import { verifyToken } from '../../../lib/auth';
 import Document from '../../../models/Document';
 import { Delta } from 'quill-delta';
 import { hasDocumentPermission } from '../../../lib/documentAccess';
+import {
+  getAllowedSocketOrigins,
+  isAllowedSocketOrigin,
+} from '../../../lib/socketOrigins';
 
 const DOCUMENT_ID = /^[a-f0-9]{24}$/i;
 
@@ -24,9 +28,18 @@ const denyDocumentEvent = (socket) =>
 
 const socketHandler = (req, res) => {
   if (!res.socket.server.io) {
+    const allowedOrigins = getAllowedSocketOrigins();
     const io = new Server(res.socket.server, {
       path: '/api/socket/io',
-      cors: { origin: '*' },
+      cors: {
+        origin: (origin, callback) =>
+          callback(null, isAllowedSocketOrigin(origin, allowedOrigins)),
+      },
+      allowRequest: (request, callback) =>
+        callback(
+          null,
+          isAllowedSocketOrigin(request.headers.origin, allowedOrigins),
+        ),
     });
 
     io.use(async (socket, next) => {
