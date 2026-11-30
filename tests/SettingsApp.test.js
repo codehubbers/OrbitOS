@@ -85,6 +85,7 @@ describe('settings index', () => {
     expect(searchSettings('dark').map((s) => s.id)).toEqual(['theme']);
     expect(searchSettings('PASSWORD').map((s) => s.id)).toEqual(['password']);
     expect(searchSettings('privacy').map((s) => s.id)).toEqual([
+      'lock-after',
       'analytics',
       'error-reporting',
     ]);
@@ -166,6 +167,47 @@ describe('SettingsApp', () => {
     expect(url).toBe('/api/users/preferences');
     expect(JSON.parse(options.body).preferences.sound.startupSound).toBe(true);
     expect(mockRefreshUser).toHaveBeenCalled();
+  });
+
+  it('saves "Lock after inactivity" with only the security key (#98)', async () => {
+    mockUser.preferences.security = { lockAfterMinutes: 10 };
+    render(<SettingsApp />);
+    openCategory('Privacy & security');
+    const select = screen.getByRole('combobox', {
+      name: 'Lock after inactivity',
+    });
+    expect(select).toHaveValue('10');
+    await act(async () => {
+      fireEvent.change(select, { target: { value: '0' } });
+    });
+    const [, options] = global.fetch.mock.calls.find(
+      ([u]) => u === '/api/users/preferences',
+    );
+    expect(JSON.parse(options.body)).toEqual({
+      preferences: { security: { lockAfterMinutes: 0 } },
+    });
+    expect(mockRefreshUser).toHaveBeenCalled();
+  });
+
+  it('shows an error when the lock timeout fails to save', async () => {
+    global.fetch = jest.fn(() => Promise.resolve({ ok: false }));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(<SettingsApp />);
+    openCategory('Privacy & security');
+    await act(async () => {
+      fireEvent.change(
+        screen.getByRole('combobox', { name: 'Lock after inactivity' }),
+        { target: { value: '5' } },
+      );
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "Couldn't save this setting",
+    );
+    console.error.mockRestore();
+  });
+
+  it('finds the lock timeout from search', () => {
+    expect(searchSettings('idle').map((s) => s.id)).toContain('lock-after');
   });
 
   it('searches across categories and jumps to the result', () => {

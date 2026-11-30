@@ -497,6 +497,83 @@ function IntegrationsPage({ highlight }) {
   );
 }
 
+// How long the desktop waits before locking itself (#98). Minutes; 0 means
+// never. The lock reads it in _app.js (LockProvider idleMinutes).
+const LOCK_AFTER_OPTIONS = [
+  { value: 5, label: '5 minutes' },
+  { value: 10, label: '10 minutes' },
+  { value: 15, label: '15 minutes' },
+  { value: 30, label: '30 minutes' },
+  { value: 0, label: 'Never' },
+];
+
+function LockAfterRow({ highlight }) {
+  const p = usePalette();
+  const { user, refreshUser } = useAuth();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const minutes = user?.preferences?.security?.lockAfterMinutes ?? 10;
+
+  const save = async (next) => {
+    setSaving(true);
+    setError('');
+    try {
+      // Send only the security key: the preferences API merges per
+      // top-level key (#127), so other settings are left alone.
+      const preferences = {
+        security: { ...user?.preferences?.security, lockAfterMinutes: next },
+      };
+      const res = await fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ preferences }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed to save the lock timeout preference.');
+      }
+      await refreshUser();
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't save this setting. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <SettingRow
+        id="lock-after"
+        icon={setting('lock-after').icon}
+        title="Lock after inactivity"
+        description="Lock the screen when you've been away for a while"
+        highlighted={highlight === 'lock-after'}
+      >
+        <select
+          id="lock-after-select"
+          aria-label="Lock after inactivity"
+          value={String(minutes)}
+          disabled={saving}
+          onChange={(event) => save(Number(event.target.value))}
+          className={`rounded-lg border px-3 py-1.5 text-sm outline-none ${p.input}`}
+        >
+          {LOCK_AFTER_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </SettingRow>
+      {error && (
+        <p role="alert" className={`px-4 pb-3 text-sm ${p.error}`}>
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
 function PrivacyPage({ highlight, values, onToggle, go }) {
   return (
     <>
@@ -509,6 +586,7 @@ function PrivacyPage({ highlight, values, onToggle, go }) {
         />
       </SettingGroup>
       <SettingGroup title="Security">
+        <LockAfterRow highlight={highlight} />
         <SettingRow
           icon={setting('password').icon}
           title="Password"

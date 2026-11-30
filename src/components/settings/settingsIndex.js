@@ -8,6 +8,7 @@ import {
   DocumentCheckIcon,
   HomeIcon,
   KeyIcon,
+  LockClosedIcon,
   MusicalNoteIcon,
   PaintBrushIcon,
   PauseCircleIcon,
@@ -156,6 +157,14 @@ export const SETTINGS_INDEX = [
     description: 'Open and save files from your Drive',
     keywords: 'cloud storage google files',
     icon: CloudIcon,
+  },
+  {
+    id: 'lock-after',
+    category: 'privacy',
+    title: 'Lock after inactivity',
+    description: 'Lock the screen when you have been away for a while',
+    keywords: 'lock screen idle timeout inactivity away security sleep',
+    icon: LockClosedIcon,
   },
   {
     id: 'analytics',
