@@ -5,6 +5,9 @@ import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
+import { TASKBAR_HEIGHT } from '@/system/config/window';
+
+const DEFAULT_SIZE = { width: 700, height: 500 };
 
 export default function EnhancedWindow({
   app,
@@ -21,12 +24,19 @@ export default function EnhancedWindow({
     y: 100 + Math.random() * 100,
   });
   const [isDragging, setIsDragging] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
+  const restorePosition = useRef(null);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [markdownActions, setMarkdownActions] = useState(null);
   const dragRef = useRef({ startX: 0, startY: 0 });
   const windowRef = useRef(null);
 
   const handleMouseDown = (e) => {
+    // A maximized window stays put, like the other app windows.
+    if (isMaximized) {
+      dispatch({ type: 'SET_ACTIVE_APP', payload: app.id });
+      return;
+    }
     setIsDragging(true);
     dragRef.current = {
       startX: e.clientX - position.x,
@@ -55,7 +65,18 @@ export default function EnhancedWindow({
   };
 
   const handleMinimize = () => {
-    dispatch({ type: 'MINIMIZE_APP', payload: app.id });
+    dispatch({ type: 'MINIMIZE_APP', payload: { appId: app.id } });
+  };
+
+  const handleToggleMaximize = () => {
+    if (isMaximized) {
+      if (restorePosition.current) setPosition(restorePosition.current);
+      setIsMaximized(false);
+    } else {
+      restorePosition.current = position;
+      setIsDragging(false);
+      setIsMaximized(true);
+    }
   };
 
   const handleToggleAlwaysOnTop = () => {
@@ -92,7 +113,7 @@ export default function EnhancedWindow({
 
   return (
     <AnimatePresence>
-      {!app.minimized && (
+      {!app.isMinimized && (
         <motion.div
           ref={windowRef}
           initial={{ scale: 0.8, opacity: 0, y: 50 }}
@@ -101,10 +122,12 @@ export default function EnhancedWindow({
           transition={{ duration: 0.2, ease: 'easeOut' }}
           className={`absolute ${theme.window.bg} ${theme.window.border} border rounded-lg shadow-lg overflow-hidden`}
           style={{
-            left: position.x,
-            top: position.y,
-            width: 700,
-            height: 500,
+            left: isMaximized ? 0 : position.x,
+            top: isMaximized ? 0 : position.y,
+            width: isMaximized ? window.innerWidth : DEFAULT_SIZE.width,
+            height: isMaximized
+              ? window.innerHeight - TASKBAR_HEIGHT
+              : DEFAULT_SIZE.height,
             zIndex: app.alwaysOnTop ? 10000 + app.zIndex : app.zIndex,
           }}
           onMouseMove={handleMouseMove}
@@ -117,6 +140,7 @@ export default function EnhancedWindow({
             className={`${theme.window.header} px-3 py-2 flex justify-between items-center window-drag border-b ${theme.app.border}`}
             style={{ height: '32px' }}
             onMouseDown={handleMouseDown}
+            onDoubleClick={handleToggleMaximize}
           >
             <div className="flex items-center gap-2">
               {topBarService?.icon && (
@@ -126,7 +150,11 @@ export default function EnhancedWindow({
                 {topBarService?.getDisplayTitle() || app.name}
               </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div
+              className="flex items-center gap-1"
+              onMouseDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+            >
               <button
                 onClick={handleToggleAlwaysOnTop}
                 className={`w-3 h-3 rounded-full transition-colors ${
@@ -139,20 +167,29 @@ export default function EnhancedWindow({
                     ? 'Disable Always on Top'
                     : 'Enable Always on Top'
                 }
+                aria-label={
+                  app.alwaysOnTop
+                    ? 'Disable always on top'
+                    : 'Enable always on top'
+                }
               />
               <button
                 onClick={handleMinimize}
-                className="w-3 h-3 bg-orange-500 rounded-full hover:bg-orange-600"
+                className="w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors"
                 title="Minimize"
+                aria-label="Minimize window"
               />
               <button
+                onClick={handleToggleMaximize}
                 className="w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600"
-                title="Maximize"
+                title={isMaximized ? 'Restore' : 'Maximize'}
+                aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
               />
               <button
                 onClick={handleClose}
                 className="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600"
                 title="Close"
+                aria-label="Close window"
               />
             </div>
           </div>
