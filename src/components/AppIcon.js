@@ -235,13 +235,21 @@ export default function AppIcon({ app, position, onPositionChange, allApps }) {
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       >
-        {/* Icon container with a modern shadow and hover effect */}
-        <div className="relative w-16 h-16 p-1 rounded-xl bg-white/20 shadow-lg transition-transform duration-150 group-hover:scale-110">
+        {/* Icon container with a modern shadow and hover effect. Image icons
+            (the built-in SVG set in /icons/apps) bring their own tile, so
+            they fill the slot; emoji icons from third-party apps keep the
+            translucent box behind them. */}
+        <div
+          className={`relative w-16 h-16 transition-transform duration-150 group-hover:scale-110 ${
+            isImagePath ? '' : 'p-1 rounded-xl bg-white/20 shadow-lg'
+          }`}
+        >
           {isImagePath ? (
             <img
               src={app.icon}
-              alt={`${app.name} icon`}
-              className="w-full h-full object-contain"
+              alt=""
+              draggable={false}
+              className="w-full h-full object-contain drop-shadow-lg"
             />
           ) : (
             <span className="text-5xl flex items-center justify-center h-full">

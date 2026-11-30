@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Weather">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#49bdf2"/>
+      <stop offset="1" stop-color="#1f8fd1"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <circle cx="26" cy="25" r="9" fill="#ffe08a"/>
+    <path d="M26 11v3M14.5 15.5l2 2M12 25h3M37.5 15.5l-2 2" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M24 48a8 8 0 0 1-.6-16 11 11 0 0 1 21.2-2.6A8.5 8.5 0 0 1 43 48z" fill="#ffffff"/>
+</svg>

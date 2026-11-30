@@ -1,0 +1,77 @@
+name: 🐛 Bug report
+description: Something in OrbitOS is broken or behaves unexpectedly.
+title: '🐛 '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A clear bug report is half the fix.
+        Questions or not sure it's a bug? Ask in [Discord](https://discord.gg/NW2YZACf4k) first.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug in a sentence or two.
+      placeholder: The Calculator shows NaN after pressing = twice.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps, so someone else can see the same thing.
+      placeholder: |
+        1. Open Calculator
+        2. Type 2 + 2
+        3. Press = twice
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots, video or console errors
+      description: Drag images in here. Browser console errors (F12 → Console) help a lot.
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      options:
+        - Live demo (orbitos.codehubbers.com)
+        - Local dev (npm run dev)
+        - Local Docker
+        - Self-hosted
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Chrome 131 on Windows 11
+
+  - type: textarea
+    id: where-in-code
+    attributes:
+      label: Where to look in the code (optional)
+      description: If you have an idea which file or component is involved, point to it.
+      placeholder: src/pages/apps/calculator.js, handleEquals()
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this isn't a duplicate.
+          required: true

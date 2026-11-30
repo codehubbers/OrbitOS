@@ -2,6 +2,6 @@ import App from './App';
 export default new App({
   id: 'calculator',
   name: 'Calculator',
-  icon: '🧮',
+  icon: '/icons/apps/calculator.svg',
   component: 'calculator',
 });
