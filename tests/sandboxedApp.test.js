@@ -25,7 +25,8 @@ describe('sandboxed app loader', () => {
   });
 
   it('keeps app source encoded and disables access to the parent origin', () => {
-    const appCode = "function App() { return React.createElement('p', null, 'safe'); }";
+    const appCode =
+      "function App() { return React.createElement('p', null, 'safe'); }";
     const document = createSandboxedAppDocument(
       appCode,
       'react-source',
