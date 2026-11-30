@@ -157,7 +157,9 @@ How `.env` maps into compose: `MONGODB_URI` and `PORT` are overridden for
 the containers (MongoDB is the `mongo` service, not `localhost`;
 `next dev` always listens on 3000 inside). Everything else in `.env` —
 `JWT_SECRET`, `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN`, and so on — is passed
-through as-is. `ORBITOS_DEV_PORT` and `MONGO_PORT` are read by compose
+through as-is. To enable Google Drive sign-in, also set `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` to the exact callback URL
+registered with Google. `ORBITOS_DEV_PORT` and `MONGO_PORT` are read by compose
 itself when publishing ports.
 
 **Or: install locally**
@@ -364,7 +366,7 @@ bash deploy/deploy.sh
 curl http://127.0.0.1:4100/api/health
 ```
 
-`deploy/deploy.sh` pulls `main` and builds the image. It starts the app and MongoDB, then waits for the health check. On the first run it creates `deploy/.env` with a random `JWT_SECRET`. Put optional keys there too, such as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. That file is never committed.
+`deploy/deploy.sh` pulls `main` and builds the image. It starts the app and MongoDB, then waits for the health check. On the first run it creates `deploy/.env` with a random `JWT_SECRET`. Put optional Google Drive keys there too: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` (the exact HTTPS callback URL registered with Google). That file is never committed.
 
 What the compose setup does (`deploy/docker-compose.yml`):
 
