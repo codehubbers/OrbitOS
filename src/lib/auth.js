@@ -17,10 +17,24 @@ const getRequestToken = (req) =>
 const BLOCKED_PROXY_HEADERS = ['forwarded', 'x-real-ip', 'cf-connecting-ip'];
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
+// Docker dev compose publishes the app on 127.0.0.1 only, but the socket
+// shows the compose network's gateway (a private address), not loopback.
+// ORBITOS_LOCAL_ADMIN_DOCKER=true (set by docker-compose.yml, never by
+// production) lets such requests count as local. Private ranges only —
+// a public client address is never trusted.
+const TRUST_DOCKER_GATEWAY = () =>
+  process.env.ORBITOS_LOCAL_ADMIN_DOCKER === 'true';
+const PRIVATE_ADDRESS =
+  /^(:{0,2}ffff:)?(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.)/;
+
+const isLocalAddress = (ip) =>
+  LOOPBACK_ADDRESSES.has(ip) ||
+  (TRUST_DOCKER_GATEWAY() && PRIVATE_ADDRESS.test(ip));
+
 const isLoopbackList = (value) =>
   String(value)
     .split(',')
-    .every((ip) => LOOPBACK_ADDRESSES.has(ip.trim()));
+    .every((ip) => isLocalAddress(ip.trim()));
 
 export const isLocalAdminEnabled = () =>
   process.env.NODE_ENV === 'development' &&
@@ -31,7 +45,7 @@ export const isLocalAdminRequest = (req) => {
   const headers = req.headers || {};
   const remoteAddress =
     req.socket?.remoteAddress || req.connection?.remoteAddress;
-  if (!LOOPBACK_ADDRESSES.has(remoteAddress)) return false;
+  if (!isLocalAddress(remoteAddress)) return false;
   if (BLOCKED_PROXY_HEADERS.some((name) => headers[name] !== undefined)) {
     return false;
   }
