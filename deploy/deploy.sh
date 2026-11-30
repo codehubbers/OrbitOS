@@ -17,7 +17,16 @@ if [ ! -f deploy/.env ]; then
   echo "Created deploy/.env (chmod 600). Add optional keys there (GOOGLE_CLIENT_ID, ...)."
 fi
 
-docker compose -f deploy/docker-compose.yml up -d --build --remove-orphans
+# The production callback URI must match the value registered with Google.
+# Keep the current project's URL as the default, while allowing operators to
+# override it before running this script.
+if ! grep -q '^GOOGLE_REDIRECT_URI=.' deploy/.env; then
+  printf 'GOOGLE_REDIRECT_URI=%s\n' \
+    "${GOOGLE_REDIRECT_URI:-https://orbitos.codehubbers.com/api/auth/google/callback}" \
+    >> deploy/.env
+fi
+
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build --remove-orphans
 docker image prune -f >/dev/null
 
 PORT="${ORBITOS_PORT:-4100}"

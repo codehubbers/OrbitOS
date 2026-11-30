@@ -41,6 +41,11 @@ describe('Google OAuth configuration', () => {
     expect(() => getGoogleRedirectUri()).toThrow(GoogleOAuthConfigError);
   });
 
+  it('requires both Google OAuth credentials', () => {
+    process.env.NODE_ENV = 'development';
+    expect(() => createGoogleOAuthClient()).toThrow(GoogleOAuthConfigError);
+  });
+
   it('requires HTTPS and the callback path in production', () => {
     process.env.NODE_ENV = 'production';
     process.env.GOOGLE_REDIRECT_URI =
