@@ -85,7 +85,8 @@ const socketHandler = (req, res) => {
 
       // Handle document changes with Operational Transform
       socket.on('document-change', async (data = {}) => {
-        const { documentId, delta } = data;
+        const payload = data && typeof data === 'object' ? data : {};
+        const { documentId, delta } = payload;
         try {
           if (!socket.rooms.has(documentId)) return denyDocumentEvent(socket);
           const document = await loadAuthorizedDocument(
@@ -147,7 +148,8 @@ const socketHandler = (req, res) => {
 
       // Presence indicators :cite[8]
       socket.on('user-activity', async (data = {}) => {
-        const { documentId, activity, position } = data;
+        const payload = data && typeof data === 'object' ? data : {};
+        const { documentId, activity, position } = payload;
         try {
           if (!socket.rooms.has(documentId)) return denyDocumentEvent(socket);
           const document = await loadAuthorizedDocument(
