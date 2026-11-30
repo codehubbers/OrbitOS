@@ -85,8 +85,10 @@ export function I18nProvider({ children }) {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
+          // #148's API merges per key, so send only the language: the
+          // AuthContext snapshot can be stale for music and wallpaper.
           body: JSON.stringify({
-            preferences: { ...user.preferences, language: resolved },
+            preferences: { language: resolved },
           }),
         });
         if (!res.ok) return false;
