@@ -32,23 +32,47 @@ const AppLoading = () => (
   </div>
 );
 
-const loadApp = (loader) =>
-  dynamic(loader, {
+const appComponents = {
+  notes: dynamic(() => import('@/pages/apps/notes'), {
     loading: AppLoading,
     ssr: false,
-  });
-
-const appComponents = {
-  notes: loadApp(() => import('@/pages/apps/notes')),
-  browser: loadApp(() => import('@/pages/apps/browser')),
-  settings: loadApp(() => import('@/pages/apps/settings')),
-  monitor: loadApp(() => import('@/pages/apps/monitor')),
-  filemanager: loadApp(() => import('@/pages/apps/filemanager')),
-  calculator: loadApp(() => import('@/pages/apps/calculator')),
-  appstore: loadApp(() => import('@/pages/apps/appstore')),
-  weather: loadApp(() => import('@/pages/apps/weather')),
-  musicplayer: loadApp(() => import('@/pages/apps/musicplayer')),
-  'tab-manager': loadApp(() => import('./TabManager')),
+  }),
+  browser: dynamic(() => import('@/pages/apps/browser'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  settings: dynamic(() => import('@/pages/apps/settings'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  monitor: dynamic(() => import('@/pages/apps/monitor'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  filemanager: dynamic(() => import('@/pages/apps/filemanager'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  calculator: dynamic(() => import('@/pages/apps/calculator'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  appstore: dynamic(() => import('@/pages/apps/appstore'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  weather: dynamic(() => import('@/pages/apps/weather'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  musicplayer: dynamic(() => import('@/pages/apps/musicplayer'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  'tab-manager': dynamic(() => import('./TabManager'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
 };
 
 // Dynamic app component for installed apps
