@@ -44,5 +44,10 @@
     "notes": "Notes",
     "settings": "Settings",
     "weather": "Weather"
+  },
+  "desktop": {
+    "menu": "Desktop",
+    "sortByName": "Sort by name",
+    "autoArrange": "Auto-arrange icons"
   }
 }

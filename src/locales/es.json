@@ -44,5 +44,10 @@
     "notes": "Notas",
     "settings": "Configuración",
     "weather": "Clima"
+  },
+  "desktop": {
+    "menu": "Escritorio",
+    "sortByName": "Ordenar por nombre",
+    "autoArrange": "Organizar iconos automáticamente"
   }
 }

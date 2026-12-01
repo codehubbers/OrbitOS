@@ -44,5 +44,10 @@
     "notes": "便签",
     "settings": "设置",
     "weather": "天气"
+  },
+  "desktop": {
+    "menu": "桌面",
+    "sortByName": "按名称排序",
+    "autoArrange": "自动排列图标"
   }
 }

@@ -1,13 +1,16 @@
 // src/components/Desktop.js
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import useStartupSound from '@/hooks/useStartupSound';
+import useDesktopLayout from '@/hooks/useDesktopLayout';
+import { useI18n } from '@/context/I18nContext';
 
 import AppIcon from './AppIcon';
+import DesktopContextMenu from './DesktopContextMenu';
 import Window from './Window';
 import EnhancedWindow from './EnhancedWindow';
 import Taskbar from './Taskbar';
@@ -116,25 +119,22 @@ export default function Desktop() {
   // LockContext so the user menu can lock too; the idle timeout comes from
   // Settings → Security (see LockContent in _app.js).
   const { locked, unlock } = useLock();
-  const [appPositions, setAppPositions] = useState({});
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
+  const { t } = useI18n();
 
   const desktopApps = AppRegistry.getAllApps();
+  // Icon positions (#93): snapped to a grid, saved per user, re-flowed when
+  // the window is too small. null until measured on the client.
+  const { layout, grid, move, sortByName, autoArrange } =
+    useDesktopLayout(desktopApps);
 
-  const getAppPosition = (app, index) => {
-    if (appPositions[app.id]) {
-      return appPositions[app.id];
-    }
-    const col = index % 3;
-    const row = Math.floor(index / 3);
-    return {
-      x: 30 + col * 150,
-      y: 30 + row * 150,
-    };
-  };
-
-  const handlePositionChange = (appId, newPosition) => {
-    setAppPositions((prev) => ({ ...prev, [appId]: newPosition }));
+  const [menu, setMenu] = useState(null); // { x, y } of the desktop menu
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const handleDesktopContextMenu = (e) => {
+    // Only the empty desktop: windows, icons and the taskbar keep their own.
+    if (e.target !== e.currentTarget) return;
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY });
   };
 
   const createAppServices = (app) => {
@@ -447,20 +447,32 @@ export default function Desktop() {
           backgroundPosition: 'center', // Centers the image
           backgroundRepeat: 'no-repeat', // Prevents the image from tiling
         }}
+        onContextMenu={handleDesktopContextMenu}
       >
         {/* Desktop App Icons */}
-        {desktopApps.map((app, index) => (
-          <AppIcon
-            key={app.id}
-            app={app}
-            position={getAppPosition(app, index)}
-            onPositionChange={handlePositionChange}
-            allApps={desktopApps.map((a, i) => ({
-              ...a,
-              position: getAppPosition(a, i),
-            }))}
+        {layout &&
+          desktopApps.map((app) => (
+            <AppIcon
+              key={app.id}
+              app={app}
+              cell={layout[app.id]}
+              grid={grid}
+              onMove={move}
+            />
+          ))}
+
+        {menu && (
+          <DesktopContextMenu
+            x={menu.x}
+            y={menu.y}
+            label={t('desktop.menu')}
+            onClose={closeMenu}
+            items={[
+              { label: t('desktop.sortByName'), onSelect: sortByName },
+              { label: t('desktop.autoArrange'), onSelect: autoArrange },
+            ]}
           />
-        ))}
+        )}
 
         {/* Desktop Widgets */}
         <WeatherWidget />

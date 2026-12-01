@@ -44,5 +44,10 @@
     "notes": "Notizen",
     "settings": "Einstellungen",
     "weather": "Wetter"
+  },
+  "desktop": {
+    "menu": "Schreibtisch",
+    "sortByName": "Nach Name sortieren",
+    "autoArrange": "Symbole automatisch anordnen"
   }
 }

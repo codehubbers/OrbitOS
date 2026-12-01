@@ -80,6 +80,10 @@ const userSchema = new mongoose.Schema({
     },
     // UI language (#100): an i18n locale id like 'en' or 'zh-CN'.
     language: { type: String, trim: true, maxlength: 20 },
+    // Desktop icon layout (#93): { [appId]: { col, row } }. Keys are app
+    // ids, so it's free-form here; the preferences API cleans it with
+    // sanitizeLayout() before it is stored.
+    desktopIcons: { type: Object },
   },
   installedApps: [
     {
