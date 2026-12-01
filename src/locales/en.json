@@ -44,5 +44,29 @@
     "notes": "Notes",
     "settings": "Settings",
     "weather": "Weather"
+  },
+  "launcher": {
+    "title": "Search",
+    "placeholder": "Search apps, files and commands…",
+    "results": "Results",
+    "noResults": "No results",
+    "hint": "Type to search apps, files and commands",
+    "groups": {
+      "apps": "Apps",
+      "files": "Files",
+      "commands": "Commands"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "File",
+      "command": "Command"
+    },
+    "commands": {
+      "toggleDarkMode": "Toggle dark mode",
+      "nextWallpaper": "Change wallpaper",
+      "lock": "Lock screen",
+      "logOut": "Log out",
+      "useTheme": "Switch to {{name}}"
+    }
   }
 }

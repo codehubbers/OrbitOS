@@ -44,5 +44,29 @@
     "notes": "記事簿",
     "settings": "設定",
     "weather": "天氣"
+  },
+  "launcher": {
+    "title": "搜尋",
+    "placeholder": "搜尋應用程式、檔案和指令…",
+    "results": "結果",
+    "noResults": "沒有結果",
+    "hint": "輸入以搜尋應用程式、檔案和指令",
+    "groups": {
+      "apps": "應用程式",
+      "files": "檔案",
+      "commands": "指令"
+    },
+    "kinds": {
+      "app": "應用程式",
+      "file": "檔案",
+      "command": "指令"
+    },
+    "commands": {
+      "toggleDarkMode": "切換深色模式",
+      "nextWallpaper": "更換桌布",
+      "lock": "鎖定螢幕",
+      "logOut": "登出",
+      "useTheme": "切換到{{name}}"
+    }
   }
 }

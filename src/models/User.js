@@ -80,6 +80,10 @@ const userSchema = new mongoose.Schema({
     },
     // UI language (#100): an i18n locale id like 'en' or 'zh-CN'.
     language: { type: String, trim: true, maxlength: 20 },
+    // Launcher (#96): the shortcut that opens it, e.g. 'Ctrl+Space'.
+    launcher: {
+      shortcut: { type: String, trim: true, maxlength: 40 },
+    },
   },
   installedApps: [
     {
