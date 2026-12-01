@@ -1,0 +1,30 @@
+{
+  "name": "OrbitOS",
+  "short_name": "OrbitOS",
+  "description": "An open-source desktop operating system that runs in your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#7c5cc4",
+  "background_color": "#a78bfa",
+  "icons": [
+    {
+      "src": "/icons/favicon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/favicon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/favicon/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
