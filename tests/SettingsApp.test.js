@@ -36,6 +36,17 @@ jest.mock('@/context/SettingsContext', () => ({
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, refreshUser: mockRefreshUser }),
 }));
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => ({
+    locale: 'en',
+    locales: [
+      { id: 'en', name: 'English' },
+      { id: 'de', name: 'Deutsch' },
+    ],
+    setLocale: jest.fn(async () => true),
+    t: (key) => key,
+  }),
+}));
 
 // Lets a test pretend the Settings window has a given width.
 let resizeCallbacks = [];
