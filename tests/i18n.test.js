@@ -232,4 +232,41 @@ describe('I18nProvider device-only fallback', () => {
     ).toBeNull();
     expect(mockRefreshUser).toHaveBeenCalled();
   });
+
+  it('lets a signed-out choice replace a leftover pending override', async () => {
+    // A failed save left es behind as the device-only override.
+    window.localStorage.setItem(PENDING_LANGUAGE_STORAGE_KEY, 'es');
+    mockUser = null;
+    const DeProbe = () => {
+      const { locale, setLocale } = useI18n();
+      return (
+        <div>
+          <span data-testid="locale">{locale}</span>
+          <button onClick={() => setLocale('de')}>de</button>
+        </div>
+      );
+    };
+
+    const first = render(
+      <I18nProvider>
+        <DeProbe />
+      </I18nProvider>,
+    );
+    await act(async () => {
+      screen.getByText('de').click();
+    });
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(
+      window.localStorage.getItem(PENDING_LANGUAGE_STORAGE_KEY),
+    ).toBeNull();
+    first.unmount();
+
+    // After a reload the signed-out choice sticks.
+    render(
+      <I18nProvider>
+        <DeProbe />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId('locale').textContent).toBe('de');
+  });
 });

@@ -85,6 +85,9 @@ export function I18nProvider({ children }) {
       // Best effort only: blocked site data must not break the switch.
       try {
         window.localStorage.setItem(LANGUAGE_STORAGE_KEY, resolved);
+        // A new choice replaces any leftover device-only override, also when
+        // signed out; the catch below sets it again if this save fails.
+        window.localStorage.removeItem(PENDING_LANGUAGE_STORAGE_KEY);
       } catch {
         /* storage unavailable: the choice simply won't survive a reload */
       }
@@ -101,12 +104,6 @@ export function I18nProvider({ children }) {
           }),
         });
         if (!res.ok) throw new Error('save failed');
-        // Back in sync: the device-only override has served its purpose.
-        try {
-          window.localStorage.removeItem(PENDING_LANGUAGE_STORAGE_KEY);
-        } catch {
-          /* storage unavailable */
-        }
         await refreshUser();
         return true;
       } catch {
