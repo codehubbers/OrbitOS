@@ -39,4 +39,6 @@ class AppRegistry {
   }
 }
 
-export default new AppRegistry();
+const appRegistry = new AppRegistry();
+
+export default appRegistry;

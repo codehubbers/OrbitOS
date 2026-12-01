@@ -8,6 +8,7 @@ import {
   DocumentCheckIcon,
   HomeIcon,
   KeyIcon,
+  LanguageIcon,
   LockClosedIcon,
   MusicalNoteIcon,
   PaintBrushIcon,
@@ -85,6 +86,14 @@ export const SETTINGS_INDEX = [
     description: 'Background image for your desktop',
     keywords: 'background desktop image picture',
     icon: PhotoIcon,
+  },
+  {
+    id: 'language',
+    category: 'personalization',
+    title: 'Language',
+    description: 'Choose the interface language',
+    keywords: 'language locale translation i18n sprache idioma 语言 語言',
+    icon: LanguageIcon,
   },
   {
     id: 'password',

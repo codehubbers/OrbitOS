@@ -1,6 +1,7 @@
 // src/pages/apps/appstore.js
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { fetchSession } from '@/lib/session';
 import { useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -238,12 +239,13 @@ export default function AppStoreApp() {
     loadUserInstalledApps();
   }, []);
 
-  const loadUserInstalledApps = async () => {
+  const loadUserInstalledApps = async (forceRefresh = false) => {
     try {
-      const response = await fetch('/api/auth/me');
-      if (response.ok) {
-        const userData = await response.json();
-        const installed = userData.user.installedApps || [];
+      const { ok, user } = await fetchSession(
+        forceRefresh ? { forceRefresh: true } : {},
+      );
+      if (ok && user) {
+        const installed = user.installedApps || [];
         setUserInstalledApps(installed);
         const appIds = installed.map((app) => app.appId);
         setInstalledApps(new Set(appIds));
@@ -285,7 +287,7 @@ export default function AppStoreApp() {
 
       if (installResponse.ok) {
         setInstalledApps((prev) => new Set([...prev, app.id]));
-        await loadUserInstalledApps();
+        await loadUserInstalledApps(true);
       } else {
         const errorData = await installResponse.json();
         console.error('Install failed:', errorData);
@@ -313,7 +315,7 @@ export default function AppStoreApp() {
           newSet.delete(app.id);
           return newSet;
         });
-        await loadUserInstalledApps();
+        await loadUserInstalledApps(true);
       } else {
         const errorData = await response.json();
         console.error('Uninstall failed:', errorData);

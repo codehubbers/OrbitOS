@@ -1,0 +1,48 @@
+{
+  "taskbar": {
+    "groups": "窗口组",
+    "windowGroupManager": "窗口组管理器",
+    "signedInAs": "已登录：{{name}}",
+    "avatarAlt": "头像",
+    "selectYear": "选择年份",
+    "selectMonthYear": "选择月份 - {{year}}"
+  },
+  "settings": {
+    "title": "系统设置",
+    "appearance": "外观",
+    "theme": "主题",
+    "language": "语言",
+    "languageDescription": "选择界面语言",
+    "languageSaveError": "无法保存到你的账户，此语言设置仅保留在当前设备上。",
+    "wallpaper": "壁纸",
+    "wallpaperThumbnail": "壁纸缩略图",
+    "integrations": "集成",
+    "checkingStatus": "正在检查状态...",
+    "disconnect": "断开连接",
+    "connect": "连接",
+    "general": "通用",
+    "notifications": "通知",
+    "autoSave": "自动保存",
+    "playStartupSound": "播放开机音效",
+    "display": "显示",
+    "windowAnimations": "窗口动画",
+    "transparencyEffects": "透明效果",
+    "performance": "性能",
+    "hardwareAcceleration": "硬件加速",
+    "reduceMotion": "减弱动态效果",
+    "privacy": "隐私",
+    "analytics": "分析",
+    "errorReporting": "错误报告"
+  },
+  "apps": {
+    "appstore": "应用商店",
+    "browser": "浏览器",
+    "calculator": "计算器",
+    "filemanager": "文件管理器",
+    "monitor": "系统监视器",
+    "music-player": "音乐播放器",
+    "notes": "便签",
+    "settings": "设置",
+    "weather": "天气"
+  }
+}

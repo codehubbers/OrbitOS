@@ -1,71 +1,82 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import ThemeRegistry from '@/themes/ThemeRegistry';
+import { getThemePresentation } from '@/themes/themePresentation';
 import LoginForm from '@/components/auth/LoginForm';
 import RegisterForm from '@/components/auth/RegisterForm';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Auth() {
-  const [step, setStep] = useState('choose'); // 'choose', 'login', 'register'
+  const [step, setStep] = useState('choose');
   const { theme, switchTheme } = useTheme();
   const router = useRouter();
+  const authPresentation = getThemePresentation(theme.id).auth;
 
-  const handleThemeChange = (themeId) => {
-    switchTheme(themeId);
-  };
+  const handleThemeChange = (themeId) => switchTheme(themeId);
 
-  const handleAuthSuccess = (userData) => {
-    // Set user's preferred theme if they changed it during auth
-    if (userData.user.preferences.theme !== theme.id) {
-      // Update user preferences on server would go here
-    }
+  const handleAuthSuccess = () => {
     router.push('/');
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden"
-         style={{
-           background: theme.id === 'light' 
-             ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-             : theme.id === 'dark'
-             ? 'linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%)'
-             : 'linear-gradient(135deg, #000000 0%, #434343 100%)'
-         }}>
-      
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-20 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-500"></div>
+    <div
+      className="relative min-h-screen overflow-hidden transition-colors duration-300"
+      style={{
+        background: authPresentation.background,
+        color: authPresentation.foreground,
+      }}
+    >
+      {/* Ambient background accents */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute left-20 top-20 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl animate-pulse" />
+        <div className="absolute bottom-20 right-20 h-96 w-96 rounded-full bg-purple-500/10 blur-3xl animate-pulse delay-1000" />
+        <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-500/10 blur-3xl animate-pulse delay-500" />
       </div>
 
-      {/* Theme Switcher */}
-      <div className="absolute top-6 right-6 z-50">
-        <div className="flex space-x-2 bg-white/10 backdrop-blur-lg rounded-full p-2 border border-white/20">
-          {ThemeRegistry.getAllThemes().map((t) => (
-            <button
-              key={t.id}
-              onClick={() => handleThemeChange(t.id)}
-              className={`w-8 h-8 rounded-full border-2 transition-all ${
-                theme.id === t.id ? 'border-white scale-110' : 'border-white/30 hover:border-white/60'
-              }`}
-              style={{
-                background: t.id === 'light' 
-                  ? 'linear-gradient(45deg, #f3f4f6, #e5e7eb)'
-                  : t.id === 'dark'
-                  ? 'linear-gradient(45deg, #1f2937, #111827)'
-                  : 'linear-gradient(45deg, #000000, #374151)'
-              }}
-              title={t.name}
-            />
-          ))}
+      {/* Theme switcher */}
+      <div className="absolute right-4 top-4 z-50 sm:right-6 sm:top-6">
+        <div
+          className="flex space-x-2 rounded-full border p-2 shadow-xl backdrop-blur-lg"
+          style={{
+            background: authPresentation.switcherBackground,
+            borderColor: authPresentation.switcherBorder,
+          }}
+          role="group"
+          aria-label="Choose a color theme"
+        >
+          {ThemeRegistry.getAllThemes().map((availableTheme) => {
+            const isActive = theme.id === availableTheme.id;
+            const themeSwatch = getThemePresentation(availableTheme.id).auth;
+
+            return (
+              <button
+                key={availableTheme.id}
+                type="button"
+                onClick={() => handleThemeChange(availableTheme.id)}
+                aria-label={`Switch to ${availableTheme.name} theme`}
+                aria-pressed={isActive}
+                title={availableTheme.name}
+                className={`h-8 w-8 rounded-full border-2 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 hover:scale-105 ${
+                  isActive
+                    ? 'scale-110 shadow-lg'
+                    : 'opacity-85 hover:opacity-100'
+                }`}
+                style={{
+                  background: themeSwatch.swatch,
+                  borderColor: isActive
+                    ? authPresentation.accent
+                    : themeSwatch.swatchBorder,
+                  '--tw-ring-color': authPresentation.accent,
+                }}
+              />
+            );
+          })}
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-6">
+      {/* Main content */}
+      <div className="relative z-10 flex min-h-screen items-center justify-center p-6">
         <AnimatePresence mode="wait">
           {step === 'choose' && (
             <motion.div
@@ -81,10 +92,14 @@ export default function Auth() {
                 transition={{ delay: 0.2 }}
                 className="mb-12"
               >
-                <h1 className="text-6xl font-bold text-white mb-4 tracking-tight">
-                  Orbit<span className="text-blue-400">OS</span>
+                <h1 className="mb-4 text-6xl font-bold tracking-tight">
+                  Orbit
+                  <span style={{ color: authPresentation.accent }}>OS</span>
                 </h1>
-                <p className="text-xl text-white/80 max-w-md mx-auto">
+                <p
+                  className="mx-auto max-w-md text-xl"
+                  style={{ color: authPresentation.mutedForeground }}
+                >
                   Your digital workspace in the cloud
                 </p>
               </motion.div>
@@ -96,19 +111,31 @@ export default function Auth() {
                 className="space-y-4"
               >
                 <motion.button
+                  type="button"
                   onClick={() => setStep('login')}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-80 py-4 px-8 me-3 bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl text-white font-semibold text-lg hover:bg-white/20 transition-all duration-300 shadow-xl"
+                  whileHover={{ scale: 1.035 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="w-80 rounded-2xl border px-8 py-4 text-lg font-semibold shadow-xl backdrop-blur-lg transition-all duration-300 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  style={{
+                    color: authPresentation.foreground,
+                    background: authPresentation.primaryButtonBackground,
+                    borderColor: authPresentation.primaryButtonBorder,
+                  }}
                 >
                   Sign In to OrbitOS
                 </motion.button>
-                
+
                 <motion.button
+                  type="button"
                   onClick={() => setStep('register')}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-80 py-4 px-8 bg-blue-600/80 backdrop-blur-lg border border-blue-500/30 rounded-2xl text-white font-semibold text-lg hover:bg-blue-600 transition-all duration-300 shadow-xl"
+                  whileHover={{ scale: 1.035 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="w-80 rounded-2xl border px-8 py-4 text-lg font-semibold shadow-xl transition-all duration-300 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  style={{
+                    color: authPresentation.secondaryButtonForeground,
+                    background: authPresentation.secondaryButtonBackground,
+                    borderColor: authPresentation.secondaryButtonBorder,
+                  }}
                 >
                   Create New Account
                 </motion.button>
@@ -117,7 +144,7 @@ export default function Auth() {
           )}
 
           {step === 'login' && (
-            <LoginForm 
+            <LoginForm
               key="login"
               onSuccess={handleAuthSuccess}
               onBack={() => setStep('choose')}
@@ -126,7 +153,7 @@ export default function Auth() {
           )}
 
           {step === 'register' && (
-            <RegisterForm 
+            <RegisterForm
               key="register"
               onSuccess={handleAuthSuccess}
               onBack={() => setStep('choose')}

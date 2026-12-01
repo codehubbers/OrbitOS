@@ -1,15 +1,18 @@
 const React = require('react');
 
+const createMotionComponent = (tag) => {
+  const Component = React.forwardRef((props, ref) => {
+    const { whileHover, whileTap, ...rest } = props;
+    return React.createElement(tag, { ...rest, ref });
+  });
+  Component.displayName = `motion.${tag}`;
+  return Component;
+};
+
 module.exports = {
   motion: {
-    button: React.forwardRef((props, ref) => {
-      const { whileHover, whileTap, ...rest } = props;
-      return React.createElement('button', { ...rest, ref });
-    }),
-    div: React.forwardRef((props, ref) => {
-      const { whileHover, whileTap, ...rest } = props;
-      return React.createElement('div', { ...rest, ref });
-    }),
+    button: createMotionComponent('button'),
+    div: createMotionComponent('div'),
   },
   AnimatePresence: ({ children }) => children,
 };
