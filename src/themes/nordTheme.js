@@ -70,7 +70,7 @@ export const nordTheme = {
       'bg-[#5e81ac] hover:bg-[#81a1c1] active:bg-[#4c566a] text-[#eceff4] font-bold shadow-lg hover:shadow-xl border-0',
 
     equalsButton:
-      'bg-[#a3be8c] hover:bg-[#8fbc8f] active:bg-[#88c0d0] text-[#2e3440] font-bold shadow-lg hover:shadow-xl border-0',
+      'bg-[#a3be8c] hover:bg-[#8fbcbb] active:bg-[#88c0d0] text-[#2e3440] font-bold shadow-lg hover:shadow-xl border-0',
 
     functionButton:
       'bg-[#4c566a]/70 hover:bg-[#434c5e] active:bg-[#3b4252] text-[#d8dee9] border border-[#4c566a] backdrop-blur-sm',

@@ -30,7 +30,7 @@ export const draculaTheme = {
     bg: 'bg-[#282a36]',
     text: 'text-[#f8f8f2]',
 
-    input: 'bg-[#21222c] border-[#44475a] text-[#f8f8f2] placeholder-[#6272a4]',
+    input: 'bg-[#21222c] border-[#44475a] text-[#f8f8f2] placeholder-[#8b9acb]',
 
     button: 'bg-[#44475a] hover:bg-[#6272a4] text-[#f8f8f2]',
 
@@ -45,7 +45,7 @@ export const draculaTheme = {
     paper_bg: 'bg-[#282a36]',
     badge: 'bg-[#44475a] text-[#f8f8f2]',
     button_subtle_hover: 'hover:bg-[#44475a]',
-    text_subtle: 'text-[#6272a4]',
+    text_subtle: 'text-[#8b9acb]',
 
     dropdown_bg: 'bg-[#282a36]/95 backdrop-blur-md border border-[#44475a]',
 
@@ -61,7 +61,7 @@ export const draculaTheme = {
       'bg-[#21222c]/90 backdrop-blur-xl border border-[#44475a]/70 shadow-2xl',
 
     displayText: 'text-[#f8f8f2]',
-    displaySubtext: 'text-[#6272a4]',
+    displaySubtext: 'text-[#8b9acb]',
 
     numberButton:
       'bg-[#44475a]/80 hover:bg-[#6272a4] active:bg-[#383a4a] text-[#f8f8f2] border border-[#6272a4]/40 backdrop-blur-sm shadow-lg hover:shadow-xl',
@@ -82,7 +82,7 @@ export const draculaTheme = {
 
     historyTitle: 'text-[#f8f8f2]',
 
-    historyMuted: 'text-[#6272a4]',
+    historyMuted: 'text-[#8b9acb]',
 
     historyItem:
       'bg-[#282a36]/80 border border-[#44475a] hover:bg-[#44475a] text-[#f8f8f2]',
@@ -91,7 +91,7 @@ export const draculaTheme = {
 
     historyResult: 'text-[#8be9fd]',
 
-    historyAction: 'text-[#6272a4] hover:bg-[#ff5555]/15 hover:text-[#ff5555]',
+    historyAction: 'text-[#8b9acb] hover:bg-[#ff5555]/15 hover:text-[#ff5555]',
 
     historyToggle:
       'bg-[#282a36]/80 border border-[#44475a] text-[#bdc0cc] hover:bg-[#44475a]',

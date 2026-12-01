@@ -9,16 +9,12 @@ import { draculaTheme } from './draculaTheme';
 class ThemeRegistry {
   constructor() {
     this.themes = new Map();
-
     this.defaultThemeId = 'light';
     this.currentThemeId = this.defaultThemeId;
 
-    // Register built-in themes.
     this.register(lightTheme);
     this.register(darkTheme);
     this.register(highContrastTheme);
-
-    // Register additional color themes.
     this.register(nordTheme);
     this.register(solarizedTheme);
     this.register(draculaTheme);
@@ -27,18 +23,25 @@ class ThemeRegistry {
   }
 
   /**
-   * Register a theme after validating its identifier.
+   * Register a theme only when it has a valid, unique ID and a usable name.
    *
    * @param {object} theme
-   * @returns {boolean}
+   * @returns {boolean} Whether the theme was registered.
    */
   register(theme) {
-    if (
-      !theme ||
-      typeof theme !== 'object' ||
-      typeof theme.id !== 'string' ||
-      !theme.id.trim()
-    ) {
+    const isObject =
+      theme !== null && typeof theme === 'object' && !Array.isArray(theme);
+    const hasValidId =
+      isObject &&
+      typeof theme.id === 'string' &&
+      theme.id.length > 0 &&
+      theme.id.trim() === theme.id;
+    const hasValidName =
+      isObject &&
+      typeof theme.name === 'string' &&
+      theme.name.trim().length > 0;
+
+    if (!hasValidId || !hasValidName) {
       console.warn('Attempted to register an invalid theme.', theme);
       return false;
     }
@@ -49,13 +52,11 @@ class ThemeRegistry {
     }
 
     this.themes.set(theme.id, theme);
-
     return true;
   }
 
   /**
-   * Inject global animation and authentication styles.
-   * Avoid injecting duplicate style elements.
+   * Inject shared animation and authentication styles once per document.
    */
   injectCSS() {
     if (
@@ -66,9 +67,7 @@ class ThemeRegistry {
     }
 
     const style = document.createElement('style');
-
     style.id = 'orbitos-theme-registry-styles';
-
     style.textContent = `
       @keyframes slideInFromRight {
         from {
@@ -111,45 +110,28 @@ class ThemeRegistry {
       }
 
       .password-strength-weak {
-        background: linear-gradient(
-          90deg,
-          #ef4444 0%,
-          #f87171 100%
-        );
+        background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
       }
 
       .password-strength-medium {
-        background: linear-gradient(
-          90deg,
-          #f59e0b 0%,
-          #fbbf24 100%
-        );
+        background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
       }
 
       .password-strength-strong {
-        background: linear-gradient(
-          90deg,
-          #10b981 0%,
-          #34d399 100%
-        );
+        background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
       }
     `;
 
     document.head.appendChild(style);
   }
 
-  /**
-   * Return all registered themes.
-   *
-   * @returns {Array<object>}
-   */
+  /** @returns {Array<object>} All registered themes. */
   getAllThemes() {
     return Array.from(this.themes.values());
   }
 
   /**
-   * Retrieve a theme by ID.
-   * Falls back to the default theme for unknown IDs.
+   * Retrieve a theme by ID, falling back to the default theme for unknown IDs.
    *
    * @param {string} themeId
    * @returns {object|undefined}
@@ -158,38 +140,28 @@ class ThemeRegistry {
     return this.themes.get(themeId) || this.themes.get(this.defaultThemeId);
   }
 
-  /**
-   * Check whether a theme is registered.
-   *
-   * @param {string} themeId
-   * @returns {boolean}
-   */
+  /** @param {string} themeId @returns {boolean} */
   hasTheme(themeId) {
     return this.themes.has(themeId);
   }
 
-  /**
-   * Return the currently active theme.
-   *
-   * @returns {object|undefined}
-   */
+  /** @returns {object|undefined} */
   getCurrentTheme() {
     return this.getTheme(this.currentThemeId);
   }
 
   /**
-   * Set the active theme.
+   * Set the active theme. Invalid IDs never mutate the active theme.
    *
    * @param {string} themeId
-   * @returns {boolean}
+   * @returns {boolean} Whether the requested theme was activated.
    */
   setTheme(themeId) {
-    if (!this.hasTheme(themeId)) {
+    if (typeof themeId !== 'string' || !this.hasTheme(themeId)) {
       return false;
     }
 
     this.currentThemeId = themeId;
-
     return true;
   }
 }

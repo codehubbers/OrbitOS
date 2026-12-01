@@ -5,33 +5,25 @@ const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
   const [currentTheme, setCurrentTheme] = useState(
-    () => ThemeRegistry.getCurrentTheme()?.id || 'light',
+    () => ThemeRegistry.getCurrentTheme()?.id || ThemeRegistry.defaultThemeId,
   );
 
   /**
-   * Switch the active theme after validating its ID.
-   *
-   * @param {string} themeId
-   * @returns {boolean}
+   * Switch the registry first, then update React state only on success.
+   * Returning a boolean lets callers handle invalid theme IDs gracefully.
    */
   const switchTheme = (themeId) => {
-    if (!ThemeRegistry.hasTheme(themeId)) {
-      return false;
-    }
+    const didSwitch = ThemeRegistry.setTheme(themeId);
 
-    const updated = ThemeRegistry.setTheme(themeId);
-
-    if (!updated) {
+    if (!didSwitch) {
       return false;
     }
 
     setCurrentTheme(themeId);
-
     return true;
   };
 
   const theme = ThemeRegistry.getTheme(currentTheme);
-  const themes = ThemeRegistry.getAllThemes();
 
   return (
     <ThemeContext.Provider
@@ -39,7 +31,7 @@ export function ThemeProvider({ children }) {
         theme,
         currentTheme,
         switchTheme,
-        themes,
+        themes: ThemeRegistry.getAllThemes(),
       }}
     >
       {children}

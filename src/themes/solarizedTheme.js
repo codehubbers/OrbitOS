@@ -10,8 +10,8 @@ export const solarizedTheme = {
     bg: 'bg-[#fdf6e3]',
     border: 'border-[#93a1a1]/50',
     header: 'bg-[#eee8d5] border-b border-[#93a1a1]/50',
-    text: 'text-[#586e75]',
-    content: 'text-[#586e75] bg-[#fdf6e3]',
+    text: 'text-[#536a72]',
+    content: 'text-[#536a72] bg-[#fdf6e3]',
     scrollbar: 'custom-scrollbar-light',
   },
 
@@ -21,32 +21,32 @@ export const solarizedTheme = {
 
   text: {
     primary: 'text-[#073642]',
-    secondary: 'text-[#586e75]',
-    window: 'text-[#586e75]',
+    secondary: 'text-[#536a72]',
+    window: 'text-[#536a72]',
     startMenu: 'text-[#073642]',
   },
 
   app: {
     bg: 'bg-[#fdf6e3]',
-    text: 'text-[#586e75]',
+    text: 'text-[#536a72]',
 
     input:
-      'bg-[#fdf6e3] border-[#93a1a1]/60 text-[#586e75] placeholder-[#93a1a1]',
+      'bg-[#fdf6e3] border-[#93a1a1]/60 text-[#536a72] placeholder-[#536a72]',
 
-    button: 'bg-[#eee8d5] hover:bg-[#e4ddc8] text-[#586e75]',
+    button: 'bg-[#eee8d5] hover:bg-[#e4ddc8] text-[#536a72]',
 
     table: 'bg-[#fdf6e3] border-[#93a1a1]/50',
     tableHeader: 'bg-[#eee8d5] text-[#073642]',
-    tableCell: 'bg-[#fdf6e3] text-[#586e75] border-[#93a1a1]/40',
+    tableCell: 'bg-[#fdf6e3] text-[#536a72] border-[#93a1a1]/40',
 
     toolbar: 'bg-[#eee8d5] border-b border-[#93a1a1]/50',
 
-    toolbarButton: 'text-[#657b83] hover:text-[#073642] hover:bg-[#e4ddc8]',
+    toolbarButton: 'text-[#536a72] hover:text-[#073642] hover:bg-[#e4ddc8]',
 
     paper_bg: 'bg-[#fdf6e3]',
-    badge: 'bg-[#eee8d5] text-[#657b83]',
+    badge: 'bg-[#eee8d5] text-[#536a72]',
     button_subtle_hover: 'hover:bg-[#eee8d5]',
-    text_subtle: 'text-[#93a1a1]',
+    text_subtle: 'text-[#536a72]',
 
     dropdown_bg: 'bg-[#fdf6e3]/95 backdrop-blur-md border border-[#93a1a1]/50',
 
@@ -62,10 +62,10 @@ export const solarizedTheme = {
       'bg-[#fdf6e3]/90 backdrop-blur-xl border border-[#93a1a1]/40 shadow-2xl',
 
     displayText: 'text-[#073642]',
-    displaySubtext: 'text-[#657b83]',
+    displaySubtext: 'text-[#536a72]',
 
     numberButton:
-      'bg-[#fdf6e3]/80 hover:bg-[#eee8d5] active:bg-[#e4ddc8] text-[#586e75] border border-[#93a1a1]/40 backdrop-blur-sm shadow-lg hover:shadow-xl',
+      'bg-[#fdf6e3]/80 hover:bg-[#eee8d5] active:bg-[#e4ddc8] text-[#536a72] border border-[#93a1a1]/40 backdrop-blur-sm shadow-lg hover:shadow-xl',
 
     operatorButton:
       'bg-[#268bd2] hover:bg-[#1e78b8] active:bg-[#17679e] text-white font-bold shadow-lg hover:shadow-xl border-0',
@@ -74,7 +74,7 @@ export const solarizedTheme = {
       'bg-[#cb4b16] hover:bg-[#b44313] active:bg-[#9f3b11] text-white font-bold shadow-lg hover:shadow-xl border-0',
 
     functionButton:
-      'bg-[#eee8d5]/80 hover:bg-[#e4ddc8] active:bg-[#d8d1bd] text-[#657b83] border border-[#93a1a1]/40 backdrop-blur-sm',
+      'bg-[#eee8d5]/80 hover:bg-[#e4ddc8] active:bg-[#d8d1bd] text-[#536a72] border border-[#93a1a1]/40 backdrop-blur-sm',
 
     memoryButton:
       'bg-[#d6c9e8]/70 hover:bg-[#c9b8df] active:bg-[#b9a5d4] text-[#6c71c4] border border-[#6c71c4]/20 backdrop-blur-sm',
@@ -83,20 +83,20 @@ export const solarizedTheme = {
 
     historyTitle: 'text-[#073642]',
 
-    historyMuted: 'text-[#93a1a1]',
+    historyMuted: 'text-[#536a72]',
 
     historyItem:
-      'bg-[#fdf6e3]/80 border border-[#93a1a1]/40 hover:bg-[#eee8d5] text-[#586e75]',
+      'bg-[#fdf6e3]/80 border border-[#93a1a1]/40 hover:bg-[#eee8d5] text-[#536a72]',
 
     historyItemHoverText: 'group-hover:text-[#073642]',
 
     historyResult: 'text-[#268bd2]',
 
-    historyAction: 'text-[#93a1a1] hover:bg-[#fbe5df] hover:text-[#dc322f]',
+    historyAction: 'text-[#536a72] hover:bg-[#fbe5df] hover:text-[#dc322f]',
 
     historyToggle:
-      'bg-[#fdf6e3]/80 border border-[#93a1a1]/40 text-[#586e75] hover:bg-[#eee8d5]',
+      'bg-[#fdf6e3]/80 border border-[#93a1a1]/40 text-[#536a72] hover:bg-[#eee8d5]',
   },
 
-  notification: 'bg-[#fdf6e3] text-[#586e75] border border-[#93a1a1]/50',
+  notification: 'bg-[#fdf6e3] text-[#536a72] border border-[#93a1a1]/50',
 };
