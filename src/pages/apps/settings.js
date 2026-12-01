@@ -41,6 +41,9 @@ const THEME_PREVIEWS = {
   light: { bg: 'bg-white', bar: 'bg-violet-500', line: 'bg-slate-200' },
   dark: { bg: 'bg-[#151722]', bar: 'bg-violet-400', line: 'bg-white/15' },
   highContrast: { bg: 'bg-black', bar: 'bg-yellow-400', line: 'bg-white' },
+  nord: { bg: 'bg-[#2e3440]', bar: 'bg-[#88c0d0]', line: 'bg-[#4c566a]' },
+  solarized: { bg: 'bg-[#fdf6e3]', bar: 'bg-[#268bd2]', line: 'bg-[#eee8d5]' },
+  dracula: { bg: 'bg-[#282a36]', bar: 'bg-[#bd93f9]', line: 'bg-[#44475a]' },
 };
 
 const formatDate = (value) => {

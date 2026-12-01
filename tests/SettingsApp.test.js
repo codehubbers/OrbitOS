@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import SettingsApp, { COMPACT_WIDTH } from '@/pages/apps/settings';
 import { getPalette } from '@/components/settings/palette';
+import themeRegistry from '@/themes/ThemeRegistry';
 import {
   CATEGORIES,
   SETTINGS_INDEX,
@@ -111,6 +112,13 @@ describe('settings index', () => {
     expect(getPalette('dark').root).toMatch(/bg-/);
     expect(getPalette('highContrast').root).toMatch(/bg-black/);
     expect(getPalette('unknown')).toBe(getPalette('light'));
+  });
+
+  it('has its own palette for every registered theme', () => {
+    themeRegistry
+      .getAllThemes()
+      .filter((t) => t.id !== 'light')
+      .forEach((t) => expect(getPalette(t.id)).not.toBe(getPalette('light')));
   });
 });
 
