@@ -168,4 +168,6 @@ class WindowGroupService {
   }
 }
 
-export default new WindowGroupService();
+const windowGroupService = new WindowGroupService();
+
+export default windowGroupService;

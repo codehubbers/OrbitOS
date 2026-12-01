@@ -110,4 +110,6 @@ class SnapService {
   }
 }
 
-export default new SnapService();
+const snapService = new SnapService();
+
+export default snapService;
