@@ -1,145 +1,128 @@
-# Web OS Project
+# OrbitOS
 
 [![CI](https://github.com/codehubbers/OrbitOS/actions/workflows/ci.yml/badge.svg)](https://github.com/codehubbers/OrbitOS/actions/workflows/ci.yml)
 
-A Web OS-style application built with Next.js and Node.js for group collaboration. Features a desktop-like interface with draggable windows, a taskbar, and multiple applications.
+OrbitOS is an open-source, Web OS-style desktop that runs in the browser. It
+has draggable, snappable windows, a taskbar, built-in apps, an App Store,
+real-time collaborative notes and optional Google Drive sync. It is one
+Next.js app: the UI and the API (Next.js API routes) live in the same
+codebase, with MongoDB for storage and Socket.io for real-time features.
 
-## 🎨 How to Customize the Look and Feel
+Live site: https://orbitos.codehubbers.com
 
-We've built a powerful theme and wallpaper system to make it easy to change how OrbitOS looks.
+## Quick start in 3 commands
 
-### Changing Colors & Styles (Theming)
-
-All colors, fonts, and styles are controlled by **theme files**. This is the best way to change the look of the entire OS.
-
-- **Where to find them:** `src/themes/`
-- **Files to edit:** `lightTheme.js` and `darkTheme.js`
-
-**Example: Editing the Taskbar Transparency**
-
-Open `src/themes/darkTheme.js` and find the `taskbar` property:
-
-```javascript
-// src/themes/darkTheme.js
-export const darkTheme = {
-  // ...
-  taskbar: 'bg-black/30 backdrop-blur-lg border-t border-white/20',
-  // ...
-};
-```
-
-- `bg-black/30`: This is the color and transparency (black with 30% opacity). Change to `bg-black/50` to make it less transparent.
-- `backdrop-blur-lg`: This is the "frosted glass" effect. Change to `backdrop-blur-xl` for more blur, or delete it for no blur.
-
-You can change any color for any component (windows, buttons, text) in these files!
-
-### Changing the Desktop Wallpaper
-
-There are two simple steps to add a new wallpaper:
-
-1.  **Add the Image:** Drop your new wallpaper image file into the `public/backgrounds/` folder.
-2.  **Register the Image:** Open `src/context/SettingsContext.js` and add the path to your new image to the `defaultWallpapers` array.
-
-```javascript
-// src/context/SettingsContext.js
-const defaultWallpapers = [
-  '/backgrounds/orbitos-default.jpg',
-  '/backgrounds/nebula.png',
-  '/backgrounds/my-new-cool-wallpaper.jpg', // <-- Add your new wallpaper here
-];
-```
-
-The new wallpaper will now appear in the Settings app automatically.
-
-## Features
-
-- 🖥️ Desktop-like UI with wallpaper background
-- 📱 Draggable, minimizable, and closable windows
-- 📋 **Modern, full-width taskbar with "glass" style icons, a Start Menu, and a live clock**
-- 📝 Built-in applications (Notes, Browser, Settings)
-- 🔗 RESTful API for user and file management
-- ⚡ Real-time state management with React Context
-- 🎨 **Powerful Theme Engine:** Easily change all colors and styles from central theme files.
-- 🖼️ **Customizable Wallpapers:** Change the desktop background from the Settings app.
-
-## Tech Stack
-
-- **Frontend**: Next.js 13+, React 18, Tailwind CSS, **Framer Motion**
-- **Backend**: Node.js, Express
-- **Language**: JavaScript
-- **State Management**: React Context API
-
-## Project Structure
-
-```
-web-os-project/
-├── package.json
-├── next.config.js
-├── jsconfig.json
-├── public/                 # For all static assets
-│   ├── backgrounds/        # Desktop wallpapers live here
-│   └── icon/
-│       └── notes.png       # App icons live here
-├── src/
-│   ├── app-components/     # Home for app UI components
-│   │   ├── browser.js
-│   │   ├── notes.js
-│   │   └── settings.js
-│   ├── components/         # Core UI Components (Desktop, Taskbar, etc.)
-│   │   ├── Desktop.js
-│   │   ├── Taskbar.js
-│   │   ├── Window.js
-│   │   └── AppIcon.js
-│   ├── context/            # React Context (Global State)
-│   │   ├── AppContext.js
-│   │   ├── SettingsContext.js
-│   │   └── ThemeContext.js
-│   ├── pages/              # Next.js routes (ONLY pages with URLs)
-│   │   ├── _app.js
-│   │   └── index.js        # The main desktop page
-│   ├── styles/             # CSS files
-│   │   └── globals.css
-│   ├── system/             # For core OS logic and definitions
-│   │   ├── apps/           # App definitions/handlers
-│   │   │   ├── App.js
-│   │   │   ├── BrowserApp.js
-│   │   │   ├── NotesApp.js
-│   │   │   └── SettingsApp.js
-│   │   └── services/       # System-wide services
-│   │       └── AppRegistry.js
-│   ├── themes/             # THEME FILES (Edit all colors here)
-│   │   ├── lightTheme.js
-│   │   └── darkTheme.js
-│   └── server/             # Express backend (unchanged)
-│       ├── index.js
-│       ├── routes/
-│       └── db/
-└── README.md
-```
-
-## Setup Instructions
-
-### Prerequisites
-
-- Node.js 16+ installed
-- npm or yarn package manager
-
-### Installation
-
-**Easiest: Docker (one command, no local MongoDB or Node setup)**
-
-You need Docker with the Compose plugin.
+You need [Docker](https://docs.docker.com/get-docker/) with the Compose plugin.
 
 ```bash
 git clone https://github.com/codehubbers/OrbitOS
 cd OrbitOS
-cp .env.example .env
 docker compose up
 ```
 
-The app is at http://localhost:3000 and hot-reloads when you edit files —
-your source is mounted into the container. MongoDB runs in a second
-container with a named volume, so your data survives restarts. Extras:
+Open http://localhost:3000 and register an account. MongoDB starts in its
+own container, and the app hot-reloads when you edit files. See
+[Setup](#setup) for running without Docker and for the optional settings.
+
+## Features
+
+- 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
+- 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player and App Store
+- 👥 Real-time collaborative Notes over Socket.io, with document sharing
+- 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
+- ☁️ Optional Google sign-in and Google Drive sync
+- 📦 App Store that installs third-party packages, with a validation and sandboxing layer
+- 🎨 Light, dark and high-contrast themes, plus a theme registry for adding more
+- 🌍 Multi-language UI: English, German, Spanish and Chinese (Simplified and Hong Kong)
+
+## Tech stack
+
+| Area         | What we use                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Frontend     | Next.js 15 (Pages Router), React 18, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
+| Backend      | Next.js API routes in `src/pages/api/` (there is no separate Express server)                                               |
+| Data         | MongoDB with Mongoose (`src/lib/mongodb.js`, `src/models/`)                                                                |
+| Real-time    | Socket.io (`src/pages/api/socket/io.js`, `CollaborationContext`), Quill Delta for document changes                         |
+| Auth         | JWT (`jsonwebtoken`), bcrypt password hashing, request validation with `express-validator`                                 |
+| Integrations | Google OAuth and Drive (`google-auth-library`, `@googleapis/drive`), Open-Meteo weather API, GitHub for App Store packages |
+| Tooling      | Jest + Testing Library, ESLint, Prettier, Husky + lint-staged, Commitlint (Conventional Commits)                           |
+| Runtime      | Node.js 20+, Docker (dev and production images)                                                                            |
+| Language     | JavaScript                                                                                                                 |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    U["Browser"] --> FE["Next.js pages + React UI<br/>src/pages, src/components"]
+    FE --> API["Next.js API routes<br/>src/pages/api"]
+    FE <-->|websocket| IO["Socket.io<br/>/api/socket/io"]
+    API --> DB[("MongoDB<br/>via Mongoose")]
+    IO --> DB
+    API --> G["Google OAuth + Drive API"]
+    API --> W["Open-Meteo weather API"]
+    API --> GH["GitHub packages repo<br/>App Store"]
+```
+
+The desktop (`src/components/Desktop.js`) reads the list of apps from
+`AppRegistry` and renders each open app inside a window. App UIs live in
+`src/pages/apps/`. React Context providers in `src/context/` hold global
+state, such as open windows, auth, theme, settings, language and
+collaboration.
+
+## Project structure
+
+```
+OrbitOS/
+├── .github/               # CI workflow, issue forms and PR template
+├── .husky/                # Git hooks: tests + lint-staged on commit, commitlint on message
+├── deploy/                # Production Docker Compose file and deploy.sh
+├── docs/                  # Docs site and archived course instructions
+├── public/
+│   ├── backgrounds/       # Desktop wallpapers
+│   ├── icons/             # App icons and favicons
+│   └── sounds/            # Startup sound
+├── scripts/               # Maintenance scripts (e.g. generate-app-icons.js)
+├── src/
+│   ├── components/        # Desktop, Taskbar, windows, lock screen, widgets
+│   │   ├── auth/          # Login and register forms
+│   │   ├── collaboration/ # Collaboration toolbar for Notes
+│   │   └── settings/      # Settings UI pieces
+│   ├── context/           # React Context: App, Auth, Collaboration, Drive, I18n, Lock, Music, Settings, Theme
+│   ├── hooks/             # Window drag/resize/snap/grouping, file dialogs, weather, lock screen
+│   ├── lib/               # Server and shared helpers: auth, cookies, MongoDB connection, i18n, weather
+│   ├── locales/           # Translation files (en, de, es, zh-CN, zh-HK)
+│   ├── middleware/        # API middleware: permissions, rate limiting, validation
+│   ├── models/            # Mongoose models: User, File, Document
+│   ├── pages/
+│   │   ├── api/           # Backend API routes (see "API endpoints")
+│   │   ├── apps/          # The UI of each built-in app
+│   │   ├── index.js       # The desktop
+│   │   └── login.js, register.js, auth.js
+│   ├── styles/            # Global CSS (Tailwind)
+│   ├── system/
+│   │   ├── apps/          # App definitions (id, name, icon, component key)
+│   │   ├── components/    # Window chrome: title bar, resize handles, snap preview, groups
+│   │   ├── config/        # Window constants
+│   │   ├── security/      # App Store package validation and loading
+│   │   └── services/      # AppRegistry, snapping, window groups, tabs, clipboard, notifications, top bar
+│   └── themes/            # ThemeRegistry plus light, dark and high-contrast themes
+├── tests/                 # Jest tests
+├── docker-compose.yml     # Local development: app + MongoDB
+├── Dockerfile             # Dev, build and production stages
+├── eslint.config.mjs
+├── next.config.js
+├── tailwind.config.js
+└── package.json
+```
+
+## Setup
+
+### With Docker (recommended)
+
+The [quick start](#quick-start-in-3-commands) is all you need. Optionally,
+copy `.env.example` to `.env` first to change settings
+(see [Environment variables](#environment-variables)).
 
 - `docker compose --profile tools up` also starts mongo-express at
   http://localhost:8081 to browse the database.
@@ -155,206 +138,195 @@ container with a named volume, so your data survives restarts. Extras:
 
 How `.env` maps into compose: `MONGODB_URI` and `PORT` are overridden for
 the containers (MongoDB is the `mongo` service, not `localhost`;
-`next dev` always listens on 3000 inside). Everything else in `.env` —
-`JWT_SECRET`, `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN`, and so on — is passed
+`next dev` always listens on 3000 inside). Everything else in `.env`,
+such as `JWT_SECRET` and `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN`, is passed
 through as-is. `ORBITOS_DEV_PORT` and `MONGO_PORT` are read by compose
 itself when publishing ports.
 
-**Or: install locally**
+### Without Docker
 
-1.  **Clone the repository**
+You need Node.js 20 or newer and a MongoDB server. If you don't have
+MongoDB installed, `docker compose up mongo` starts just the database on
+`localhost:27017`.
 
-    ```bash
-    git clone https://github.com/codehubbers/OrbitOS
-    cd OrbitOS
-    ```
+```bash
+git clone https://github.com/codehubbers/OrbitOS
+cd OrbitOS
+cp .env.example .env   # then edit MONGODB_URI / JWT_SECRET if needed
+npm install
+npm run dev
+```
 
-2.  **Install dependencies**
+Open http://localhost:3000. The API is served by the same server under
+`/api` (check it with `curl http://localhost:3000/api/health`).
 
-    ```bash
-    npm install
-    ```
+## Environment variables
 
-3.  **Start the development servers**
+Copy `.env.example` to `.env`. Only `MONGODB_URI` is required to start the
+app; everything else is optional or has a development default.
 
-    **Option 1: Run both servers simultaneously**
+| Variable                         | Required               | What it does                                                                                                                                                                                                                 |
+| -------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGODB_URI`                    | Yes                    | MongoDB connection string, e.g. `mongodb://localhost:27017/orbitos`. The API fails with "MONGODB_URI is not set" without it. Docker Compose sets it for you.                                                                 |
+| `JWT_SECRET`                     | Yes, outside local dev | Secret used to sign session tokens. Falls back to a fixed, insecure default if unset, so always set a long random value on any shared or public server.                                                                      |
+| `NODE_ENV`                       | No                     | `development` or `production`. Anything other than `development` sets the `Secure` flag on session cookies and turns off the local admin login. `next dev` and `next build` set this themselves.                             |
+| `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN` | No                     | `true` shows "Continue as Local Admin" on the login screen. Only works when `NODE_ENV=development` and the request comes from your own machine. Never enable it on a server.                                                 |
+| `PORT`                           | No                     | Left over from the old standalone Express server. The app code doesn't read it; Docker Compose overrides it.                                                                                                                 |
+| `NEXT_PUBLIC_API_URL`            | No                     | Left over from the old standalone Express server. The app code doesn't read it; the API is always served from the same origin under `/api`.                                                                                  |
+| `GOOGLE_CLIENT_ID`               | No                     | Google OAuth client ID. Needed for Google sign-in and Drive sync.                                                                                                                                                            |
+| `GOOGLE_CLIENT_SECRET`           | No                     | Google OAuth client secret, paired with `GOOGLE_CLIENT_ID`. In the Google Cloud console, add `<your origin>/api/auth/google/callback` (e.g. `http://localhost:3000/api/auth/google/callback`) as an authorized redirect URI. |
+| `ORBIT_PACKAGES_REPO`            | No                     | `owner/repo` on GitHub that the App Store lists approved packages from, e.g. `codehubbers/OrbitOSPackages`.                                                                                                                  |
+| `GITHUB_TOKEN`                   | No                     | GitHub token used when fetching the App Store package list (avoids GitHub's low anonymous rate limit).                                                                                                                       |
+| `ORBITOS_LOCAL_ADMIN_DOCKER`     | No                     | Set by `docker-compose.yml` so the local admin login works inside the container. You don't need to set it yourself.                                                                                                          |
+| `ORBITOS_DEV_PORT`, `MONGO_PORT` | No                     | Read by `docker-compose.yml` only: host ports for the app (default 3000) and MongoDB (default 27017).                                                                                                                        |
 
-    ```bash
-    npm run dev:all
-    ```
+For the production Docker setup, `ORBITOS_PORT` and `deploy/.env` are
+described under [Deployment](#deployment-self-hosting-with-docker).
 
-    **Option 2: Run servers separately**
+## Available scripts
 
-    Terminal 1 (Frontend):
-
-    ```bash
-    npm run dev
-    ```
-
-    Terminal 2 (Backend):
-
-    ```bash
-    npm run server
-    ```
-
-4.  **Access the application**
-    - Frontend: http://localhost:3000
-    - Backend API: http://localhost:3001
-
-## Available Scripts
-
-- `npm run dev` - Start Next.js development server
-- `npm run build` - Build the Next.js application
-- `npm run start` - Start Next.js production server
-- `npm run server` - Start Express API server
-- `npm run dev:all` - Start both frontend and backend concurrently
+- `npm run dev` - Start the Next.js development server (UI and API) on http://localhost:3000
+- `npm run build` - Build for production
+- `npm run start` - Start the production server (run `npm run build` first)
+- `npm run dev:all` - Run the tests, then start the development server
+- `npm test` - Run the Jest test suite
 - `npm run lint` - Lint the codebase with ESLint (`next/core-web-vitals` rules)
 - `npm run lint:fix` - Lint and auto-fix what ESLint can fix
 - `npm run format` - Format the codebase with Prettier
+- `npm run format:check` - Check formatting without changing files
 
 ESLint and Prettier also run on staged files in the Husky pre-commit hook
-(via `lint-staged`), so lint errors block the commit.
+(via `lint-staged`), so lint errors block the commit. The hook also runs
+the tests, and Commitlint checks the commit message.
 
-## API Endpoints
+## API endpoints
 
-### Users
+All routes live in `src/pages/api/` and are served under `/api`.
 
-- `GET /api/users` - Get all users
-- `POST /api/users/register` - Register new user
-- `POST /api/users/login` - User login
-
-### Files
-
-- `GET /api/files` - List all files
-- `POST /api/files/upload` - Upload file
-- `DELETE /api/files/:id` - Delete file
-
-### Health Check
-
-- `GET /api/health` - Server health status
+| Area      | Routes                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Health    | `GET /api/health`                                                                                                                                 |
+| Auth      | `/api/auth/register`, `/login`, `/logout`, `/me`, `/status`, `/change-password`, `/verify-password`, `/check-username/[username]`, `/local-admin` |
+| Google    | `/api/auth/google/login`, `/callback`, `/me`, `/logout`                                                                                           |
+| Users     | `/api/users`, `/api/users/avatar`, `/api/users/preferences`                                                                                       |
+| Files     | `GET`/`POST /api/files`, `GET`/`DELETE /api/files/[id]`, `/api/files/download`, `/api/files/share`, `/api/files/database` (Google Drive sync)     |
+| Documents | `POST /api/documents/share`                                                                                                                       |
+| Apps      | `POST /api/apps/install`, `/api/apps/uninstall`, `/api/packages/approved`, `/api/packages/dev`                                                    |
+| Weather   | `/api/weather` (proxies Open-Meteo, cached)                                                                                                       |
+| Real-time | `/api/socket/io` (Socket.io endpoint for collaborative documents)                                                                                 |
 
 ## Applications
 
-### Notes App
+| App          | Definition (`src/system/apps/`) | UI (`src/pages/apps/`) |
+| ------------ | ------------------------------- | ---------------------- |
+| Notes        | `NotesApp.js`                   | `notes.js`             |
+| Browser      | `BrowserApp.js`                 | `browser.js`           |
+| Settings     | `SettingsApp.js`                | `settings.js`          |
+| File Manager | `FilemanagerApp.js`             | `filemanager.js`       |
+| Calculator   | `Calculator.js`                 | `calculator.js`        |
+| Monitor      | `MonitorApp.js`                 | `monitor.js`           |
+| Weather      | `WeatherApp.js`                 | `weather.js`           |
+| Music Player | `MusicPlayerApp.js`             | `musicplayer.js`       |
+| App Store    | `AppStoreApp.js`                | `appstore.js`          |
 
-- A feature-rich rich text editor with a professional, self-contained UI.
-- **Developer:** @Gordon.H
-- **Rich Text Formatting:** Includes support for headers, bold, italics, lists, and links.
-- **File System Integration:** Standalone file save (to `.html`) and load functionality using browser APIs.
-- **Advanced Editing Tools:** Features a toggleable find-and-replace panel.
-- **Dynamic UI:** A floating element displays a real-time word count, ensuring visibility regardless of window size.
-- **About Panel:** Includes an "About" modal with version and developer information.
+The Notes app is a rich text editor with find and replace, word count,
+local and Google Drive save, and real-time collaboration. It was originally
+built by @Gordon.H.
 
-### Browser App
+## Customizing the look and feel
 
-- Basic web browser with URL input
-- Uses iframe for web content display
+### Themes
 
-### Settings App
+All colors and styles come from **theme files** in `src/themes/`
+(`lightTheme.js`, `darkTheme.js`, `highContrastTheme.js`). For example, the
+taskbar in `src/themes/darkTheme.js`:
 
-- System configuration interface
-- Theme, notifications, and auto-save settings
+```javascript
+// src/themes/darkTheme.js
+export const darkTheme = {
+  // ...
+  taskbar: 'bg-black/30 backdrop-blur-lg border-t border-white/20',
+  // ...
+};
+```
+
+- `bg-black/30`: the color and transparency (black at 30% opacity). Use `bg-black/50` to make it less transparent.
+- `backdrop-blur-lg`: the "frosted glass" effect. Use `backdrop-blur-xl` for more blur, or remove it for none.
+
+To add a new theme, create a file in `src/themes/` that exports a theme
+object with a unique `id`, then import it in `src/themes/ThemeRegistry.js`
+and call `this.register(yourTheme)` in the constructor.
+
+### Wallpapers
+
+1. Put the image in `public/backgrounds/`.
+2. Add its path to the `defaultWallpapers` array in `src/context/SettingsContext.js`:
+
+```javascript
+// src/context/SettingsContext.js
+const defaultWallpapers = [
+  '/backgrounds/orbit-default.jpg',
+  '/backgrounds/orbit-default1.jpg',
+  '/backgrounds/my-new-wallpaper.jpg', // <-- your new wallpaper
+];
+```
+
+It then shows up in the Settings app.
+
+## Adding a new app
+
+Apps are registered in three places:
+
+1. **UI component.** Create `src/pages/apps/mynewapp.js` and export a React component.
+2. **Definition.** Create `src/system/apps/MyNewApp.js`. The `component` key must be unique:
+
+   ```javascript
+   // src/system/apps/MyNewApp.js
+   import App from './App';
+
+   const myNewApp = new App({
+     id: 'mynewapp',
+     name: 'My New App',
+     icon: '/icons/apps/mynewapp.svg',
+     component: 'mynewapp', // key used in Desktop.js
+   });
+
+   export default myNewApp;
+   ```
+
+3. **Registration.** Import the definition in `src/system/services/AppRegistry.js`
+   and add it to `this.apps`. Then, in `src/components/Desktop.js`, import the
+   UI component and add it to the `appComponents` map under the same key:
+
+   ```javascript
+   // src/components/Desktop.js
+   import MyNewApp from '@/pages/apps/mynewapp';
+
+   const appComponents = {
+     // ...
+     mynewapp: MyNewApp,
+   };
+   ```
+
+Third-party apps can also be published through the App Store package repo
+([OrbitOSPackages](https://github.com/codehubbers/OrbitOSPackages)); see
+`orbit.schema.json` for the package manifest format.
 
 ## Contributing
 
-### For Group Members
+1. Find an issue (look for `good first issue`) and comment that you'd like to take it, so a maintainer can assign you.
+2. Fork the repo and create a branch, e.g. `feat/short-name` or `fix/short-name`.
+3. Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `fix(calculator): keep history after reload`. Commitlint enforces this.
+4. Before opening a PR, make sure `npm test` and `npm run lint` pass and changed files are formatted with Prettier (the pre-commit hook does this for you).
+5. Open a PR that references the issue (`Closes #123`) and fill in the PR template. Add screenshots for UI changes.
 
-1.  **Fork the repository** and create your feature branch
+Code style:
 
-    ```bash
-    git checkout -b feature/your-feature-name
-    ```
-
-2.  **Follow the coding standards**
-    - Use JavaScript (not TypeScript)
-    - Follow existing component structure
-    - Use Tailwind CSS for styling
-    - Keep components small and focused
-
-3.  **Adding New Applications**
-
-    This project uses a dynamic App Registry system. To add a new app, follow these three steps:
-
-    **Step 1: Create the App's UI Component**
-    - Create your new app's React component inside the `src/app-components/` directory (e.g., `src/app-components/my-new-app.js`).
-
-    **Step 2: Create the App Definition**
-    - In the `src/system/apps/` directory, create a new definition file (e.g., `MyNewApp.js`).
-    - Import the base `App` class and export a new instance with your app's metadata. The `component` key must be a unique string.
-
-    ```javascript
-    // src/system/apps/MyNewApp.js
-    import App from './App';
-
-    export default new App({
-      id: 'mynewapp',
-      name: 'My New App',
-      icon: '🚀', // or '/icon/mynewapp.png'
-      component: 'MyNewApp', // This is the unique key
-    });
-    ```
-
-    **Step 3: Register the App**
-    - Open `src/system/services/AppRegistry.js`.
-    - Import your new app definition from Step 2.
-    - Add the imported app to the `this.apps` array.
-
-    ```javascript
-    // src/system/services/AppRegistry.js
-    import MyNewApp from '../apps/MyNewApp'; // <-- Import it
-    // ... other imports
-
-    class AppRegistry {
-      constructor() {
-        this.apps = [
-          // ... other apps
-          MyNewApp, // <-- Add it to the list
-        ];
-      }
-      // ...
-    }
-    ```
-
-    - Finally, open `src/components/Desktop.js`.
-    - Import your UI component from Step 1.
-    - Add it to the `appComponents` map, using the unique key from Step 2.
-
-    ```javascript
-    // src/components/Desktop.js
-    import MyNewApp from '@/app-components/my-new-app'; // <-- Import it
-    // ... other imports
-
-    const appComponents = {
-      // ... other components
-      MyNewApp: MyNewApp, // <-- Map the key to the component
-    };
-    ```
-
-4.  **API Development**
-    - Add new routes in `src/server/routes/`
-    - Follow RESTful conventions
-    - Include proper error handling
-    - Return consistent JSON responses
-
-5.  **Testing Your Changes**
-
-    ```bash
-    npm run dev:all
-    ```
-
-6.  **Submit Pull Request**
-    - Ensure code works locally
-    - Write clear commit messages
-    - Include description of changes
-
-### Code Style Guidelines
-
-- Use functional components with hooks
-- Implement proper error boundaries
-- Follow React best practices
-- Use semantic HTML elements
-- Ensure responsive design
-- Add proper accessibility attributes
+- JavaScript (not TypeScript), functional React components with hooks
+- Tailwind CSS for styling, colors from the theme files
+- New API routes go in `src/pages/api/`, return consistent JSON errors, and use the middleware in `src/middleware/` for validation, rate limiting and permissions
+- Add or update tests in `tests/` for behavior you change
+- Keep components small and accessible (semantic HTML, ARIA labels, keyboard support)
 
 ## Deployment (self-hosting with Docker)
 
@@ -386,24 +358,16 @@ Set `ORBITOS_PORT` to use a different local port.
 - The job's script and compose file live outside the repo and are owned by root. A merged PR can only change what runs inside the containers, not on the host.
 - MongoDB is backed up every night to a private Cloudflare R2 bucket and kept for 14 days.
 
-Need access to the server or the logs? Ask in Discord: https://discord.gg/NW2YZACf4k
+Need access to the server or the logs? Ask in Discord.
 
-## Future Enhancements
+[DEPLOYMENT.md](DEPLOYMENT.md) has notes for deploying to Vercel with MongoDB Atlas instead.
 
-- [ ] User authentication with JWT
-- [ ] Real database integration (MongoDB/PostgreSQL)
-- [ ] File system with actual file storage
-- [ ] Real-time collaboration features
-- [ ] Plugin system for custom apps
-- [ ] Mobile responsive design
-- [x] **Dark/light theme switching**
-- [x] **Notification system**
-- [ ] More theme options (e.g., Solarized, Dracula)
+## Community
+
+- 💬 Discord: https://discord.gg/NW2YZACf4k — ask questions, share progress and pair up with other contributors
+- 🐛 Bugs and ideas: [GitHub issues](https://github.com/codehubbers/OrbitOS/issues)
+- ⭐ If you like OrbitOS, star the repo and tell a friend
 
 ## License
 
 This project is released under GNU GPLv3. For more details see [LICENSE](LICENSE).
-
-## Support
-
-For questions or issues, please create an issue in the repository or contact the development team.
