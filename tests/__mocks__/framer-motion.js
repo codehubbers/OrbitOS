@@ -9,6 +9,7 @@ module.exports = {
     div: React.forwardRef((props, ref) => {
       const { whileHover, whileTap, ...rest } = props;
       return React.createElement('div', { ...rest, ref });
-    })
-  }
+    }),
+  },
+  AnimatePresence: ({ children }) => children,
 };

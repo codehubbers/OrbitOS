@@ -1,0 +1,86 @@
+# Local development with Docker: app (hot reload) + MongoDB, one command.
+#
+#   cp .env.example .env   # once, on a fresh clone
+#   docker compose up      # then this is all you need
+#
+# The app is at http://localhost:3000 and reloads when you edit files on
+# the host. MongoDB data survives restarts in the mongo-data volume.
+# `docker compose --profile tools up` also starts mongo-express on
+# http://localhost:8081 for browsing the database.
+#
+# Production self-hosting is a different setup: see deploy/docker-compose.yml.
+name: orbitos-dev
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside compose, MongoDB is the `mongo` service, not localhost.
+      MONGODB_URI: mongodb://mongo:27017/orbitos
+      # next dev listens on 3000 inside the container whatever .env says.
+      # The host port comes from ORBITOS_DEV_PORT (not PORT, which
+      # .env.example sets to 3001 for the standalone server).
+      PORT: '3000'
+      NEXT_PUBLIC_API_URL: http://localhost:${ORBITOS_DEV_PORT:-3000}
+      # Bind mounts on macOS/Windows don't deliver file events into the
+      # container, so the dev server's watcher has to poll.
+      WATCHPACK_POLLING: 'true'
+      # Requests arrive from the compose gateway, not loopback, so without
+      # this the local admin login would refuse to work inside compose.
+      # Only safe while the app is published on loopback (see `ports`
+      # below). If you ever publish on 0.0.0.0 to test from a phone,
+      # every device on the LAN becomes Local Admin — turn this off first.
+      ORBITOS_LOCAL_ADMIN_DOCKER: 'true'
+    ports:
+      - '127.0.0.1:${ORBITOS_DEV_PORT:-3000}:3000'
+    volumes:
+      # Live source, but keep the container's own install and build output.
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    # Published on loopback so you can also run `npm run dev` on the host
+    # against this database, or connect a GUI client. Set MONGO_PORT in
+    # .env if 27017 is already taken by a local MongoDB install.
+    ports:
+      - '127.0.0.1:${MONGO_PORT:-27017}:27017'
+    healthcheck:
+      test:
+        ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo-express:
+    image: mongo-express:1
+    profiles: ['tools']
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/orbitos
+      # Dev-only database on your own machine; no login needed.
+      ME_CONFIG_BASICAUTH: 'false'
+    ports:
+      - '127.0.0.1:8081:8081'
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:

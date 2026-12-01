@@ -1,5 +1,6 @@
 // src/pages/api/files/database.js
-import { google } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
+import { drive as createDriveClient } from '@googleapis/drive';
 import * as cookie from 'cookie';
 
 function getCallbackUrl(req) {
@@ -17,7 +18,7 @@ let backupFileId = null;
 // Load database from Google Drive backup
 async function loadFromBackup(req) {
   try {
-    const oauth2Client = new google.auth.OAuth2(
+    const oauth2Client = new OAuth2Client(
       process.env.GOOGLE_CLIENT_ID,
       process.env.GOOGLE_CLIENT_SECRET,
       getCallbackUrl(req),
@@ -28,7 +29,7 @@ async function loadFromBackup(req) {
     if (!accessToken) return;
 
     oauth2Client.setCredentials({ access_token: accessToken });
-    const drive = google.drive({ version: 'v3', auth: oauth2Client });
+    const drive = createDriveClient({ version: 'v3', auth: oauth2Client });
 
     // Search for backup file in app data folder
     const searchResult = await drive.files.list({
@@ -54,7 +55,7 @@ async function loadFromBackup(req) {
 // Save database to Google Drive backup
 async function saveToBackup(req) {
   try {
-    const oauth2Client = new google.auth.OAuth2(
+    const oauth2Client = new OAuth2Client(
       process.env.GOOGLE_CLIENT_ID,
       process.env.GOOGLE_CLIENT_SECRET,
       getCallbackUrl(req),
@@ -65,7 +66,7 @@ async function saveToBackup(req) {
     if (!accessToken) return;
 
     oauth2Client.setCredentials({ access_token: accessToken });
-    const drive = google.drive({ version: 'v3', auth: oauth2Client });
+    const drive = createDriveClient({ version: 'v3', auth: oauth2Client });
 
     const backupData = Object.fromEntries(fileDatabase);
     const content = JSON.stringify(backupData);
@@ -106,7 +107,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     const { id } = req.query;
-    
+
     if (id) {
       // Get specific file by ID
       const file = fileDatabase.get(id);

@@ -2,8 +2,19 @@ import dbConnect from '../../../lib/mongodb';
 import { verifyToken } from '../../../lib/auth';
 import { isAuthError } from '../../../lib/authErrors';
 import User from '../../../models/User';
+import { body } from 'express-validator';
+import { withValidation } from '../../../middleware/withValidation';
 
-export default async function handler(req, res) {
+const rules = [
+  body('preferences')
+    .custom(
+      (value) =>
+        value !== null && typeof value === 'object' && !Array.isArray(value),
+    )
+    .withMessage('preferences must be an object'),
+];
+
+async function handler(req, res) {
   if (req.method !== 'PUT') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -33,12 +44,33 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Preferences data is required' });
   }
 
+  // Merge per top-level key instead of replacing the whole preferences
+  // document. Every client (music player, weather, wallpaper...) builds its
+  // PUT body from a snapshot that may predate another feature's save, so a
+  // full replace quietly wipes keys the writer never touched (#127). Key
+  // names are restricted so a crafted key cannot escape the preferences
+  // subdocument via dotted paths.
+  const SAFE_KEY = /^[A-Za-z0-9_-]+$/;
+  const setOps = {};
+  for (const [key, value] of Object.entries(preferences)) {
+    if (!SAFE_KEY.test(key) || key === '__proto__') continue;
+    setOps[`preferences.${key}`] = value;
+  }
+  if (Object.keys(setOps).length === 0) {
+    return res.status(400).json({ error: 'Preferences data is required' });
+  }
+
   try {
-    await User.findByIdAndUpdate(user._id, { preferences });
+    await User.findByIdAndUpdate(user._id, { $set: setOps });
     return res.json({ message: 'Preferences updated successfully' });
   } catch (error) {
     // A database hiccup isn't an auth problem: don't tell the client to sign in.
     console.error('Preferences API: save failed:', error.message);
     return res.status(500).json({ error: 'Failed to save preferences' });
   }
+}
+
+const validated = withValidation(rules)(handler);
+export default function preferencesRoute(req, res) {
+  return req.method === 'PUT' ? validated(req, res) : handler(req, res);
 }

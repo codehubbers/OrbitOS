@@ -2,83 +2,96 @@
 
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
-import jwt from 'jsonwebtoken';
+import { hasLocalAdminSession, verifyToken } from '@/lib/auth';
+import { isAuthError } from '@/lib/authErrors';
+
+const isPlainObject = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // The local admin has no account record to store installed apps in.
+  if (hasLocalAdminSession(req)) {
+    return res
+      .status(400)
+      .json({ error: 'The local admin account cannot install apps' });
+  }
+
+  const { appId, manifest, downloadUrl } = req.body || {};
+  if (
+    typeof appId !== 'string' ||
+    !appId ||
+    !isPlainObject(manifest) ||
+    typeof downloadUrl !== 'string' ||
+    !downloadUrl
+  ) {
+    return res.status(400).json({
+      error: 'appId, manifest and downloadUrl are required',
+    });
+  }
+
   try {
-    const token = req.cookies.token;
-    if (!token) {
+    await dbConnect();
+  } catch (error) {
+    console.error('Install: database unavailable:', error.message);
+    return res.status(503).json({ error: 'App storage is unavailable' });
+  }
+
+  let sessionUser;
+  try {
+    // Same check as every other route, so expired sessions and sessions
+    // ended by a password change are rejected here too.
+    sessionUser = await verifyToken(req);
+  } catch (error) {
+    if (isAuthError(error)) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+    console.error('Install: could not verify session:', error.message);
+    return res.status(500).json({ error: 'Failed to verify session' });
+  }
+
+  try {
+    // verifyToken leaves out passwordHash; load the full document to save it.
+    const user = await User.findById(sessionUser._id);
+    if (!user) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    await dbConnect();
-
-    const { appId, manifest, downloadUrl } = req.body;
-
-    console.log('Finding user:', decoded.userId);
-    const user = await User.findById(decoded.userId);
-    console.log('User found:', user ? 'yes' : 'no');
-    console.log('Current installedApps:', user.installedApps);
-
-    if (!user.installedApps) {
-      user.installedApps = [];
-      await user.save();
-      console.log('Initialized and saved installedApps array');
-    }
-
-    // Remove duplicates and keep latest version
-    const cleanedApps = [];
-    const appMap = new Map();
-
-    // First pass: collect latest version of each app
-    for (const app of user.installedApps) {
-      const existing = appMap.get(app.appId);
+    // Keep one entry per app: the most recently installed one.
+    const latest = new Map();
+    for (const app of user.installedApps || []) {
+      const existing = latest.get(app.appId);
       if (
         !existing ||
         new Date(app.installedAt) > new Date(existing.installedAt)
       ) {
-        appMap.set(app.appId, app);
+        latest.set(app.appId, app);
       }
     }
+    user.installedApps = Array.from(latest.values());
 
-    // Convert map back to array
-    user.installedApps = Array.from(appMap.values());
-
-    // Check if app is already installed
     const existingApp = user.installedApps.find((app) => app.appId === appId);
-    console.log('App already installed:', existingApp ? 'yes' : 'no');
-
-    if (!existingApp) {
+    if (existingApp) {
+      // Reinstalling updates to the latest manifest.
+      existingApp.manifest = manifest;
+      existingApp.downloadUrl = downloadUrl;
+      existingApp.installedAt = new Date();
+    } else {
       user.installedApps.push({
         appId,
         manifest,
         downloadUrl,
         installedAt: new Date(),
       });
-      console.log('Added app to installedApps, saving user...');
-    } else {
-      // Update existing app with latest manifest
-      existingApp.manifest = manifest;
-      existingApp.downloadUrl = downloadUrl;
-      existingApp.installedAt = new Date();
-      console.log('Updated existing app with latest version');
     }
 
-    const savedUser = await user.save();
-    console.log(
-      'User saved successfully:',
-      savedUser.installedApps.length,
-      'apps',
-    );
-
-    res.status(200).json({ success: true });
+    await user.save();
+    return res.status(200).json({ success: true });
   } catch (error) {
-    console.error('Install error:', error);
-    res.status(500).json({ error: 'Failed to install app' });
+    console.error('Install error:', error.message);
+    return res.status(500).json({ error: 'Failed to install app' });
   }
 }

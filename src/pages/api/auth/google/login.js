@@ -1,6 +1,6 @@
 // src/pages/api/auth/google/login.js
 
-import { google } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
 
 function getCallbackUrl(req) {
   const protocol =
@@ -11,7 +11,7 @@ function getCallbackUrl(req) {
 }
 
 export default function handler(req, res) {
-  const oauth2Client = new google.auth.OAuth2(
+  const oauth2Client = new OAuth2Client(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
     getCallbackUrl(req),

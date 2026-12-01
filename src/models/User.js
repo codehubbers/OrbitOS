@@ -22,6 +22,12 @@ const userSchema = new mongoose.Schema({
     required: true,
     minlength: 6,
   },
+  // Set when the password changes. Tokens issued before it are rejected,
+  // so changing the password signs out every other session.
+  passwordChangedAt: {
+    type: Date,
+    default: null,
+  },
   displayName: {
     type: String,
     trim: true,
@@ -52,12 +58,28 @@ const userSchema = new mongoose.Schema({
     sound: {
       startupSound: { type: Boolean, default: false },
     },
+    security: {
+      // Minutes of inactivity before the lock screen engages. 0 = never.
+      lockAfterMinutes: { type: Number, default: 10, min: 0 },
+    },
     weather: {
       unit: { type: String, enum: ['C', 'F'], default: 'C' },
       city: { type: String, trim: true, maxlength: 100 },
       latitude: { type: Number, min: -90, max: 90 },
       longitude: { type: Number, min: -180, max: 180 },
     },
+    // Music Player state (#127): only file ids are stored ('orbitos-theme'
+    // or 'file-<id>'), never track content or URLs. The player rebuilds the
+    // list from /api/files?meta=1 and drops ids that no longer exist.
+    music: {
+      trackIds: [{ type: String }],
+      currentIndex: { type: Number, min: 0, default: 0 },
+      volume: { type: Number, min: 0, max: 1 },
+      shuffle: { type: Boolean, default: false },
+      repeat: { type: String, enum: ['off', 'all', 'one'], default: 'off' },
+    },
+    // UI language (#100): an i18n locale id like 'en' or 'zh-CN'.
+    language: { type: String, trim: true, maxlength: 20 },
   },
   installedApps: [
     {

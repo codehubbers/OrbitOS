@@ -36,6 +36,16 @@ jest.mock('../src/context/AuthContext', () => ({
   }),
 }));
 
+// Mock the I18nContext (language provider)
+jest.mock('../src/context/I18nContext', () => ({
+  useI18n: () => ({
+    t: (key) => key,
+    locale: 'en',
+    locales: [],
+    setLocale: jest.fn(),
+  }),
+}));
+
 // Mock the MusicContext (taskbar mini-player)
 jest.mock('../src/context/MusicContext', () => ({
   useMusic: () => ({
