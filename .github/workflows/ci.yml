@@ -54,6 +54,22 @@ jobs:
           echo "Checking:" && cat changed.txt
           xargs -a changed.txt npx prettier --check --ignore-unknown
 
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          # package-lock.json is intentionally not committed (see .gitignore),
+          # so key the npm cache on package.json instead.
+          cache-dependency-path: package.json
+      - run: npm install --no-audit --no-fund --ignore-scripts
+      - run: npm run lint
+
   test:
     name: Tests (Node ${{ matrix.node }})
     runs-on: ubuntu-latest

@@ -208,6 +208,12 @@ itself when publishing ports.
 - `npm run start` - Start Next.js production server
 - `npm run server` - Start Express API server
 - `npm run dev:all` - Start both frontend and backend concurrently
+- `npm run lint` - Lint the codebase with ESLint (`next/core-web-vitals` rules)
+- `npm run lint:fix` - Lint and auto-fix what ESLint can fix
+- `npm run format` - Format the codebase with Prettier
+
+ESLint and Prettier also run on staged files in the Husky pre-commit hook
+(via `lint-staged`), so lint errors block the commit.
 
 ## API Endpoints
 
