@@ -28,19 +28,13 @@ export function SettingsProvider({ children }) {
 
     // Save to server
     try {
-      const response = await fetch('/api/auth/me');
-      if (response.ok) {
-        // Send only the wallpaper key: the preferences API merges per
-        // top-level key, and a full snapshot can overwrite newer keys
-        // saved by other writers in the meantime (#127).
-        await fetch('/api/users/preferences', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
-        });
-      }
+      await fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
+      });
     } catch (error) {
       console.error('Failed to save preferences to server:', error);
     }

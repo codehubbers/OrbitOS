@@ -10,11 +10,16 @@ import {
   useMusic,
   MUSIC_SAVE_DEBOUNCE_MS,
 } from '@/context/MusicContext';
+import { clearSessionCache } from '@/lib/session';
 
 beforeAll(() => {
   window.HTMLMediaElement.prototype.play = jest.fn().mockResolvedValue();
   window.HTMLMediaElement.prototype.pause = jest.fn();
   window.HTMLMediaElement.prototype.load = jest.fn();
+});
+
+beforeEach(() => {
+  clearSessionCache();
 });
 
 function Probe() {
