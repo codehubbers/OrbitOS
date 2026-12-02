@@ -84,6 +84,10 @@ const userSchema = new mongoose.Schema({
     // ids, so it's free-form here; the preferences API cleans it with
     // sanitizeLayout() before it is stored.
     desktopIcons: { type: Object },
+    // Launcher (#96): the shortcut that opens it, e.g. 'Ctrl+Space'.
+    launcher: {
+      shortcut: { type: String, trim: true, maxlength: 40 },
+    },
   },
   installedApps: [
     {

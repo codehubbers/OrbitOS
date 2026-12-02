@@ -314,6 +314,10 @@ Third-party apps can also be published through the App Store package repo
 
 ## Contributing
 
+The full guide, including the review rules, is in [CONTRIBUTING.md](CONTRIBUTING.md).
+To report a security problem, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
+Accessibility goals, known gaps and how to report a barrier are in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
 1. Find an issue (look for `good first issue`) and comment that you'd like to take it, so a maintainer can assign you.
 2. Fork the repo and create a branch, e.g. `feat/short-name` or `fix/short-name`.
 3. Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `fix(calculator): keep history after reload`. Commitlint enforces this.

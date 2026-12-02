@@ -16,6 +16,7 @@ import EnhancedWindow from './EnhancedWindow';
 import Taskbar from './Taskbar';
 import AvatarEditor from './AvatarEditor';
 import LockScreen from './LockScreen';
+import Launcher from './Launcher';
 import TopBarService from '@/system/services/TopBarService';
 import TopBarDropdownService from '@/system/services/TopBarDropdownService';
 import TopBarInfoAboutService from '@/system/services/TopBarInfoAboutService';
@@ -514,6 +515,8 @@ export default function Desktop() {
           />
         )}
       </div>
+      {/* Ctrl+Space launcher (#96); off while the screen is locked. */}
+      <Launcher disabled={locked} />
       {locked && (
         <LockScreen user={user} wallpaper={wallpaper} onUnlock={unlock} />
       )}

@@ -16,6 +16,12 @@ export function isValidMimeType(value) {
   return typeof value === 'string' && MIME_TYPE.test(value);
 }
 
+export const SEARCH_LIMIT = 20;
+
+/** Makes user text safe to use inside a regular expression. */
+export const escapeRegex = (text) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export default async function handler(req, res) {
   try {
     await dbConnect();
@@ -36,6 +42,30 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
+    // ?search= finds files by name for the launcher (#96): metadata only,
+    // case-insensitive substring, at most 20 results.
+    if (req.query.search !== undefined) {
+      const { search } = req.query;
+      if (typeof search !== 'string' || search.length > 100) {
+        return res.status(400).json({ error: 'Invalid search' });
+      }
+      const term = search.trim();
+      if (!term) return res.json({ files: [] });
+      try {
+        const files = await File.find({
+          $or: [{ owner: user._id }, { 'collaborators.user': user._id }],
+          name: { $regex: escapeRegex(term), $options: 'i' },
+        })
+          .select('name mimeType lastModified owner')
+          .sort({ lastModified: -1 })
+          .limit(SEARCH_LIMIT)
+          .lean();
+        return res.json({ files });
+      } catch (error) {
+        return res.status(500).json({ error: 'Failed to search files' });
+      }
+    }
+
     // List files for the File Manager and Document Picker
     try {
       const files = await File.find({
