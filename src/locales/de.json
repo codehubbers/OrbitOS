@@ -44,5 +44,29 @@
     "notes": "Notizen",
     "settings": "Einstellungen",
     "weather": "Wetter"
+  },
+  "launcher": {
+    "title": "Suche",
+    "placeholder": "Apps, Dateien und Befehle suchen…",
+    "results": "Ergebnisse",
+    "noResults": "Keine Ergebnisse",
+    "hint": "Tippen, um Apps, Dateien und Befehle zu suchen",
+    "groups": {
+      "apps": "Apps",
+      "files": "Dateien",
+      "commands": "Befehle"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "Datei",
+      "command": "Befehl"
+    },
+    "commands": {
+      "toggleDarkMode": "Dunkelmodus umschalten",
+      "nextWallpaper": "Hintergrundbild wechseln",
+      "lock": "Bildschirm sperren",
+      "logOut": "Abmelden",
+      "useTheme": "Zu {{name}} wechseln"
+    }
   }
 }
