@@ -45,6 +45,11 @@
     "settings": "Einstellungen",
     "weather": "Wetter"
   },
+  "desktop": {
+    "menu": "Schreibtisch",
+    "sortByName": "Nach Name sortieren",
+    "autoArrange": "Symbole automatisch anordnen"
+  },
   "launcher": {
     "title": "Suche",
     "placeholder": "Apps, Dateien und Befehle suchen…",

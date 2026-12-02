@@ -45,6 +45,11 @@
     "settings": "設定",
     "weather": "天氣"
   },
+  "desktop": {
+    "menu": "桌面",
+    "sortByName": "按名稱排序",
+    "autoArrange": "自動排列圖示"
+  },
   "launcher": {
     "title": "搜尋",
     "placeholder": "搜尋應用程式、檔案和指令…",

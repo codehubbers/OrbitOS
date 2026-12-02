@@ -4,6 +4,7 @@ import { isAuthError } from '../../../lib/authErrors';
 import User from '../../../models/User';
 import { body } from 'express-validator';
 import { withValidation } from '../../../middleware/withValidation';
+import { sanitizeLayout } from '../../../lib/desktopLayout';
 
 const rules = [
   body('preferences')
@@ -54,6 +55,18 @@ async function handler(req, res) {
   const setOps = {};
   for (const [key, value] of Object.entries(preferences)) {
     if (!SAFE_KEY.test(key) || key === '__proto__') continue;
+    if (key === 'desktopIcons') {
+      // Free-form in the schema, so clean it here: safe app ids, integer
+      // cells in range, never two icons in one cell (#93).
+      const layout = sanitizeLayout(value);
+      if (!layout) {
+        return res
+          .status(400)
+          .json({ error: 'desktopIcons must be an object' });
+      }
+      setOps['preferences.desktopIcons'] = layout;
+      continue;
+    }
     setOps[`preferences.${key}`] = value;
   }
   if (Object.keys(setOps).length === 0) {

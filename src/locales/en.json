@@ -45,6 +45,11 @@
     "settings": "Settings",
     "weather": "Weather"
   },
+  "desktop": {
+    "menu": "Desktop",
+    "sortByName": "Sort by name",
+    "autoArrange": "Auto-arrange icons"
+  },
   "launcher": {
     "title": "Search",
     "placeholder": "Search apps, files and commands…",
