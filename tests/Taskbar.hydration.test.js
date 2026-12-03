@@ -91,3 +91,18 @@ describe('Taskbar Hydration Error Fix', () => {
     expect(clockElement.textContent).toMatch(/[\d:apm]/i);
   });
 });
+
+describe('Taskbar with store apps', () => {
+  afterEach(() => {
+    mockState.openApps = [];
+  });
+
+  test('renders an open app whose manifest has no icon (#177)', () => {
+    // orbit.schema.json only requires id, name, version and entry.
+    mockState.openApps = [{ id: 'orbit-terminal', name: 'Terminal' }];
+
+    render(React.createElement(Taskbar));
+
+    expect(screen.getByTitle('Terminal')).toHaveTextContent('📱');
+  });
+});
