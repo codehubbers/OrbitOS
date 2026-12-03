@@ -24,6 +24,7 @@ function appReducer(state, action) {
               ? {
                   ...app,
                   zIndex: state.nextZIndex,
+                  isMinimized: false,
                   alwaysOnTop: app.alwaysOnTop || false, // Ensure alwaysOnTop is defined
                 }
               : app,
