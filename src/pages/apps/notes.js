@@ -38,7 +38,7 @@ const OpenFromDriveModal = ({ theme, onFileSelect, onClose }) => {
             <p>Loading files...</p>
           ) : textFiles.length === 0 ? (
             <p className="text-gray-500 italic">
-              No plain text files found in your Drive's root.
+              No plain text files found in your Drive&apos;s root.
             </p>
           ) : (
             <ul className="space-y-1">

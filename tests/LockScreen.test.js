@@ -495,9 +495,13 @@ describe('LockProvider', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  const withProvider =
-    (props) =>
-    ({ children }) => <LockProvider {...props}>{children}</LockProvider>;
+  const withProvider = (props) => {
+    const Wrapper = ({ children }) => (
+      <LockProvider {...props}>{children}</LockProvider>
+    );
+    Wrapper.displayName = 'LockProviderWrapper';
+    return Wrapper;
+  };
 
   it('passes the Settings → Security idle time to the lock', () => {
     const { result } = renderHook(() => useLock(), {

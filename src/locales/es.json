@@ -1,0 +1,77 @@
+{
+  "taskbar": {
+    "groups": "Grupos",
+    "windowGroupManager": "Administrador de grupos de ventanas",
+    "signedInAs": "Sesión iniciada como {{name}}",
+    "avatarAlt": "Avatar",
+    "selectYear": "Seleccionar año",
+    "selectMonthYear": "Seleccionar mes - {{year}}"
+  },
+  "settings": {
+    "title": "Configuración del sistema",
+    "appearance": "Apariencia",
+    "theme": "Tema",
+    "language": "Idioma",
+    "languageDescription": "Elige el idioma de la interfaz",
+    "languageSaveError": "No se pudo guardar en tu cuenta; el idioma solo se aplicará en este dispositivo.",
+    "wallpaper": "Fondo de pantalla",
+    "wallpaperThumbnail": "Miniatura del fondo de pantalla",
+    "integrations": "Integraciones",
+    "checkingStatus": "Comprobando estado...",
+    "disconnect": "Desconectar",
+    "connect": "Conectar",
+    "general": "General",
+    "notifications": "Notificaciones",
+    "autoSave": "Guardado automático",
+    "playStartupSound": "Reproducir sonido de inicio",
+    "display": "Pantalla",
+    "windowAnimations": "Animaciones de ventana",
+    "transparencyEffects": "Efectos de transparencia",
+    "performance": "Rendimiento",
+    "hardwareAcceleration": "Aceleración de hardware",
+    "reduceMotion": "Reducir movimiento",
+    "privacy": "Privacidad",
+    "analytics": "Analíticas",
+    "errorReporting": "Informes de errores"
+  },
+  "apps": {
+    "appstore": "App Store",
+    "browser": "Navegador",
+    "calculator": "Calculadora",
+    "filemanager": "Administrador de archivos",
+    "monitor": "Monitor del sistema",
+    "music-player": "Reproductor de música",
+    "notes": "Notas",
+    "settings": "Configuración",
+    "weather": "Clima"
+  },
+  "desktop": {
+    "menu": "Escritorio",
+    "sortByName": "Ordenar por nombre",
+    "autoArrange": "Organizar iconos automáticamente"
+  },
+  "launcher": {
+    "title": "Buscar",
+    "placeholder": "Buscar apps, archivos y comandos…",
+    "results": "Resultados",
+    "noResults": "Sin resultados",
+    "hint": "Escribe para buscar apps, archivos y comandos",
+    "groups": {
+      "apps": "Apps",
+      "files": "Archivos",
+      "commands": "Comandos"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "Archivo",
+      "command": "Comando"
+    },
+    "commands": {
+      "toggleDarkMode": "Alternar modo oscuro",
+      "nextWallpaper": "Cambiar fondo de pantalla",
+      "lock": "Bloquear pantalla",
+      "logOut": "Cerrar sesión",
+      "useTheme": "Cambiar a {{name}}"
+    }
+  }
+}

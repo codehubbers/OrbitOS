@@ -116,4 +116,6 @@ class SnapStrategyRegistry {
   }
 }
 
-export default new SnapStrategyRegistry();
+const snapStrategyRegistry = new SnapStrategyRegistry();
+
+export default snapStrategyRegistry;

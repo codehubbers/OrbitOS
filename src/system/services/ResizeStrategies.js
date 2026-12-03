@@ -68,4 +68,6 @@ class ResizeStrategyRegistry {
 }
 
 // Export singleton instance
-export default new ResizeStrategyRegistry();
+const resizeStrategyRegistry = new ResizeStrategyRegistry();
+
+export default resizeStrategyRegistry;
