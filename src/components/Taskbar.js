@@ -168,11 +168,7 @@ const OpenAppsTray = ({ openApps, activeApp, onAppClick, theme, dispatch }) => {
             whileHover={{ scale: 1.2, y: -5 }}
             whileTap={{ scale: 0.9 }}
             title={appName(app)}
-            aria-label={
-              isMinimized
-                ? t('taskbar.restoreApp', { name: appName(app) })
-                : t('taskbar.openApp', { name: appName(app) })
-            }
+            aria-label={appName(app)}
             aria-pressed={isActive}
           >
             <IconDisplay icon={app.icon} alt="" className="w-10 h-10" />

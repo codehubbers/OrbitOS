@@ -8,8 +8,6 @@
     "selectMonthYear": "Seleccionar mes - {{year}}",
     "label": "Barra de tareas",
     "startMenu": "Menú de inicio",
-    "openApp": "Abrir {{name}}",
-    "restoreApp": "Restaurar {{name}}",
     "calendar": "Abrir calendario"
   },
   "settings": {

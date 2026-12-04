@@ -8,8 +8,6 @@
     "selectMonthYear": "Monat auswählen - {{year}}",
     "label": "Taskleiste",
     "startMenu": "Startmenü",
-    "openApp": "{{name}} öffnen",
-    "restoreApp": "{{name}} wiederherstellen",
     "calendar": "Kalender öffnen"
   },
   "settings": {

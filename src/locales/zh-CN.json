@@ -8,8 +8,6 @@
     "selectMonthYear": "选择月份 - {{year}}",
     "label": "任务栏",
     "startMenu": "开始菜单",
-    "openApp": "打开 {{name}}",
-    "restoreApp": "恢复 {{name}}",
     "calendar": "打开日历"
   },
   "settings": {

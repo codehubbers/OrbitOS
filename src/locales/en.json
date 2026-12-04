@@ -8,8 +8,6 @@
     "selectMonthYear": "Select Month - {{year}}",
     "label": "Taskbar",
     "startMenu": "Start menu",
-    "openApp": "Open {{name}}",
-    "restoreApp": "Restore {{name}}",
     "calendar": "Open calendar"
   },
   "settings": {

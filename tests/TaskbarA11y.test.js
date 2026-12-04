@@ -96,29 +96,28 @@ describe('Taskbar accessibility (#81)', () => {
     ).toBeInTheDocument();
   });
 
-  test('an open app button is labelled and its status dot is hidden', () => {
+  test('an open app button is named after the app and its dot is hidden', () => {
     mockState.openApps = [{ id: 'notes', name: 'Notes', icon: '/x.svg' }];
     mockState.activeApp = 'notes';
 
     const { container } = render(React.createElement(Taskbar));
 
-    // The launch/focus button is named, not nameless.
-    expect(
-      screen.getByRole('button', { name: 'taskbar.openApp' }),
-    ).toBeInTheDocument();
+    // The taskbar entry is named after the app (convention), and the active
+    // app is marked pressed.
+    const button = screen.getByRole('button', { name: 'Notes' });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
     // The coloured status dot is decorative and hidden from assistive tech.
     expect(container.querySelector('[aria-hidden="true"]')).toBeTruthy();
   });
 
-  test('a minimized app uses the restore label', () => {
+  test('a minimized app keeps the app name and is not pressed', () => {
     mockState.openApps = [
       { id: 'notes', name: 'Notes', icon: '/x.svg', isMinimized: true },
     ];
 
     render(React.createElement(Taskbar));
 
-    expect(
-      screen.getByRole('button', { name: 'taskbar.restoreApp' }),
-    ).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'Notes' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 });
