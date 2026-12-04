@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "A Web OS-style project for group collaboration",
   "scripts": {
-    "dev": "next dev",
-    "dev:test-unapproved": "ORBIT_DEV_MODE=true next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "dev:test-unapproved": "ORBIT_DEV_MODE=true next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "dev:all": "npm test && npm run dev",
     "test": "jest",
@@ -14,10 +14,11 @@
     "lint:fix": "eslint . --fix",
     "prepare": "husky",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:sandbox": "node scripts/test-package-sandbox.cjs"
   },
   "dependencies": {
-    "@googleapis/drive": "^20.2.0",
+    "@googleapis/drive": "^25.0.0",
     "@heroicons/react": "^2.2.0",
     "bcryptjs": "^3.0.2",
     "cookie": "^1.0.2",
@@ -32,9 +33,9 @@
     "idb": "^8.0.3",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.545.0",
-    "mongoose": "^8.18.2",
+    "mongoose": "^9.13.0",
     "multer": "^2.5.0",
-    "next": "^15.5.29",
+    "next": "^16.5.0",
     "quill-delta": "^5.1.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
@@ -44,7 +45,6 @@
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
-    "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "^6.1.0",
     "@testing-library/react": "^14.0.0",
@@ -53,7 +53,7 @@
     "babel-jest": "^29.7.0",
     "concurrently": "^8.2.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.1.9",
     "husky": "^9.1.7",
     "jest": "^29.7.0",
@@ -89,5 +89,8 @@
       "prettier --write"
     ],
     "*.{json,md,css,scss}": "prettier --write"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }

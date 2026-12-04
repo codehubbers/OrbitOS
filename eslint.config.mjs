@@ -1,9 +1,5 @@
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { FlatCompat } from '@eslint/eslintrc';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const compat = new FlatCompat({ baseDirectory: __dirname });
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
+import prettier from 'eslint-config-prettier';
 
 const eslintConfig = [
   {
@@ -18,7 +14,19 @@ const eslintConfig = [
   },
   // Next.js recommended rules + Core Web Vitals, with "prettier" last so
   // formatting is left to Prettier and the two never fight.
-  ...compat.extends('next/core-web-vitals', 'prettier'),
+  ...nextCoreWebVitals,
+  prettier,
+  {
+    files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
+    // Surface the new React Compiler diagnostics without blocking the upgrade
+    // on existing component patterns. Keep the other rules at their defaults.
+    rules: {
+      'react-hooks/immutability': 'warn',
+      'react-hooks/purity': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
   {
     files: ['tests/**/*.{js,jsx}', '**/*.test.{js,jsx}'],
     languageOptions: {
