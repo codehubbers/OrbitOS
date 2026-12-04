@@ -58,7 +58,7 @@ function appReducer(state, action) {
         activeApp: action.payload,
         openApps: state.openApps.map((app) =>
           app.id === action.payload
-            ? { ...app, zIndex: state.nextZIndex, minimized: false }
+            ? { ...app, zIndex: state.nextZIndex, isMinimized: false }
             : app,
         ),
         nextZIndex: state.nextZIndex + 1,
