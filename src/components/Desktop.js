@@ -1,6 +1,7 @@
 // src/components/Desktop.js
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
@@ -22,69 +23,118 @@ import TopBarDropdownService from '@/system/services/TopBarDropdownService';
 import TopBarInfoAboutService from '@/system/services/TopBarInfoAboutService';
 import WindowTopBarKeyShortcutRegistrationService from '@/system/services/WindowTopBarKeyShortcutRegistrationService';
 import AppRegistry from '@/system/services/AppRegistry';
+import {
+  createSandboxedAppDocument,
+  isValidAppCode,
+  isValidAppId,
+  loadReactRuntime,
+} from '@/lib/sandboxedApp';
 import SettingsAppDefinition from '@/system/apps/SettingsApp';
 
-// App component imports for the mapping
-import NotesApp from '@/pages/apps/notes';
-import BrowserApp from '@/pages/apps/browser';
-import SettingsApp from '@/pages/apps/settings';
-import MonitorApp from '@/pages/apps/monitor';
-import FilemanagerApp from '@/pages/apps/filemanager';
-import Calculator from '@/pages/apps/calculator';
-import AppStoreApp from '@/pages/apps/appstore';
-import WeatherApp from '@/pages/apps/weather';
-import MusicPlayerApp from '@/pages/apps/musicplayer';
-import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
 
+const AppLoading = () => (
+  <div
+    className="flex h-full min-h-24 items-center justify-center text-sm opacity-70"
+    role="status"
+  >
+    Loading app...
+  </div>
+);
+
 const appComponents = {
-  notes: NotesApp,
-  browser: BrowserApp,
-  settings: SettingsApp,
-  monitor: MonitorApp,
-  filemanager: FilemanagerApp,
-  calculator: Calculator,
-  appstore: AppStoreApp,
-  weather: WeatherApp,
-  musicplayer: MusicPlayerApp,
-  'tab-manager': TabManager,
+  notes: dynamic(() => import('@/pages/apps/notes'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  browser: dynamic(() => import('@/pages/apps/browser'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  settings: dynamic(() => import('@/pages/apps/settings'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  monitor: dynamic(() => import('@/pages/apps/monitor'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  filemanager: dynamic(() => import('@/pages/apps/filemanager'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  calculator: dynamic(() => import('@/pages/apps/calculator'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  appstore: dynamic(() => import('@/pages/apps/appstore'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  weather: dynamic(() => import('@/pages/apps/weather'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  musicplayer: dynamic(() => import('@/pages/apps/musicplayer'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  'tab-manager': dynamic(() => import('./TabManager'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
 };
 
 // Dynamic app component for installed apps
 const DynamicApp = ({ appId }) => {
-  const [AppComponent, setAppComponent] = useState(null);
+  const [source, setSource] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
     const loadApp = async () => {
       try {
+        if (!isValidAppId(appId)) {
+          throw new Error('Invalid app identifier.');
+        }
+
         // Get app code from GitHub
-        const response = await fetch(
-          `https://raw.githubusercontent.com/codehubbers/OrbitOSPackages/main/${appId}/App.jsx`,
+        const runtimePromise = loadReactRuntime();
+        const responsePromise = fetch(
+          `https://raw.githubusercontent.com/codehubbers/OrbitOSPackages/main/${encodeURIComponent(appId)}/App.jsx`,
+          { signal: controller.signal },
         );
+        const [response, runtime] = await Promise.all([
+          responsePromise,
+          runtimePromise,
+        ]);
+        if (!response.ok) throw new Error('App could not be loaded.');
+        const contentLength = Number(response.headers.get('content-length'));
+        if (contentLength > 1024 * 1024) {
+          throw new Error('App code is invalid or exceeds 1 MB.');
+        }
         const appCode = await response.text();
+        if (!isValidAppCode(appCode)) {
+          throw new Error('App code is invalid or exceeds 1 MB.');
+        }
 
-        // Create sandboxed component
-        const componentFactory = new Function(
-          'React',
-          `
-          ${appCode}
-          return App;
-        `,
-        );
-
-        const Component = componentFactory(React);
-        setAppComponent(() => Component);
+        if (active) setSource(createSandboxedAppDocument(appCode, ...runtime));
       } catch (err) {
-        setError(err.message);
+        if (active) setError(err.message);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadApp();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [appId]);
 
   if (loading)
@@ -99,14 +149,22 @@ const DynamicApp = ({ appId }) => {
       { style: { padding: '20px', color: 'red' } },
       `Error: ${error}`,
     );
-  if (!AppComponent)
+  if (!source)
     return React.createElement(
       'div',
       { style: { padding: '20px' } },
       'App not found',
     );
 
-  return React.createElement(AppComponent);
+  return (
+    <iframe
+      title={`${appId} app`}
+      srcDoc={source}
+      sandbox="allow-scripts"
+      referrerPolicy="no-referrer"
+      className="h-full w-full border-0"
+    />
+  );
 };
 
 export default function Desktop() {
