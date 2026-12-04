@@ -492,9 +492,13 @@ function IntegrationsPage({ highlight }) {
     };
   }, []);
 
-  const disconnect = () => {
-    document.cookie =
-      'gdrive_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+  const disconnect = async () => {
+    // gdrive_token is HttpOnly, so it can only be cleared server-side.
+    try {
+      await fetch('/api/auth/google/logout', { method: 'POST' });
+    } catch (error) {
+      console.error('Failed to disconnect Google Drive:', error);
+    }
     setAuthStatus({ connected: false, loading: false });
     setDriveEmail('');
   };
