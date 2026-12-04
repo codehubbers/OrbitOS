@@ -311,7 +311,7 @@ export function MusicProvider({ children }) {
   // changes, and a sign-out or account switch must never leak user A's
   // playlist into user B's preferences.
   const { user, isLoading: authLoading } = useAuth();
-  const userId = user?._id || null;
+  const userId = user?.id || user?._id || null;
 
   const restoreStateRef = useRef('pending'); // 'pending' | 'done'
   const basePreferencesRef = useRef(null); // null until we know the user

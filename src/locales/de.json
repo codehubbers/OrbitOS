@@ -48,7 +48,9 @@
   "desktop": {
     "menu": "Schreibtisch",
     "sortByName": "Nach Name sortieren",
-    "autoArrange": "Symbole automatisch anordnen"
+    "autoArrange": "Symbole automatisch anordnen",
+    "nextWallpaper": "Nächstes Hintergrundbild",
+    "settings": "Einstellungen"
   },
   "launcher": {
     "title": "Suche",

@@ -29,12 +29,16 @@ const AppCard = ({
           <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
             v{app.manifest.version}
           </span>
-          <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
-            {app.manifest.category}
-          </span>
-          <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
-            {app.manifest.author}
-          </span>
+          {app.manifest.category && (
+            <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
+              {app.manifest.category}
+            </span>
+          )}
+          {app.manifest.author && (
+            <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
+              {app.manifest.author}
+            </span>
+          )}
         </div>
       </div>
       <div className="flex gap-2">
@@ -110,7 +114,9 @@ const AppModal = ({
               <div className="text-6xl">{app.manifest.icon || '📱'}</div>
               <div>
                 <h2 className="text-3xl font-bold">{app.manifest.name}</h2>
-                <p className="text-lg opacity-75">by {app.manifest.author}</p>
+                {app.manifest.author && (
+                  <p className="text-lg opacity-75">by {app.manifest.author}</p>
+                )}
               </div>
             </div>
             <button
@@ -204,18 +210,22 @@ export default function AppStoreApp() {
   const appsPerPage = 6;
 
   const categories = useMemo(() => {
-    const cats = ['all', ...new Set(apps.map((app) => app.manifest.category))];
+    // category is optional in orbit.schema.json
+    const cats = [
+      'all',
+      ...new Set(apps.map((app) => app.manifest.category).filter(Boolean)),
+    ];
     return cats;
   }, [apps]);
 
   const filteredApps = useMemo(() => {
+    const query = searchQuery.toLowerCase();
     return apps.filter((app) => {
-      const matchesSearch =
-        app.manifest.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        app.manifest.description
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase()) ||
-        app.manifest.author.toLowerCase().includes(searchQuery.toLowerCase());
+      // Only id, name, version and entry are required by orbit.schema.json.
+      const { name = '', description = '', author = '' } = app.manifest;
+      const matchesSearch = [name, description, author].some((field) =>
+        String(field).toLowerCase().includes(query),
+      );
       const matchesCategory =
         selectedCategory === 'all' ||
         app.manifest.category === selectedCategory;
@@ -332,7 +342,7 @@ export default function AppStoreApp() {
       payload: {
         id: app.id,
         name: app.manifest.name,
-        icon: app.manifest.icon,
+        icon: app.manifest.icon || '📱',
         component: app.id,
       },
     });

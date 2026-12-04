@@ -48,7 +48,9 @@
   "desktop": {
     "menu": "桌面",
     "sortByName": "按名称排序",
-    "autoArrange": "自动排列图标"
+    "autoArrange": "自动排列图标",
+    "nextWallpaper": "下一张壁纸",
+    "settings": "设置"
   },
   "launcher": {
     "title": "搜索",

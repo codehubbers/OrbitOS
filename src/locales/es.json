@@ -48,7 +48,9 @@
   "desktop": {
     "menu": "Escritorio",
     "sortByName": "Ordenar por nombre",
-    "autoArrange": "Organizar iconos automáticamente"
+    "autoArrange": "Organizar iconos automáticamente",
+    "nextWallpaper": "Siguiente fondo de pantalla",
+    "settings": "Configuración"
   },
   "launcher": {
     "title": "Buscar",

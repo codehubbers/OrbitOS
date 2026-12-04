@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DriveProvider } from '@/context/DriveContext';
 import { MusicProvider } from '@/context/MusicContext';
 import { I18nProvider } from '@/context/I18nContext';
+import { ContextMenuProvider } from '@/context/ContextMenuContext';
 
 function LockContent({ children }) {
   const { user } = useAuth();
@@ -40,7 +41,9 @@ export default function MyApp({ Component, pageProps }) {
                   <SettingsProvider>
                     <DriveProvider>
                       <MusicProvider>
-                        <Component {...pageProps} />
+                        <ContextMenuProvider>
+                          <Component {...pageProps} />
+                        </ContextMenuProvider>
                       </MusicProvider>
                     </DriveProvider>
                   </SettingsProvider>

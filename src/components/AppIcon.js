@@ -34,7 +34,6 @@ export default function AppIcon({ app, cell, grid, onMove }) {
 
   const openApp = () => {
     dispatch({ type: 'OPEN_APP', payload: app });
-    dispatch({ type: 'SET_ACTIVE_APP', payload: app.id });
   };
 
   const handleClick = () => {
@@ -113,7 +112,8 @@ export default function AppIcon({ app, cell, grid, onMove }) {
   const isInvalidArea = drag !== null && drag.target === null;
   const shown = drag ? { x: drag.x, y: drag.y } : home;
 
-  const isImagePath = app.icon.startsWith('/');
+  // icon is optional for store packages (orbit.schema.json).
+  const isImagePath = typeof app.icon === 'string' && app.icon.startsWith('/');
 
   return (
     <>
@@ -213,7 +213,7 @@ export default function AppIcon({ app, cell, grid, onMove }) {
             />
           ) : (
             <span className="text-5xl flex items-center justify-center h-full">
-              {app.icon}
+              {app.icon || '📱'}
             </span>
           )}
           {/* Shortcut indicator */}
