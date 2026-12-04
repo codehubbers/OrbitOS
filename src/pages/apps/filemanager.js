@@ -5,6 +5,17 @@ import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
 
+// Reads a File into a base64 data URL so binary content survives the JSON
+// round trip to POST /api/files.
+export function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 const FileItem = ({
   item,
   source,
@@ -60,7 +71,7 @@ const FileItem = ({
           !isDirectory && (
             <>
               <button
-                onClick={() => onDownload(item.name)}
+                onClick={() => onDownload(fileId, item.name)}
                 className={`px-2 py-1 text-sm rounded ${theme.app.button}`}
                 title="Download File"
               >
@@ -112,6 +123,7 @@ export default function FileManagerApp() {
   // We get syncFiles from the context, so it's defined and can be used.
   const {
     isConnected: isDriveConnected,
+    isDriveFilesAvailable,
     files: driveFiles,
     isLoading: isDriveLoading,
     syncFiles,
@@ -162,20 +174,22 @@ export default function FileManagerApp() {
     if (!file) return;
 
     setIsUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-
     try {
-      const res = await fetch('/api/files/upload', {
+      const content = await readFileAsDataUrl(file);
+      const res = await fetch('/api/files', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: file.name,
+          content,
+          ...(file.type ? { mimeType: file.type } : {}),
+        }),
       });
-      if (res.ok) {
-        await fetchLocalItems();
-        showNotification('File uploaded successfully', 'success');
-      } else {
+      if (!res.ok) {
         throw new Error('Upload failed');
       }
+      await fetchLocalItems();
+      showNotification('File uploaded successfully', 'success');
     } catch (error) {
       console.error('Upload failed:', error);
       showNotification('File upload failed', 'error');
@@ -185,27 +199,17 @@ export default function FileManagerApp() {
     }
   };
 
-  const handleDownload = async (filename) => {
+  const handleDownload = async (fileId, filename) => {
     try {
-      // Use the same method as Notes app - fetch from /api/files
-      const response = await fetch('/api/files');
+      // Stream the raw bytes from the file API so binary content (audio,
+      // images, PDFs) is not corrupted by a JSON round trip.
+      const response = await fetch(`/api/files/${fileId}`);
 
       if (!response.ok) {
         throw new Error(`Download failed: ${response.status}`);
       }
 
-      const data = await response.json();
-      const files = data.files || [];
-      const file = files.find((f) => f.name === filename);
-
-      if (!file) {
-        throw new Error(`File "${filename}" not found`);
-      }
-
-      const content = file.content || '';
-
-      // Create download
-      const blob = new Blob([content], { type: 'text/plain' });
+      const blob = await response.blob();
       const downloadUrl = URL.createObjectURL(blob);
 
       const link = document.createElement('a');
@@ -302,15 +306,20 @@ export default function FileManagerApp() {
     }
   }, [activeSource]);
 
-  // Auto-sync every 10 seconds for Google Drive
+  // Auto-sync while the Drive listing route is available. Polling a route
+  // that is not there yet only produces 404s, so wait for it.
   useEffect(() => {
-    if (activeSource === 'gdrive' && isDriveConnected) {
+    if (
+      activeSource === 'gdrive' &&
+      isDriveConnected &&
+      isDriveFilesAvailable
+    ) {
       const interval = setInterval(() => {
         syncFiles(false);
       }, 10000);
       return () => clearInterval(interval);
     }
-  }, [activeSource, isDriveConnected, syncFiles]);
+  }, [activeSource, isDriveConnected, isDriveFilesAvailable, syncFiles]);
 
   const itemsToDisplay = activeSource === 'local' ? localItems : driveFiles;
   const currentLoadingState =
@@ -342,6 +351,18 @@ export default function FileManagerApp() {
             Connect Google Drive
           </button>
         </div>
+      );
+    }
+    if (
+      activeSource === 'gdrive' &&
+      isDriveConnected &&
+      !isDriveFilesAvailable &&
+      itemsToDisplay.length === 0
+    ) {
+      return (
+        <StatusMessage>
+          Google Drive is connected, but file browsing is not available yet.
+        </StatusMessage>
       );
     }
     if (itemsToDisplay.length === 0) {

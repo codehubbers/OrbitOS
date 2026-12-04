@@ -5,7 +5,10 @@
     "signedInAs": "已登录：{{name}}",
     "avatarAlt": "头像",
     "selectYear": "选择年份",
-    "selectMonthYear": "选择月份 - {{year}}"
+    "selectMonthYear": "选择月份 - {{year}}",
+    "label": "任务栏",
+    "startMenu": "开始菜单",
+    "calendar": "打开日历"
   },
   "settings": {
     "title": "系统设置",

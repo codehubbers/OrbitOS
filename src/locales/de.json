@@ -5,7 +5,10 @@
     "signedInAs": "Angemeldet als {{name}}",
     "avatarAlt": "Profilbild",
     "selectYear": "Jahr auswählen",
-    "selectMonthYear": "Monat auswählen - {{year}}"
+    "selectMonthYear": "Monat auswählen - {{year}}",
+    "label": "Taskleiste",
+    "startMenu": "Startmenü",
+    "calendar": "Kalender öffnen"
   },
   "settings": {
     "title": "Systemeinstellungen",

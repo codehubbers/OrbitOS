@@ -5,7 +5,10 @@
     "signedInAs": "Sesión iniciada como {{name}}",
     "avatarAlt": "Avatar",
     "selectYear": "Seleccionar año",
-    "selectMonthYear": "Seleccionar mes - {{year}}"
+    "selectMonthYear": "Seleccionar mes - {{year}}",
+    "label": "Barra de tareas",
+    "startMenu": "Menú de inicio",
+    "calendar": "Abrir calendario"
   },
   "settings": {
     "title": "Configuración del sistema",
