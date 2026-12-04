@@ -34,7 +34,6 @@ export default function AppIcon({ app, cell, grid, onMove }) {
 
   const openApp = () => {
     dispatch({ type: 'OPEN_APP', payload: app });
-    dispatch({ type: 'SET_ACTIVE_APP', payload: app.id });
   };
 
   const handleClick = () => {
