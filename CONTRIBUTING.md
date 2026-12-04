@@ -70,6 +70,26 @@ Run these locally. CI runs the same checks on every pull request:
 
 Then pull in the latest `main` and fix any conflicts.
 
+### Chromium smoke test
+
+Use Node 22 and a dedicated MongoDB 7 instance on loopback port 27018. With
+Docker, start it in one terminal and leave it running while you test:
+
+```sh
+docker run --rm -p 127.0.0.1:27018:27017 mongo:7
+```
+
+From the repository root, after installing the project dependencies:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright builds and starts OrbitOS on port 3100 against the isolated
+`orbitos-e2e` database. The test seeds a temporary user and removes it afterward.
+The separate CI job uploads traces and screenshots on failure.
+
 ## 6. Open the pull request
 
 - Reference the issue (`Closes #123`) and fill in the
