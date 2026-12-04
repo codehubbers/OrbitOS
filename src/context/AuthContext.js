@@ -8,6 +8,9 @@ const initialState = {
   isAuthenticated: false,
   isLoading: true,
   error: null,
+  // True when the session check could not reach the server at all (#112):
+  // the page shows the offline screen instead of sending the user to /auth.
+  isOffline: false,
 };
 
 function authReducer(state, action) {
@@ -19,6 +22,7 @@ function authReducer(state, action) {
         isAuthenticated: true,
         isLoading: false,
         error: null,
+        isOffline: false,
       };
     case 'UPDATE_USER':
       return {
@@ -37,6 +41,12 @@ function authReducer(state, action) {
       return {
         ...state,
         isLoading: action.payload,
+      };
+    case 'SET_OFFLINE':
+      return {
+        ...state,
+        isOffline: action.payload,
+        isLoading: false,
       };
     case 'SET_ERROR':
       return {
@@ -147,16 +157,24 @@ export function AuthProvider({ children }) {
 
   const checkAuth = async () => {
     try {
-      const { ok, user } = await fetchSession();
+      const { ok, status, user } = await fetchSession();
 
       if (ok && user) {
         dispatch({ type: 'LOGIN_SUCCESS', payload: { user } });
+      } else if (status === 0) {
+        // fetch() threw: no network, not "logged out".
+        dispatch({ type: 'SET_OFFLINE', payload: true });
       } else {
-        dispatch({ type: 'SET_LOADING', payload: false });
+        dispatch({ type: 'SET_OFFLINE', payload: false });
       }
     } catch (error) {
       dispatch({ type: 'SET_LOADING', payload: false });
     }
+  };
+
+  const retryAuth = () => {
+    dispatch({ type: 'SET_LOADING', payload: true });
+    return checkAuth();
   };
 
   const refreshUser = async () => {
@@ -175,6 +193,17 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, []);
 
+  // Started offline: check the session again as soon as the network is back.
+  useEffect(() => {
+    if (!state.isOffline) return undefined;
+    const onOnline = () => {
+      dispatch({ type: 'SET_LOADING', payload: true });
+      checkAuth();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [state.isOffline]);
+
   const value = {
     ...state,
     login,
@@ -182,6 +211,7 @@ export function AuthProvider({ children }) {
     register,
     logout,
     refreshUser,
+    retryAuth,
     clearError: () => dispatch({ type: 'CLEAR_ERROR' }),
   };
 
