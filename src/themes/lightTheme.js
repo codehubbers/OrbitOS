@@ -49,6 +49,7 @@ export const lightTheme = {
     dropdown_bg: 'bg-white/95 backdrop-blur-md border border-gray-200',
 
     dropdown_item_hover: 'hover:bg-blue-500 hover:text-white',
+    dropdown_item_focus: 'focus:bg-blue-500 focus:text-white',
 
     toolbar_button_active: 'bg-blue-200 text-blue-800',
   },

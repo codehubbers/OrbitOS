@@ -48,7 +48,9 @@
   "desktop": {
     "menu": "Desktop",
     "sortByName": "Sort by name",
-    "autoArrange": "Auto-arrange icons"
+    "autoArrange": "Auto-arrange icons",
+    "nextWallpaper": "Next wallpaper",
+    "settings": "Settings"
   },
   "launcher": {
     "title": "Search",

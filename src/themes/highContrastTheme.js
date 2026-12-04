@@ -51,6 +51,7 @@ export const highContrastTheme = {
     dropdown_bg: 'bg-black border border-white',
 
     dropdown_item_hover: 'hover:bg-yellow-400 hover:text-black',
+    dropdown_item_focus: 'focus:bg-yellow-400 focus:text-black',
 
     toolbar_button_active: 'bg-yellow-400 text-black',
   },
