@@ -14,6 +14,12 @@ import { motion } from 'framer-motion';
 // --- Style Constants ---
 const separatorStyle = 'w-px h-8 bg-white/20';
 
+// Visible keyboard focus for taskbar controls (#81). Uses `outline-current`
+// so the ring follows the active theme's text colour (including High
+// Contrast) instead of a single hard-coded colour.
+const focusRing =
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
+
 // --- Sub-Components for Readability ---
 
 /**
@@ -41,6 +47,8 @@ const StartIcon = () => (
     viewBox="0 0 24 24"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    focusable="false"
   >
     <path
       d="M10 3H4C3.44772 3 3 3.44772 3 4V10C3 10.5523 3.44772 11 4 11H10C10.5523 11 11 10.5523 11 10V4C11 3.44772 10.5523 3 10 3Z"
@@ -92,24 +100,30 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
     <div className="relative" ref={menuRef}>
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-12 h-12 flex items-center justify-center ${theme.glass} rounded-xl shadow-lg hover:bg-white/20`}
+        className={`w-12 h-12 flex items-center justify-center ${theme.glass} rounded-xl shadow-lg hover:bg-white/20 ${focusRing}`}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
+        aria-label={t('taskbar.startMenu')}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
       >
         <StartIcon />
       </motion.button>
       {isOpen && (
         <div
+          role="menu"
+          aria-label={t('taskbar.startMenu')}
           className={`absolute bottom-16 left-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56`}
         >
           {apps.map((app) => (
             <button
               key={app.id}
+              role="menuitem"
               onClick={() => {
                 onAppClick(app);
                 setIsOpen(false);
               }}
-              className={`w-full text-left px-3 py-2 hover:bg-white/10 rounded flex items-center space-x-3 ${theme.text.startMenu}`}
+              className={`w-full text-left px-3 py-2 hover:bg-white/10 rounded flex items-center space-x-3 ${theme.text.startMenu} ${focusRing}`}
             >
               <IconDisplay
                 icon={app.icon}
@@ -150,17 +164,20 @@ const OpenAppsTray = ({ openApps, activeApp, onAppClick, theme, dispatch }) => {
                 onAppClick(app.id);
               }
             }}
-            className={`w-12 h-12 flex items-center justify-center ${theme.glass} rounded-xl shadow-lg hover:bg-white/20 transition-all ${isMinimized ? 'opacity-60' : ''}`}
+            className={`w-12 h-12 flex items-center justify-center ${theme.glass} rounded-xl shadow-lg hover:bg-white/20 transition-all ${focusRing} ${isMinimized ? 'opacity-60' : ''}`}
             whileHover={{ scale: 1.2, y: -5 }}
             whileTap={{ scale: 0.9 }}
             title={appName(app)}
+            aria-label={
+              isMinimized
+                ? t('taskbar.restoreApp', { name: appName(app) })
+                : t('taskbar.openApp', { name: appName(app) })
+            }
+            aria-pressed={isActive}
           >
-            <IconDisplay
-              icon={app.icon}
-              alt={appName(app)}
-              className="w-10 h-10"
-            />
+            <IconDisplay icon={app.icon} alt="" className="w-10 h-10" />
             <div
+              aria-hidden="true"
               className={`absolute bottom-1 w-1.5 h-1.5 rounded-full transition-colors ${
                 isActive
                   ? 'bg-white'
@@ -347,8 +364,11 @@ const Clock = () => {
           setShowYearPicker(false);
           setShowMonthPicker(false);
         }}
-        className="text-white text-sm font-medium hover:bg-white/10 px-2 py-1 rounded transition-colors"
+        className={`text-white text-sm font-medium hover:bg-white/10 px-2 py-1 rounded transition-colors ${focusRing}`}
         data-testid="clock"
+        title={t('taskbar.calendar')}
+        aria-haspopup="dialog"
+        aria-expanded={showCalendar}
         whileHover={{ scale: 1.05 }}
       >
         <div className="text-right">
@@ -452,7 +472,11 @@ export default function Taskbar({ onAvatarEdit }) {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-16 bg-black/30 backdrop-blur-lg border-t border-white/20 flex items-center justify-between px-4 z-50">
+    <div
+      role="toolbar"
+      aria-label={t('taskbar.label')}
+      className="fixed bottom-0 left-0 right-0 h-16 bg-black/30 backdrop-blur-lg border-t border-white/20 flex items-center justify-between px-4 z-50"
+    >
       <div className="flex items-center space-x-2">
         <StartButtonAndMenu
           apps={availableApps}
@@ -475,11 +499,15 @@ export default function Taskbar({ onAvatarEdit }) {
             onMouseEnter={() => setShowUserTooltip(true)}
             onMouseLeave={() => setShowUserTooltip(false)}
             onClick={() => setShowUserProfile(true)}
-            className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+            className={`flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors ${focusRing}`}
             whileHover={{ scale: 1.05 }}
             title={t('taskbar.signedInAs', {
               name: user?.displayName || user?.username,
             })}
+            aria-label={t('taskbar.signedInAs', {
+              name: user?.displayName || user?.username,
+            })}
+            aria-haspopup="dialog"
           >
             <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center overflow-hidden">
               {user?.avatar ? (
@@ -506,11 +534,15 @@ export default function Taskbar({ onAvatarEdit }) {
         {/* Window Management Buttons */}
         <motion.button
           onClick={() => setShowWindowGroupManager(true)}
-          className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+          className={`flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors ${focusRing}`}
           whileHover={{ scale: 1.05 }}
           title={t('taskbar.windowGroupManager')}
+          aria-label={t('taskbar.windowGroupManager')}
+          aria-haspopup="dialog"
         >
-          <span className="text-white text-lg">📁</span>
+          <span className="text-white text-lg" aria-hidden="true">
+            📁
+          </span>
           <span className="text-white text-sm font-medium hidden sm:block">
             {t('taskbar.groups')}
           </span>

@@ -5,7 +5,12 @@
     "signedInAs": "已登入：{{name}}",
     "avatarAlt": "頭像",
     "selectYear": "揀年份",
-    "selectMonthYear": "揀月份 - {{year}}"
+    "selectMonthYear": "揀月份 - {{year}}",
+    "label": "工作列",
+    "startMenu": "開始選單",
+    "openApp": "開啟 {{name}}",
+    "restoreApp": "還原 {{name}}",
+    "calendar": "開啟日曆"
   },
   "settings": {
     "title": "系統設定",

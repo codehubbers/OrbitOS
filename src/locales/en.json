@@ -5,7 +5,12 @@
     "signedInAs": "Signed in as {{name}}",
     "avatarAlt": "Avatar",
     "selectYear": "Select Year",
-    "selectMonthYear": "Select Month - {{year}}"
+    "selectMonthYear": "Select Month - {{year}}",
+    "label": "Taskbar",
+    "startMenu": "Start menu",
+    "openApp": "Open {{name}}",
+    "restoreApp": "Restore {{name}}",
+    "calendar": "Open calendar"
   },
   "settings": {
     "title": "System Settings",
