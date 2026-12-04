@@ -329,4 +329,37 @@ describe('SettingsApp', () => {
     setWindowWidth(COMPACT_WIDTH + 100);
     expect(within(nav()).getByText('ada@example.com')).toBeInTheDocument();
   });
+
+  it('disconnects Google Drive through the logout endpoint', async () => {
+    global.fetch = jest.fn((url) => {
+      if (url === '/api/auth/status') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ connected: true }),
+        });
+      }
+      if (url === '/api/auth/google/me') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ email: 'ada@example.com' }),
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+
+    render(<SettingsApp />);
+    openCategory('Integrations');
+
+    const disconnect = await screen.findByRole('button', {
+      name: 'Disconnect',
+    });
+    await act(async () => {
+      fireEvent.click(disconnect);
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith('/api/auth/google/logout', {
+      method: 'POST',
+    });
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
+  });
 });
