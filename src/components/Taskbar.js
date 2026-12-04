@@ -20,12 +20,13 @@ const separatorStyle = 'w-px h-8 bg-white/20';
  * A helper component to display either a PNG icon or an emoji.
  */
 const IconDisplay = ({ icon, alt, className }) => {
-  const isImagePath = icon.startsWith('/');
+  // icon is optional for store packages (orbit.schema.json).
+  const isImagePath = typeof icon === 'string' && icon.startsWith('/');
   return isImagePath ? (
     <img src={icon} alt={alt} draggable={false} className={className} />
   ) : (
     <span className={`flex items-center justify-center text-3xl ${className}`}>
-      {icon}
+      {icon || '📱'}
     </span>
   );
 };
