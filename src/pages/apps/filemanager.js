@@ -123,6 +123,7 @@ export default function FileManagerApp() {
   // We get syncFiles from the context, so it's defined and can be used.
   const {
     isConnected: isDriveConnected,
+    isDriveFilesAvailable,
     files: driveFiles,
     isLoading: isDriveLoading,
     syncFiles,
@@ -305,15 +306,20 @@ export default function FileManagerApp() {
     }
   }, [activeSource]);
 
-  // Auto-sync every 10 seconds for Google Drive
+  // Auto-sync while the Drive listing route is available. Polling a route
+  // that is not there yet only produces 404s, so wait for it.
   useEffect(() => {
-    if (activeSource === 'gdrive' && isDriveConnected) {
+    if (
+      activeSource === 'gdrive' &&
+      isDriveConnected &&
+      isDriveFilesAvailable
+    ) {
       const interval = setInterval(() => {
         syncFiles(false);
       }, 10000);
       return () => clearInterval(interval);
     }
-  }, [activeSource, isDriveConnected, syncFiles]);
+  }, [activeSource, isDriveConnected, isDriveFilesAvailable, syncFiles]);
 
   const itemsToDisplay = activeSource === 'local' ? localItems : driveFiles;
   const currentLoadingState =
@@ -345,6 +351,18 @@ export default function FileManagerApp() {
             Connect Google Drive
           </button>
         </div>
+      );
+    }
+    if (
+      activeSource === 'gdrive' &&
+      isDriveConnected &&
+      !isDriveFilesAvailable &&
+      itemsToDisplay.length === 0
+    ) {
+      return (
+        <StatusMessage>
+          Google Drive is connected, but file browsing is not available yet.
+        </StatusMessage>
       );
     }
     if (itemsToDisplay.length === 0) {

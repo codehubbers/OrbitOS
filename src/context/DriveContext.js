@@ -1,6 +1,12 @@
 // src/context/DriveContext.js
 
-import { createContext, useContext, useState, useEffect } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import {
   cacheDriveFiles,
   getCachedDriveFiles,
@@ -11,14 +17,20 @@ const DriveContext = createContext();
 
 export function DriveProvider({ children }) {
   const [isConnected, setIsConnected] = useState(false);
+  const [isDriveFilesAvailable, setIsDriveFilesAvailable] = useState(false);
   const [files, setFiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [userEmail, setUserEmail] = useState(null);
 
-  const syncFiles = async (showNotification = false) => {
+  const loadCachedFiles = async () => {
+    const cachedFiles = await getCachedDriveFiles();
+    setFiles(cachedFiles);
+  };
+
+  const syncFiles = useCallback(async () => {
     setIsLoading(true);
     try {
-      // First, check if we are authenticated and get the user's email
+      // Connection state comes from the OAuth session only.
       const authCheckResponse = await fetch('/api/auth/google/me');
       if (!authCheckResponse.ok) {
         throw new Error('Not authenticated');
@@ -27,27 +39,35 @@ export function DriveProvider({ children }) {
       setUserEmail(userData.email);
       setIsConnected(true);
 
-      // If authenticated, then fetch the files
-      const filesResponse = await fetch('/api/files/gdrive');
-      if (!filesResponse.ok) throw new Error('Failed to fetch files');
-      const driveFiles = await filesResponse.json();
-      setFiles(driveFiles);
-      await cacheDriveFiles(driveFiles);
+      // The Drive file listing route is not available yet, so a failure here
+      // must not mark the whole account as disconnected.
+      try {
+        const filesResponse = await fetch('/api/files/gdrive');
+        if (!filesResponse.ok) {
+          throw new Error('Drive file listing is unavailable');
+        }
+        const driveFiles = await filesResponse.json();
+        setFiles(driveFiles);
+        setIsDriveFilesAvailable(true);
+        await cacheDriveFiles(driveFiles);
+      } catch (filesError) {
+        setIsDriveFilesAvailable(false);
+        await loadCachedFiles();
+      }
     } catch (error) {
-      // If any step fails, we are not connected
+      // Only a missing OAuth session disconnects the account.
       setIsConnected(false);
+      setIsDriveFilesAvailable(false);
       setUserEmail(null);
-      // Try to load from cache as a fallback
-      const cachedFiles = await getCachedDriveFiles();
-      setFiles(cachedFiles); // Show cached files even if disconnected
+      await loadCachedFiles();
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     syncFiles();
-  }, []);
+  }, [syncFiles]);
 
   const connectToDrive = () => {
     window.location.href = '/api/auth/google/login';
@@ -57,12 +77,14 @@ export function DriveProvider({ children }) {
     await fetch('/api/auth/google/logout');
     await clearDriveCache();
     setIsConnected(false);
+    setIsDriveFilesAvailable(false);
     setUserEmail(null);
     setFiles([]);
   };
 
   const value = {
     isConnected,
+    isDriveFilesAvailable,
     files,
     isLoading,
     userEmail,
