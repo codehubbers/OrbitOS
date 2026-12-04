@@ -87,7 +87,7 @@ npm run test:e2e
 ```
 
 Playwright builds and starts OrbitOS on port 3100 against the isolated
-`orbitos-e2e` database. The test seeds a temporary user and removes it afterward.
+`orbitos-e2e` database. Each test seeds a temporary user and removes it afterward.
 The separate CI job uploads traces and screenshots on failure.
 
 ## 6. Open the pull request
