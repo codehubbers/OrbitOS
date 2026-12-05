@@ -59,11 +59,13 @@ describe('Taskbar accessibility (#81)', () => {
     mockState.activeApp = null;
   });
 
-  test('the bar is a labelled toolbar landmark', () => {
+  test('the bar is a labelled landmark', () => {
     render(React.createElement(Taskbar));
 
-    const toolbar = screen.getByRole('toolbar', { name: 'taskbar.label' });
-    expect(toolbar).toBeInTheDocument();
+    // A plain labelled region, not role="toolbar": toolbar would promise
+    // arrow-key roving navigation we do not implement yet (#81 follow-up).
+    const region = screen.getByRole('region', { name: 'taskbar.label' });
+    expect(region).toBeInTheDocument();
   });
 
   test('the start button has an accessible name and menu semantics', () => {
