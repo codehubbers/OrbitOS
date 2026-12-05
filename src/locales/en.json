@@ -64,7 +64,8 @@
     "download": "Download",
     "share": "Share",
     "delete": "Delete",
-    "unshare": "Unshare"
+    "unshare": "Unshare",
+    "noActions": "No actions"
   },
   "launcher": {
     "title": "Search",

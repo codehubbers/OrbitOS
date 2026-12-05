@@ -130,4 +130,19 @@ describe('desktop icon context menu (#94)', () => {
       screen.getByRole('button', { name: 'Minimize Notes' }),
     ).toBeInTheDocument();
   });
+
+  it('is announced as a button named after the app and opens on Space', () => {
+    renderDesktop();
+    const icon = screen.getByTestId('desktop-icon-notes');
+
+    expect(icon).toHaveAttribute('role', 'button');
+    expect(icon).toHaveAccessibleName('Notes');
+
+    const notCancelled = fireEvent.keyDown(icon, { key: ' ' });
+
+    expect(notCancelled).toBe(false); // no page scroll
+    expect(
+      screen.getByRole('button', { name: 'Minimize Notes' }),
+    ).toBeInTheDocument();
+  });
 });
