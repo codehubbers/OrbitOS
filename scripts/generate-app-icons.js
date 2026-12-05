@@ -26,6 +26,7 @@ const PALETTE = {
   monitor: ['#55cc84', '#2b9f5a'],
   'music-player': ['#f2689f', '#cf3d7b'],
   weather: ['#49bdf2', '#1f8fd1'],
+  photos: ['#ef7a6b', '#d24b3e'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -100,6 +101,11 @@ const GLYPHS = {
     <circle cx="26" cy="25" r="9" fill="#ffe08a"/>
     <path d="M26 11v3M14.5 15.5l2 2M12 25h3M37.5 15.5l-2 2" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M24 48a8 8 0 0 1-.6-16 11 11 0 0 1 21.2-2.6A8.5 8.5 0 0 1 43 48z" fill="${W}"/>`,
+  // A photo: a framed picture with a sun and two hills cut out.
+  photos: (c) => `
+    <rect x="13" y="16" width="38" height="32" rx="5" fill="${W}"/>
+    <circle cx="24" cy="26" r="4" fill="${c}" fill-opacity="0.7"/>
+    <path d="M17 44l10-11 7 7 5-5 8 9z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
 };
 
 const NAMES = {
@@ -112,6 +118,7 @@ const NAMES = {
   monitor: 'System Monitor',
   'music-player': 'Music Player',
   weather: 'Weather',
+  photos: 'Photos',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {
