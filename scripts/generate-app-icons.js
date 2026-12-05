@@ -26,6 +26,7 @@ const PALETTE = {
   monitor: ['#55cc84', '#2b9f5a'],
   'music-player': ['#f2689f', '#cf3d7b'],
   weather: ['#49bdf2', '#1f8fd1'],
+  paint: ['#ef6f6f', '#d2414a'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -100,6 +101,14 @@ const GLYPHS = {
     <circle cx="26" cy="25" r="9" fill="#ffe08a"/>
     <path d="M26 11v3M14.5 15.5l2 2M12 25h3M37.5 15.5l-2 2" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M24 48a8 8 0 0 1-.6-16 11 11 0 0 1 21.2-2.6A8.5 8.5 0 0 1 43 48z" fill="${W}"/>`,
+  // A painter's palette with a thumb hole and paint wells cut out.
+  paint: (c) => `
+    <path d="M32 14c-10 0-18 7.6-18 17s7.5 17 16 17c3 0 4-2 4-4 0-1.2-.6-2-.6-3 0-1.7 1.4-3 3-3H40c5.5 0 10-4.5 10-10C50 20.5 42 14 32 14z" fill="${W}"/>
+    <circle cx="23" cy="29" r="3" fill="${c}"/>
+    <circle cx="29" cy="21.5" r="3" fill="${c}"/>
+    <circle cx="38.5" cy="21.5" r="3" fill="${c}"/>
+    <circle cx="44" cy="29.5" r="3" fill="${c}"/>
+    <circle cx="24.5" cy="39" r="4" fill="${c}" fill-opacity="0.85"/>`,
 };
 
 const NAMES = {
@@ -112,6 +121,7 @@ const NAMES = {
   monitor: 'System Monitor',
   'music-player': 'Music Player',
   weather: 'Weather',
+  paint: 'Paint',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {
