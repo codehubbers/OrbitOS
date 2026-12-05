@@ -1,0 +1,144 @@
+/**
+ * @fileoverview Notes inside EnhancedWindow, rendered the way Desktop does
+ * it (#203). Notes hands its markdown toolbar actions up to the window.
+ * They used to get new identities on every render, so the hand-off re-ran
+ * forever ("Maximum update depth exceeded").
+ */
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { ThemeProvider } from '@/context/ThemeContext';
+import EnhancedWindow from '@/components/EnhancedWindow';
+import Notes from '@/pages/apps/notes';
+import TopBarService from '@/system/services/TopBarService';
+import TopBarDropdownService from '@/system/services/TopBarDropdownService';
+import TopBarInfoAboutService from '@/system/services/TopBarInfoAboutService';
+import WindowTopBarKeyShortcutRegistrationService from '@/system/services/WindowTopBarKeyShortcutRegistrationService';
+
+// Stable context values, as the real providers give between renders.
+const mockCollaboration = {
+  socket: null,
+  activeUsers: [],
+  presence: {},
+  joinDocument: jest.fn(),
+  sendDocumentChange: jest.fn(),
+  sendUserActivity: jest.fn(),
+};
+const mockDrive = { isConnected: false, files: [], isLoading: false };
+const mockNotification = { showNotification: jest.fn() };
+
+// notes.js still uses `import * as Delta from 'quill-delta'`. Webpack lets
+// that namespace be constructed; Babel does not, so give Jest a class that
+// works for both import styles. Remove this mock once #175 switches notes.js
+// to the default import.
+jest.mock('quill-delta', () => {
+  const actual = jest.requireActual('quill-delta');
+  const Delta = actual.default || actual;
+  class TestDelta extends Delta {}
+  TestDelta.__esModule = true;
+  TestDelta.default = TestDelta;
+  return TestDelta;
+});
+jest.mock('@/context/AppContext', () => ({
+  useApp: () => ({ dispatch: jest.fn() }),
+}));
+jest.mock('@/context/DriveContext', () => ({
+  useDrive: () => mockDrive,
+}));
+jest.mock('@/context/CollaborationContext', () => ({
+  useCollaboration: () => mockCollaboration,
+}));
+jest.mock('@/system/services/NotificationRegistry', () => ({
+  useNotification: () => mockNotification,
+}));
+
+const app = { id: 'notes', name: 'Notes', zIndex: 1, isMinimized: false };
+
+// Built once per window, as Desktop now does (useAppServices).
+function createServices() {
+  const dropdownService = new TopBarDropdownService();
+  const file = dropdownService.createFileDropdown({});
+  dropdownService.addDropdown(file.label, file.items);
+  return {
+    topBarService: new TopBarService(app.id, app.name),
+    dropdownService,
+    infoService: new TopBarInfoAboutService({ onShowAbout: () => {} }),
+    keyShortcutService: new WindowTopBarKeyShortcutRegistrationService(),
+  };
+}
+
+function renderNotes() {
+  const services = createServices();
+  return render(
+    <ThemeProvider>
+      <EnhancedWindow app={app} {...services}>
+        <Notes {...services} />
+      </EnhancedWindow>
+    </ThemeProvider>,
+  );
+}
+
+const editor = (container) => container.querySelector('textarea');
+
+let consoleError;
+
+beforeEach(() => {
+  global.fetch = jest.fn(() =>
+    Promise.resolve({ ok: true, json: () => Promise.resolve({ files: [] }) }),
+  );
+  // React only warns about an effect loop and keeps going, which would hang
+  // the test inside act(). Throwing on the warning stops the loop, so a
+  // regression fails fast instead.
+  consoleError = jest.spyOn(console, 'error').mockImplementation((...args) => {
+    if (args.some((arg) => String(arg).includes('Maximum update depth'))) {
+      throw new Error('Notes is stuck in an update loop');
+    }
+  });
+});
+
+afterEach(() => {
+  consoleError.mockRestore();
+  delete global.fetch;
+});
+
+it('opens without an update loop', async () => {
+  renderNotes();
+  await act(async () => {});
+
+  const loopWarnings = consoleError.mock.calls.filter((args) =>
+    args.some((arg) => String(arg).includes('Maximum update depth')),
+  );
+  expect(loopWarnings).toEqual([]);
+  expect(screen.getByTitle('Bold')).toBeInTheDocument();
+});
+
+it('formats with the latest text, not the text from the first render', async () => {
+  const { container } = renderNotes();
+  await act(async () => {});
+  const textarea = editor(container);
+
+  fireEvent.change(textarea, { target: { value: 'hello world' } });
+  textarea.setSelectionRange(6, 11);
+  fireEvent.click(screen.getByTitle('Bold'));
+
+  expect(textarea.value).toBe('hello **world**');
+});
+
+it('File › Save sends the latest text, not the text from when the menu was set up', async () => {
+  const { container } = renderNotes();
+  await act(async () => {});
+  const textarea = editor(container);
+
+  // The first edit flips "has changes"; later edits don't re-run the menu
+  // setup, so Save must still reach the newest text.
+  fireEvent.change(textarea, { target: { value: 'first' } });
+  fireEvent.change(textarea, { target: { value: 'first draft, longer' } });
+  fireEvent.click(screen.getByRole('button', { name: 'File' }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  });
+
+  const saves = global.fetch.mock.calls.filter(
+    ([url, options]) => url === '/api/files' && options?.method === 'POST',
+  );
+  expect(saves).toHaveLength(1);
+  expect(JSON.parse(saves[0][1].body).content).toBe('first draft, longer');
+});
