@@ -45,6 +45,7 @@
     "monitor": "系统监视器",
     "music-player": "音乐播放器",
     "notes": "便签",
+    "photos": "照片",
     "settings": "设置",
     "weather": "天气"
   },
@@ -53,7 +54,16 @@
     "sortByName": "按名称排序",
     "autoArrange": "自动排列图标",
     "nextWallpaper": "下一张壁纸",
-    "settings": "设置"
+    "settings": "设置",
+    "openApp": "打开",
+    "closeApp": "关闭"
+  },
+  "fileManager": {
+    "open": "打开",
+    "download": "下载",
+    "share": "共享",
+    "delete": "删除",
+    "unshare": "取消共享"
   },
   "launcher": {
     "title": "搜索",

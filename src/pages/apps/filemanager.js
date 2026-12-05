@@ -4,6 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
+import { useApp } from '@/context/AppContext';
+import { useContextMenu } from '@/context/ContextMenuContext';
+import { useI18n } from '@/context/I18nContext';
+import {
+  getAssociatedAppId,
+  openFileWithAssociatedApp,
+} from '@/system/services/FileAssociations';
 
 // Reads a File into a base64 data URL so binary content survives the JSON
 // round trip to POST /api/files.
@@ -23,8 +30,11 @@ const FileItem = ({
   onDownload,
   onShare,
   onDelete,
+  onOpen,
   currentUserId,
 }) => {
+  const { openMenu } = useContextMenu();
+  const { t } = useI18n();
   const isGdrive = source === 'gdrive';
   const icon = isGdrive ? (
     <img src={item.iconLink} alt="" className="w-5 h-5" />
@@ -40,9 +50,52 @@ const FileItem = ({
   // Check if current user is the owner (for local files)
   const isOwner = !isGdrive && item.owner && item.owner._id === currentUserId;
 
+  // Local files with an associated app (images -> Photos) open on double-click.
+  const canOpen = !isGdrive && !isDirectory && !!getAssociatedAppId(item);
+
+  // Right-click menu (#94): the same actions as the row's buttons.
+  const menuItems = isGdrive
+    ? [
+        {
+          label: t('fileManager.open'),
+          onClick: () =>
+            window.open(item.webViewLink, '_blank', 'noopener,noreferrer'),
+        },
+      ]
+    : isDirectory
+      ? []
+      : [
+          ...(canOpen
+            ? [
+                {
+                  label: t('fileManager.open'),
+                  onClick: () => onOpen(item),
+                },
+              ]
+            : []),
+          {
+            label: t('fileManager.download'),
+            onClick: () => onDownload(fileId, item.name),
+          },
+          {
+            label: t('fileManager.share'),
+            onClick: () => onShare(fileId, item.name),
+          },
+          {
+            label: t(isOwner ? 'fileManager.delete' : 'fileManager.unshare'),
+            onClick: () => onDelete(fileId, item.name, isOwner),
+          },
+        ];
+
   return (
     <li
       className={`flex justify-between items-center p-2 rounded ${theme.app.button_subtle_hover}`}
+      onDoubleClick={canOpen ? () => onOpen(item) : undefined}
+      onContextMenu={(e) =>
+        menuItems.length
+          ? openMenu(e, menuItems, { label: item.name })
+          : e.preventDefault()
+      }
     >
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}
@@ -70,6 +123,16 @@ const FileItem = ({
         ) : (
           !isDirectory && (
             <>
+              {canOpen && (
+                <button
+                  onClick={() => onOpen(item)}
+                  className={`px-2 py-1 text-sm rounded ${theme.app.button}`}
+                  title="Open File"
+                  aria-label={`Open ${item.name}`}
+                >
+                  Open
+                </button>
+              )}
               <button
                 onClick={() => onDownload(fileId, item.name)}
                 className={`px-2 py-1 text-sm rounded ${theme.app.button}`}
@@ -112,6 +175,7 @@ const StatusMessage = ({ children }) => (
 export default function FileManagerApp() {
   const { theme } = useTheme();
   const { user: currentUser } = useAuth(); // Get current user from auth context
+  const { dispatch } = useApp();
   const [activeSource, setActiveSource] = useState('gdrive');
   const [localItems, setLocalItems] = useState([]);
   const [isLoadingLocal, setIsLoadingLocal] = useState(true);
@@ -289,6 +353,10 @@ export default function FileManagerApp() {
     }
   };
 
+  const handleOpen = (item) => {
+    openFileWithAssociatedApp(item, dispatch);
+  };
+
   // Simple share handler that prompts for email
   const handleShareClick = async (fileId, filename) => {
     const userEmail = prompt(`Enter email to share "${filename}" with:`);
@@ -379,6 +447,7 @@ export default function FileManagerApp() {
             onDownload={handleDownload}
             onShare={handleShareClick}
             onDelete={handleDelete}
+            onOpen={handleOpen}
             currentUserId={currentUser?.id}
           />
         ))}

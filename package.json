@@ -36,18 +36,19 @@
     "multer": "^2.5.0",
     "next": "^15.5.29",
     "quill-delta": "^5.1.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
+    "@babel/preset-react": "^7.29.7",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "^6.1.0",
-    "@testing-library/react": "^14.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/quill": "^2.0.14",
     "autoprefixer": "^10.4.0",
     "babel-jest": "^29.7.0",
@@ -77,7 +78,14 @@
         "babel-jest",
         {
           "presets": [
-            "next/babel"
+            [
+              "next/babel",
+              {
+                "preset-react": {
+                  "runtime": "automatic"
+                }
+              }
+            ]
           ]
         }
       ]
