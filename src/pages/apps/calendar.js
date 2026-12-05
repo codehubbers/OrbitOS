@@ -638,22 +638,29 @@ export default function Calendar() {
   const fromIso = range.start.toISOString();
   const toIso = range.end.toISOString();
 
+  // Only the newest request may update state, so a slow response for a
+  // range the user already paged away from can't overwrite the current view.
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
+    const isStale = () => seq !== loadSeq.current;
     try {
       const res = await fetch(
         `/api/events?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`,
         { credentials: 'include' },
       );
+      if (isStale()) return;
       if (res.status === 401) {
         setStatus('unauthorized');
         return;
       }
       if (!res.ok) throw new Error('load failed');
       const data = await res.json();
+      if (isStale()) return;
       setEvents(data.events || []);
       setStatus('ready');
     } catch {
-      setStatus('error');
+      if (!isStale()) setStatus('error');
     }
   }, [fromIso, toIso]);
 

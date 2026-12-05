@@ -14,7 +14,7 @@ export default function CalendarReminders() {
   const { showNotification } = useNotification();
 
   useEventReminders({
-    enabled: Boolean(user),
+    userId: user?.id ? String(user.id) : null,
     // Reminders stay up longer than the default 5 s toast.
     notify: (message) => showNotification(message, 'info', 15000),
     t,

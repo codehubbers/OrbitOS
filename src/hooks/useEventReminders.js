@@ -64,12 +64,14 @@ export function reminderMessage(event, t, locale) {
 /**
  * Schedules notifications for the signed-in user's upcoming events.
  * @param {object} options
- * @param {boolean} options.enabled - false while signed out.
+ * @param {string|null} options.userId - the signed-in user's id; null while
+ *   signed out. Timers and the fired set are per user, so switching accounts
+ *   without a reload never carries one account's reminders into the other.
  * @param {(message: string) => void} options.notify
  * @param {Function} options.t
  * @param {string} options.locale
  */
-export default function useEventReminders({ enabled, notify, t, locale }) {
+export default function useEventReminders({ userId, notify, t, locale }) {
   // Kept in refs so a language switch doesn't tear down the timers.
   const notifyRef = useRef(notify);
   const textRef = useRef({ t, locale });
@@ -77,8 +79,8 @@ export default function useEventReminders({ enabled, notify, t, locale }) {
   textRef.current = { t, locale };
 
   useEffect(() => {
-    if (!enabled) return undefined;
-    // Per session, so a re-fetch never fires the same reminder twice.
+    if (!userId) return undefined;
+    // Per user session, so a re-fetch never fires the same reminder twice.
     const fired = new Set();
     const timers = new Map();
     let cancelled = false;
@@ -134,5 +136,5 @@ export default function useEventReminders({ enabled, notify, t, locale }) {
       window.removeEventListener(EVENTS_CHANGED_EVENT, refresh);
       clearTimers();
     };
-  }, [enabled]);
+  }, [userId]);
 }

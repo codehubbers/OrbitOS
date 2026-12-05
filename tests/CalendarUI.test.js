@@ -6,6 +6,7 @@ import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { renderHook } from '@testing-library/react';
 import TaskbarClock from '@/components/TaskbarClock';
 import Calendar from '@/pages/apps/calendar';
+import CalendarReminders from '@/components/CalendarReminders';
 import useEventReminders, {
   GRACE_MS,
   notifyEventsChanged,
@@ -14,6 +15,16 @@ import useEventReminders, {
 } from '@/hooks/useEventReminders';
 
 const mockDispatch = jest.fn();
+const mockShowNotification = jest.fn();
+let mockUser = null;
+
+jest.mock('@/context/AuthContext', () => ({
+  useAuth: () => ({ user: mockUser }),
+}));
+
+jest.mock('@/system/services/NotificationRegistry', () => ({
+  useNotification: () => ({ showNotification: mockShowNotification }),
+}));
 
 jest.mock('@/context/AppContext', () => ({
   useApp: () => ({ state: { openApps: [] }, dispatch: mockDispatch }),
@@ -146,6 +157,9 @@ describe('Calendar app', () => {
     color: 'green',
     reminder: 10,
   };
+
+  const nextMonthAt = (h) =>
+    new Date(now.getFullYear(), now.getMonth() + 1, 15, h).toISOString();
 
   beforeEach(() => {
     global.fetch = jest.fn(async (url, options = {}) => ({
@@ -287,6 +301,44 @@ describe('Calendar app', () => {
     render(<Calendar />);
     expect(await screen.findByText('calendar.signInRequired')).toBeTruthy();
   });
+
+  it('ignores a slow response for a range the user already left', async () => {
+    const slow = [];
+    global.fetch = jest.fn((url) => {
+      // The first (current month) request hangs until we release it.
+      if (global.fetch.mock.calls.length === 1) {
+        return new Promise((resolve) => slow.push(resolve));
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          events: [
+            {
+              ...storedEvent,
+              _id: 'n1',
+              title: 'Next month',
+              start: nextMonthAt(10),
+              end: nextMonthAt(11),
+            },
+          ],
+        }),
+      });
+    });
+    render(<Calendar />);
+    fireEvent.click(screen.getByRole('button', { name: 'calendar.nextMonth' }));
+    await screen.findByText('Next month', { exact: false });
+
+    await act(async () => {
+      slow[0]({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: [storedEvent] }),
+      });
+    });
+    expect(screen.queryByText('Team sync', { exact: false })).toBeNull();
+    expect(screen.getByText('Next month', { exact: false })).toBeTruthy();
+  });
 });
 
 describe('reminders', () => {
@@ -335,7 +387,7 @@ describe('reminders', () => {
     const t = (key, vars) => `${key}:${vars.title}`;
 
     const { unmount } = renderHook(() =>
-      useEventReminders({ enabled: true, notify, t, locale: 'en-US' }),
+      useEventReminders({ userId: 'u1', notify, t, locale: 'en-US' }),
     );
     await act(async () => {});
     // A change elsewhere re-fetches; it must not double-schedule.
@@ -359,10 +411,41 @@ describe('reminders', () => {
     delete global.fetch;
   });
 
+  it("drops the previous account's reminders on a direct account switch", async () => {
+    jest.useFakeTimers({ now });
+    const byUser = {
+      u1: [event('u1-standup', 3, 1)], // due in 2 min
+      u2: [],
+    };
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      json: async () => ({ events: byUser[mockUser.id] }),
+    }));
+    mockShowNotification.mockClear();
+
+    mockUser = { id: 'u1' };
+    const { rerender, unmount } = render(<CalendarReminders />);
+    await act(async () => {});
+
+    // Sign out and straight back in as someone else, no reload.
+    mockUser = { id: 'u2' };
+    rerender(<CalendarReminders />);
+    await act(async () => {});
+    await act(async () => {
+      jest.advanceTimersByTime(3 * MIN);
+    });
+    expect(mockShowNotification).not.toHaveBeenCalled();
+
+    unmount();
+    mockUser = null;
+    jest.useRealTimers();
+    delete global.fetch;
+  });
+
   it('does nothing while signed out', () => {
     global.fetch = jest.fn();
     renderHook(() =>
-      useEventReminders({ enabled: false, notify: jest.fn(), t: (k) => k }),
+      useEventReminders({ userId: null, notify: jest.fn(), t: (k) => k }),
     );
     expect(global.fetch).not.toHaveBeenCalled();
     delete global.fetch;
