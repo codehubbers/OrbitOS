@@ -45,6 +45,7 @@
     "monitor": "系統監察器",
     "music-player": "音樂播放器",
     "notes": "記事簿",
+    "photos": "相片",
     "paint": "小畫家",
     "settings": "設定",
     "weather": "天氣"
@@ -54,7 +55,16 @@
     "sortByName": "按名稱排序",
     "autoArrange": "自動排列圖示",
     "nextWallpaper": "下一張桌布",
-    "settings": "設定"
+    "settings": "設定",
+    "openApp": "開啟",
+    "closeApp": "關閉"
+  },
+  "fileManager": {
+    "open": "開啟",
+    "download": "下載",
+    "share": "共享",
+    "delete": "刪除",
+    "unshare": "取消共享"
   },
   "launcher": {
     "title": "搜尋",

@@ -45,6 +45,7 @@
     "monitor": "Systemmonitor",
     "music-player": "Musikplayer",
     "notes": "Notizen",
+    "photos": "Fotos",
     "paint": "Paint",
     "settings": "Einstellungen",
     "weather": "Wetter"
@@ -54,7 +55,16 @@
     "sortByName": "Nach Name sortieren",
     "autoArrange": "Symbole automatisch anordnen",
     "nextWallpaper": "Nächstes Hintergrundbild",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "openApp": "Öffnen",
+    "closeApp": "Schließen"
+  },
+  "fileManager": {
+    "open": "Öffnen",
+    "download": "Herunterladen",
+    "share": "Teilen",
+    "delete": "Löschen",
+    "unshare": "Freigabe aufheben"
   },
   "launcher": {
     "title": "Suche",

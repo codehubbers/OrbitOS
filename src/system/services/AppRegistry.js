@@ -9,6 +9,7 @@ import Calculator from '../apps/Calculator';
 import AppStoreApp from '../apps/AppStoreApp';
 import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
+import PhotosApp from '../apps/PhotosApp';
 import PaintApp from '../apps/PaintApp';
 
 /**
@@ -28,6 +29,7 @@ class AppRegistry {
       AppStoreApp,
       WeatherApp,
       MusicPlayerApp,
+      PhotosApp,
       PaintApp,
     ];
   }
