@@ -44,6 +44,16 @@ jest.mock('@/context/AppContext', () => ({
   useApp: () => ({ state: { openApps: [] }, dispatch: mockDispatch }),
 }));
 
+// File Manager uses the context menu (#94) and i18n hooks per row; the
+// Photos integration tests only care about the Open association.
+jest.mock('@/context/ContextMenuContext', () => ({
+  useContextMenu: () => ({ openMenu: jest.fn() }),
+}));
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => ({ t: (key) => key }),
+}));
+
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1' } }),
 }));

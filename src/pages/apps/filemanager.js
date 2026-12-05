@@ -5,6 +5,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
+import { useContextMenu } from '@/context/ContextMenuContext';
+import { useI18n } from '@/context/I18nContext';
 import {
   getAssociatedAppId,
   openFileWithAssociatedApp,
@@ -31,6 +33,8 @@ const FileItem = ({
   onOpen,
   currentUserId,
 }) => {
+  const { openMenu } = useContextMenu();
+  const { t } = useI18n();
   const isGdrive = source === 'gdrive';
   const icon = isGdrive ? (
     <img src={item.iconLink} alt="" className="w-5 h-5" />
@@ -49,10 +53,49 @@ const FileItem = ({
   // Local files with an associated app (images -> Photos) open on double-click.
   const canOpen = !isGdrive && !isDirectory && !!getAssociatedAppId(item);
 
+  // Right-click menu (#94): the same actions as the row's buttons.
+  const menuItems = isGdrive
+    ? [
+        {
+          label: t('fileManager.open'),
+          onClick: () =>
+            window.open(item.webViewLink, '_blank', 'noopener,noreferrer'),
+        },
+      ]
+    : isDirectory
+      ? []
+      : [
+          ...(canOpen
+            ? [
+                {
+                  label: t('fileManager.open'),
+                  onClick: () => onOpen(item),
+                },
+              ]
+            : []),
+          {
+            label: t('fileManager.download'),
+            onClick: () => onDownload(fileId, item.name),
+          },
+          {
+            label: t('fileManager.share'),
+            onClick: () => onShare(fileId, item.name),
+          },
+          {
+            label: t(isOwner ? 'fileManager.delete' : 'fileManager.unshare'),
+            onClick: () => onDelete(fileId, item.name, isOwner),
+          },
+        ];
+
   return (
     <li
       className={`flex justify-between items-center p-2 rounded ${theme.app.button_subtle_hover}`}
       onDoubleClick={canOpen ? () => onOpen(item) : undefined}
+      onContextMenu={(e) =>
+        menuItems.length
+          ? openMenu(e, menuItems, { label: item.name })
+          : e.preventDefault()
+      }
     >
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}

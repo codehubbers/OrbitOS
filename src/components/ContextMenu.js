@@ -98,8 +98,11 @@ export default function ContextMenu({ x, y, label, items, onClose }) {
       ref={ref}
       role="menu"
       aria-label={label}
-      className={`fixed z-[60] min-w-[200px] py-1 rounded-lg shadow-xl ${theme.app.dropdown_bg}`}
+      className={`fixed min-w-[200px] py-1 rounded-lg shadow-xl ${theme.app.dropdown_bg}`}
       style={{
+        // Above every window: their z-index grows from 1000 with each focus
+        // (10000+ when always on top). One below SnapPreview's maximum.
+        zIndex: 2147483646,
         left: position?.left ?? x,
         top: position?.top ?? y,
         visibility: position ? 'visible' : 'hidden',
@@ -115,7 +118,9 @@ export default function ContextMenu({ x, y, label, items, onClose }) {
           />
         ) : (
           <button
-            key={item.label}
+            // Labels can repeat (two "Open"s from different apps), so key by
+            // position: the list is fixed for the life of one open menu.
+            key={index}
             type="button"
             role="menuitem"
             disabled={item.disabled}

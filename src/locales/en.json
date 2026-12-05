@@ -54,7 +54,16 @@
     "sortByName": "Sort by name",
     "autoArrange": "Auto-arrange icons",
     "nextWallpaper": "Next wallpaper",
-    "settings": "Settings"
+    "settings": "Settings",
+    "openApp": "Open",
+    "closeApp": "Close"
+  },
+  "fileManager": {
+    "open": "Open",
+    "download": "Download",
+    "share": "Share",
+    "delete": "Delete",
+    "unshare": "Unshare"
   },
   "launcher": {
     "title": "Search",
