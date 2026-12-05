@@ -4,8 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
+import { useApp } from '@/context/AppContext';
 import { useContextMenu } from '@/context/ContextMenuContext';
 import { useI18n } from '@/context/I18nContext';
+import {
+  getAssociatedAppId,
+  openFileWithAssociatedApp,
+} from '@/system/services/FileAssociations';
 import { useOpenCodeFile } from '@/components/code-editor/CodeEditorProvider';
 import { isCodeFile } from '@/components/code-editor/files';
 
@@ -28,6 +33,7 @@ const FileItem = ({
   onOpenCodeFile,
   onShare,
   onDelete,
+  onOpen,
   currentUserId,
 }) => {
   const { openMenu } = useContextMenu();
@@ -40,16 +46,19 @@ const FileItem = ({
   );
 
   const isDirectory = item.isDirectory;
-  const openCodeFile =
-    !isGdrive && onOpenCodeFile && isCodeFile(item)
-      ? () => onOpenCodeFile(item)
-      : null;
 
   // Get the correct file ID - use item.id for Google Drive, item._id for local files
   const fileId = item.id || item._id;
 
   // Check if current user is the owner (for local files)
   const isOwner = !isGdrive && item.owner && item.owner._id === currentUserId;
+
+  // Local files with an associated app (images -> Photos) open on double-click.
+  const canOpen = !isGdrive && !isDirectory && !!getAssociatedAppId(item);
+  const openCodeFile =
+    !isGdrive && !canOpen && onOpenCodeFile && isCodeFile(item)
+      ? () => onOpenCodeFile(item)
+      : null;
 
   // Right-click menu (#94): the same actions as the row's buttons.
   const menuItems = isGdrive
@@ -63,6 +72,14 @@ const FileItem = ({
     : isDirectory
       ? []
       : [
+          ...(canOpen
+            ? [
+                {
+                  label: t('fileManager.open'),
+                  onClick: () => onOpen(item),
+                },
+              ]
+            : []),
           ...(openCodeFile
             ? [
                 {
@@ -88,6 +105,7 @@ const FileItem = ({
   return (
     <li
       className={`flex justify-between items-center p-2 rounded ${theme.app.button_subtle_hover}`}
+      onDoubleClick={canOpen ? () => onOpen(item) : undefined}
       onContextMenu={(e) =>
         menuItems.length
           ? openMenu(e, menuItems, { label: item.name })
@@ -120,6 +138,16 @@ const FileItem = ({
         ) : (
           !isDirectory && (
             <>
+              {canOpen && (
+                <button
+                  onClick={() => onOpen(item)}
+                  className={`px-2 py-1 text-sm rounded ${theme.app.button}`}
+                  title="Open File"
+                  aria-label={`Open ${item.name}`}
+                >
+                  Open
+                </button>
+              )}
               {openCodeFile && (
                 <button
                   type="button"
@@ -172,6 +200,7 @@ export default function FileManagerApp() {
   const { theme } = useTheme();
   const openCodeFile = useOpenCodeFile();
   const { user: currentUser } = useAuth(); // Get current user from auth context
+  const { dispatch } = useApp();
   const [activeSource, setActiveSource] = useState('gdrive');
   const [localItems, setLocalItems] = useState([]);
   const [isLoadingLocal, setIsLoadingLocal] = useState(true);
@@ -349,6 +378,10 @@ export default function FileManagerApp() {
     }
   };
 
+  const handleOpen = (item) => {
+    openFileWithAssociatedApp(item, dispatch);
+  };
+
   // Simple share handler that prompts for email
   const handleShareClick = async (fileId, filename) => {
     const userEmail = prompt(`Enter email to share "${filename}" with:`);
@@ -440,6 +473,7 @@ export default function FileManagerApp() {
             onOpenCodeFile={openCodeFile}
             onShare={handleShareClick}
             onDelete={handleDelete}
+            onOpen={handleOpen}
             currentUserId={currentUser?.id}
           />
         ))}

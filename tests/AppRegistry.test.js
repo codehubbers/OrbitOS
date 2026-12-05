@@ -31,6 +31,7 @@ describe('AppRegistry.getAllApps', () => {
         'appstore',
         'weather',
         'music-player',
+        'photos',
       ]),
     );
   });

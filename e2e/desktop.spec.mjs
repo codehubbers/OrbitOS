@@ -133,6 +133,16 @@ async function withCodeFile(page, runTest) {
   }
 }
 
+async function openAppFromStartMenu(page, appName) {
+  await page.getByRole('button', { name: 'Start menu' }).click();
+  const item = page
+    .getByRole('menu', { name: 'Start menu' })
+    .getByRole('menuitem')
+    .filter({ has: page.getByText(appName, { exact: true }) });
+  await expect(item).toBeVisible();
+  await item.press('Enter');
+}
+
 async function addCodeComment(page, editor, comment) {
   await editor
     .locator('.view-line')
@@ -201,7 +211,10 @@ test('opens a file from File Manager and saves it in place with Monaco', async (
 
     await window.getByRole('button', { name: 'Close window' }).click();
     await expect(window).toBeHidden();
-    await page.getByTestId('desktop-icon-code-editor').dblclick();
+    const fileManager = page.getByTestId('app-window-filemanager');
+    await fileManager.getByRole('button', { name: 'Close window' }).click();
+    await expect(fileManager).toBeHidden();
+    await openAppFromStartMenu(page, 'Code Editor');
     await window.getByRole('button', { name: file.name }).click();
     await expect(editor.locator('.view-lines')).toContainText(comment);
     expect(
@@ -254,14 +267,14 @@ test('keeps the draft when Code Editor moves into and out of a window group', as
   desktop: page,
 }) => {
   await withCodeFile(page, async (file) => {
-    await page.getByTestId('desktop-icon-calculator').dblclick();
-    await page.getByTestId('desktop-icon-code-editor').dblclick();
+    await openAppFromStartMenu(page, 'Code Editor');
     const editorWindow = page.getByTestId('app-window-code-editor');
     await editorWindow.getByRole('button', { name: file.name }).click();
     const editor = editorWindow.locator('.monaco-editor');
     await expect(editor.locator('.view-lines')).toContainText('orbit = 1');
     const comment = '// Draft in a window group';
     await addCodeComment(page, editor, comment);
+    await openAppFromStartMenu(page, 'Calculator');
 
     await page.getByRole('button', { name: 'Window Group Manager' }).click();
     await page.getByRole('button', { name: 'Start Grouping' }).click();

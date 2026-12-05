@@ -34,6 +34,7 @@ import Calculator from '@/pages/apps/calculator';
 import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
+import PhotosApp from '@/pages/apps/photos';
 import CodeEditor from '@/pages/apps/code-editor';
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
@@ -49,6 +50,7 @@ const appComponents = {
   appstore: AppStoreApp,
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,
+  photos: PhotosApp,
   'code-editor': CodeEditor,
   'tab-manager': TabManager,
 };
