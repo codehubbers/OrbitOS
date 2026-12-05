@@ -35,6 +35,7 @@ import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
+import PaintApp from '@/pages/apps/paint';
 import CalendarApp from '@/pages/apps/calendar';
 import CalendarReminders from './CalendarReminders';
 import TabManager from './TabManager';
@@ -52,6 +53,7 @@ const appComponents = {
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,
   photos: PhotosApp,
+  paint: PaintApp,
   calendar: CalendarApp,
   'tab-manager': TabManager,
 };

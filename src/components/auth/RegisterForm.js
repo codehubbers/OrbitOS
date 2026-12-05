@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function RegisterForm({ onSuccess, onBack, theme }) {
+  const formId = useId();
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -159,10 +160,14 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label
+              htmlFor={`${formId}-username`}
+              className="block text-sm font-medium text-white/90 mb-2"
+            >
               Username
             </label>
             <input
+              id={`${formId}-username`}
               type="text"
               name="username"
               value={formData.username}
@@ -199,10 +204,14 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           </div>
           {/** Email */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label
+              htmlFor={`${formId}-email`}
+              className="block text-sm font-medium text-white/90 mb-2"
+            >
               Email Address
             </label>
             <input
+              id={`${formId}-email`}
               type="email"
               name="email"
               value={formData.email}
@@ -224,10 +233,14 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           </div>
           {/** Display Name */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label
+              htmlFor={`${formId}-display-name`}
+              className="block text-sm font-medium text-white/90 mb-2"
+            >
               Display Name (Optional)
             </label>
             <input
+              id={`${formId}-display-name`}
               type="text"
               name="displayName"
               value={formData.displayName}
@@ -238,12 +251,16 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           </div>
           {/** Password */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label
+              htmlFor={`${formId}-password`}
+              className="block text-sm font-medium text-white/90 mb-2"
+            >
               Password
             </label>
 
             <div className="relative">
               <input
+                id={`${formId}-password`}
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 value={formData.password}
@@ -304,10 +321,14 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           </div>
           {/** Confirm Password */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label
+              htmlFor={`${formId}-confirm-password`}
+              className="block text-sm font-medium text-white/90 mb-2"
+            >
               Confirm Password
             </label>
             <input
+              id={`${formId}-confirm-password`}
               type="password"
               name="confirmPassword"
               value={formData.confirmPassword}
@@ -330,13 +351,17 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           {/** Checkbox (terms & PP) */}
           <div className="flex items-start">
             <input
+              id={`${formId}-accept-terms`}
               type="checkbox"
               name="acceptTerms"
               checked={formData.acceptTerms}
               onChange={handleChange}
               className="w-4 h-4 text-blue-600 bg-white/10 border-white/30 rounded focus:ring-blue-500 focus:ring-2 mt-1"
             />
-            <label className="ml-2 text-sm text-white/80">
+            <label
+              htmlFor={`${formId}-accept-terms`}
+              className="ml-2 text-sm text-white/80"
+            >
               I agree to the{' '}
               <button
                 type="button"

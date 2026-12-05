@@ -10,6 +10,7 @@ import AppStoreApp from '../apps/AppStoreApp';
 import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
 import PhotosApp from '../apps/PhotosApp';
+import PaintApp from '../apps/PaintApp';
 import CalendarApp from '../apps/CalendarApp';
 
 /**
@@ -30,6 +31,7 @@ class AppRegistry {
       WeatherApp,
       MusicPlayerApp,
       PhotosApp,
+      PaintApp,
       CalendarApp,
     ];
   }

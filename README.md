@@ -28,7 +28,7 @@ own container, and the app hot-reloads when you edit files. See
 
 - 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
 - 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
-- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Calendar and App Store
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Paint, Calendar and App Store
 - 👥 Real-time collaborative Notes over Socket.io, with document sharing
 - 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
 - ☁️ Optional Google sign-in and Google Drive sync
@@ -40,7 +40,7 @@ own container, and the app hot-reloads when you edit files. See
 
 | Area         | What we use                                                                                                                |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Frontend     | Next.js 15 (Pages Router), React 18, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
+| Frontend     | Next.js 15 (Pages Router), React 19, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
 | Backend      | Next.js API routes in `src/pages/api/` (there is no separate Express server)                                               |
 | Data         | MongoDB with Mongoose (`src/lib/mongodb.js`, `src/models/`)                                                                |
 | Real-time    | Socket.io (`src/pages/api/socket/io.js`, `CollaborationContext`), Quill Delta for document changes                         |
