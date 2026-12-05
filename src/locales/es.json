@@ -46,6 +46,7 @@
     "monitor": "Monitor del sistema",
     "music-player": "Reproductor de música",
     "notes": "Notas",
+    "photos": "Fotos",
     "settings": "Configuración",
     "weather": "Clima"
   },
@@ -54,7 +55,16 @@
     "sortByName": "Ordenar por nombre",
     "autoArrange": "Organizar iconos automáticamente",
     "nextWallpaper": "Siguiente fondo de pantalla",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "openApp": "Abrir",
+    "closeApp": "Cerrar"
+  },
+  "fileManager": {
+    "open": "Abrir",
+    "download": "Descargar",
+    "share": "Compartir",
+    "delete": "Eliminar",
+    "unshare": "Dejar de compartir"
   },
   "launcher": {
     "title": "Buscar",

@@ -8,6 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import FileManagerApp, { readFileAsDataUrl } from '@/pages/apps/filemanager';
+import { ContextMenuProvider } from '@/context/ContextMenuContext';
 
 const mockConnectToDrive = jest.fn();
 const mockSyncFiles = jest.fn();
@@ -21,13 +22,27 @@ jest.mock('@/context/ThemeContext', () => ({
         button: 'button',
         button_subtle_hover: 'hover',
         table: 'table',
+        dropdown_bg: '',
+        dropdown_item_hover: '',
       },
     },
   }),
 }));
 
+jest.mock('@/context/I18nContext', () => {
+  const messages = jest.requireActual('@/locales/en.json');
+  const t = (key) =>
+    key.split('.').reduce((node, part) => node?.[part], messages) ?? key;
+  return { useI18n: () => ({ t }) };
+});
+
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1' } }),
+}));
+
+const mockDispatch = jest.fn();
+jest.mock('@/context/AppContext', () => ({
+  useApp: () => ({ state: { openApps: [] }, dispatch: mockDispatch }),
 }));
 
 jest.mock('@/context/DriveContext', () => ({
@@ -69,7 +84,11 @@ const listFilesResponse = () =>
   });
 
 const renderLocalFiles = async () => {
-  render(<FileManagerApp />);
+  render(
+    <ContextMenuProvider>
+      <FileManagerApp />
+    </ContextMenuProvider>,
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Local Files' }));
   await screen.findByText('notes.txt');
 };
@@ -142,5 +161,38 @@ describe('File Manager upload and download (#176)', () => {
     expect(fetchMock).toHaveBeenCalledWith(`/api/files/${FILE_ID}`);
     expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
     expect(anchorClick).toHaveBeenCalled();
+  });
+});
+
+describe('File Manager context menu (#94)', () => {
+  it('offers the row actions on right-click and runs them', async () => {
+    const blob = new Blob(['binary']);
+    const fetchMock = jest.fn((url) => {
+      if (url === '/api/files') return listFilesResponse();
+      if (url === `/api/files/${FILE_ID}`) {
+        return Promise.resolve({ ok: true, blob: async () => blob });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    global.fetch = fetchMock;
+
+    await renderLocalFiles();
+
+    const opened = fireEvent.contextMenu(screen.getByText('notes.txt'), {
+      clientX: 10,
+      clientY: 10,
+    });
+    expect(opened).toBe(false);
+    const menu = screen.getByRole('menu', { name: 'notes.txt' });
+    expect(
+      [...menu.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent),
+    ).toEqual(['Download', 'Share', 'Delete']);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Download' }));
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(`/api/files/${FILE_ID}`);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 });

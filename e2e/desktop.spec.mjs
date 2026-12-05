@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { expect, test as base } from '@playwright/test';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { TASKBAR_HEIGHT } from '../src/system/config/window.js';
 import { testMongoUri } from './database.mjs';
 
 const test = base.extend({
@@ -74,4 +75,37 @@ test('opens Notes from the desktop, edits text, and closes the window', async ({
   await expect(
     page.getByRole('button', { name: 'Notes', exact: true }),
   ).toHaveCount(0);
+});
+
+test('snaps Calculator to the left half when dragged to the edge', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+
+  const calculator = page.getByTestId('app-window-calculator');
+  const title = calculator
+    .getByTestId('window-title-bar')
+    .getByText('Calculator');
+  // Hover waits for the opening animation to settle before measuring.
+  await title.hover();
+  const { x, y, width, height } = await title.boundingBox();
+  const { width: viewportWidth, height: viewportHeight } = page.viewportSize();
+  const halfWidth = Math.floor(viewportWidth / 2);
+  const preview = page.getByTestId('snap-preview-overlay');
+  await expect(calculator).not.toHaveCSS('width', `${halfWidth}px`);
+
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(0, y + height / 2, { steps: 12 });
+  await expect(preview).toBeVisible();
+  await page.mouse.up();
+
+  await expect(preview).toBeHidden();
+  await expect(calculator).toHaveCSS('left', '0px');
+  await expect(calculator).toHaveCSS('top', '0px');
+  await expect(calculator).toHaveCSS('width', `${halfWidth}px`);
+  await expect(calculator).toHaveCSS(
+    'height',
+    `${viewportHeight - TASKBAR_HEIGHT}px`,
+  );
 });
