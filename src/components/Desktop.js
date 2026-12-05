@@ -35,6 +35,8 @@ import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
+import CalendarApp from '@/pages/apps/calendar';
+import CalendarReminders from './CalendarReminders';
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
@@ -50,6 +52,7 @@ const appComponents = {
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,
   photos: PhotosApp,
+  calendar: CalendarApp,
   'tab-manager': TabManager,
 };
 
@@ -486,6 +489,9 @@ export default function Desktop() {
 
         {/* Desktop Widgets */}
         <WeatherWidget />
+
+        {/* Calendar reminders run here so they fire with the app closed. */}
+        <CalendarReminders />
 
         {/* Open Application Windows */}
         {state.openApps.map((app) => renderWindow(app))}

@@ -10,6 +10,7 @@ import AppStoreApp from '../apps/AppStoreApp';
 import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
 import PhotosApp from '../apps/PhotosApp';
+import CalendarApp from '../apps/CalendarApp';
 
 /**
  * A central registry for all available applications.
@@ -29,6 +30,7 @@ class AppRegistry {
       WeatherApp,
       MusicPlayerApp,
       PhotosApp,
+      CalendarApp,
     ];
   }
 
