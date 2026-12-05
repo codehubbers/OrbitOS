@@ -111,14 +111,52 @@ describe('useKeyboard', () => {
   });
 
   it('restricts handling to the given key list', () => {
+    const onKey = jest.fn();
     function LimitedProbe() {
-      const { onKeyDown } = useKeyboard(jest.fn(), { keys: ['x'] });
+      const { onKeyDown } = useKeyboard(onKey, { keys: ['x'] });
       return <div data-testid="limited" tabIndex={0} onKeyDown={onKeyDown} />;
     }
+    render(<LimitedProbe />);
+
+    const root = screen.getByTestId('limited');
+    expect(fireEvent.keyDown(root, { key: 'x' })).toBe(false);
+    expect(onKey).toHaveBeenCalledTimes(1);
+
+    // Unlisted keys pass through untouched (Tab keeps moving focus).
+    expect(fireEvent.keyDown(root, { key: 'y' })).toBe(true);
+    expect(fireEvent.keyDown(root, { key: 'Tab' })).toBe(true);
+    expect(onKey).toHaveBeenCalledTimes(1);
+
+    // Single letters match case-insensitively.
+    fireEvent.keyDown(root, { key: 'X' });
+    expect(onKey).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets modifier shortcuts through untouched', () => {
     const onKey = jest.fn();
     render(<KeyboardProbe onKey={onKey} />);
-    fireEvent.keyDown(screen.getByTestId('game-root'), { key: 'x' });
-    expect(onKey).toHaveBeenCalledTimes(1);
+    const root = screen.getByTestId('game-root');
+
+    expect(fireEvent.keyDown(root, { key: 'r', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(root, { key: 'r', metaKey: true })).toBe(true);
+    expect(fireEvent.keyDown(root, { key: 'F5', altKey: true })).toBe(true);
+    expect(onKey).not.toHaveBeenCalled();
+  });
+
+  it('keeps native Enter/Space activation on buttons', () => {
+    function ButtonProbe() {
+      const { onKeyDown } = useKeyboard(jest.fn());
+      return (
+        <div data-testid="game-root" tabIndex={0} onKeyDown={onKeyDown}>
+          <button data-testid="cell">cell</button>
+        </div>
+      );
+    }
+    render(<ButtonProbe />);
+    const cell = screen.getByTestId('cell');
+
+    expect(fireEvent.keyDown(cell, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(cell, { key: ' ' })).toBe(true);
   });
 });
 

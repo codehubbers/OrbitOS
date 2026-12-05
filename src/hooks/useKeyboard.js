@@ -10,10 +10,18 @@ import { useCallback, useRef } from 'react';
 const EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable="true"], [role="textbox"]';
 
+// Buttons and links keep their native Enter/Space activation; the game must
+// not cancel it. Tab is never intercepted, so focus can always leave.
+const ACTIVATABLE_SELECTOR = 'button, a[href], [role="button"]';
+
 /**
- * Returns a ref callback to attach to the game's focusable root element.
+ * Returns a keydown handler to attach to the game's focusable root element.
  * Keys pressed while that element (or a child) has focus are forwarded to
  * `onKey` after preventDefault, so arrows/space do not scroll the window.
+ *
+ * Pass `keys` to limit handling to an explicit allowlist; anything else
+ * (Tab, browser keys, OS shortcuts) keeps its default behaviour. Modifier
+ * combinations (Ctrl/Meta/Alt + key) always pass through untouched.
  *
  * @param {(key: string, event: KeyboardEvent) => void} onKey
  * @param {{ keys?: string[] }} [options] - limit handling to these keys
@@ -25,22 +33,23 @@ export default function useKeyboard(onKey, { keys } = {}) {
   keysRef.current = keys;
 
   const handleKeyDown = useCallback((event) => {
-    if (event.target?.closest?.(EDITABLE_SELECTOR)) return;
-    if (keysRef.current && !keysRef.current.includes(event.key)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target?.closest?.(EDITABLE_SELECTOR)) return;
+    if (keysRef.current) {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (!keysRef.current.includes(key)) return;
+    }
+    if (
+      (event.key === ' ' || event.key === 'Enter') &&
+      target?.closest?.(ACTIVATABLE_SELECTOR)
+    ) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     handlerRef.current(event.key, event);
   }, []);
 
-  /** Attach to the root element: makes it focusable and wires the listener. */
-  const bind = useCallback(
-    (element) => {
-      if (!element) return undefined;
-      element.addEventListener('keydown', handleKeyDown);
-      return () => element.removeEventListener('keydown', handleKeyDown);
-    },
-    [handleKeyDown],
-  );
-
-  return { onKeyDown: handleKeyDown, bind };
+  return { onKeyDown: handleKeyDown };
 }

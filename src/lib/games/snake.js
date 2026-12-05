@@ -76,6 +76,8 @@ export function createSnakeGame({
 /** Queues a direction change; illegal 180° turns are ignored. */
 export function queueDirection(game, direction) {
   if (!DIRECTIONS[direction]) return game;
+  // Cap the queue so mashing keys cannot pile up delayed turns.
+  if (game.queue.length >= 3) return game;
   const last = game.queue.length
     ? game.queue[game.queue.length - 1]
     : game.direction;

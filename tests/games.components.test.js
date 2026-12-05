@@ -1,0 +1,46 @@
+// Keyboard interaction tests for the game components (#91): control keys are
+// handled, everything else (Tab, browser keys, modifier shortcuts) passes
+// through, and native button activation is preserved.
+import { fireEvent, render, screen } from '@testing-library/react';
+import OrbitSnake from '@/components/games/OrbitSnake';
+import AsteroidSweeper from '@/components/games/AsteroidSweeper';
+
+describe('OrbitSnake keyboard', () => {
+  it('handles only its control keys and lets everything else through', () => {
+    render(<OrbitSnake running={false} onScore={jest.fn()} />);
+    const root = screen.getByRole('application');
+
+    // fireEvent returns false when preventDefault was called on the event.
+    expect(fireEvent.keyDown(root, { key: 'ArrowUp' })).toBe(false);
+    expect(fireEvent.keyDown(root, { key: 'w' })).toBe(false);
+    expect(fireEvent.keyDown(root, { key: 'W' })).toBe(false);
+    expect(fireEvent.keyDown(root, { key: ' ' })).toBe(false);
+
+    expect(fireEvent.keyDown(root, { key: 'Tab' })).toBe(true);
+    expect(fireEvent.keyDown(root, { key: 'F5' })).toBe(true);
+    expect(fireEvent.keyDown(root, { key: 'r', ctrlKey: true })).toBe(true);
+  });
+});
+
+describe('AsteroidSweeper keyboard', () => {
+  it('flags the focused cell with F and unflags it again', () => {
+    render(<AsteroidSweeper running={false} onWin={jest.fn()} />);
+    const cell = screen.getAllByRole('button', { name: 'Hidden sector' })[0];
+
+    fireEvent.keyDown(cell, { key: 'f' });
+    const flagged = screen.getByRole('button', { name: 'Flagged sector' });
+    expect(flagged).toBeInTheDocument();
+
+    fireEvent.keyDown(flagged, { key: 'F' });
+    expect(screen.queryByRole('button', { name: 'Flagged sector' })).toBeNull();
+  });
+
+  it('lets Tab, Enter and Space pass through to native focus and activation', () => {
+    render(<AsteroidSweeper running={false} onWin={jest.fn()} />);
+    const cell = screen.getAllByRole('button', { name: 'Hidden sector' })[0];
+
+    expect(fireEvent.keyDown(cell, { key: 'Tab' })).toBe(true);
+    expect(fireEvent.keyDown(cell, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(cell, { key: ' ' })).toBe(true);
+  });
+});

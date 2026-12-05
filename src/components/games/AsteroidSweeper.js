@@ -1,8 +1,9 @@
 // src/components/games/AsteroidSweeper.js
 //
 // Asteroid Sweeper (#91): chart the sector without detonating an asteroid.
-// Left-click reveals, right-click plants a beacon, double-click (or click on
-// an open number) chords. All rules live in lib/games/sweeper.js.
+// Left-click reveals, right-click plants a beacon, clicking an open number
+// chords. Keyboard: Enter/Space reveals the focused cell, F flags it.
+// All rules live in lib/games/sweeper.js.
 
 import { useEffect, useRef, useState } from 'react';
 import useKeyboard from '@/hooks/useKeyboard';
@@ -53,6 +54,8 @@ function Cell({ game, row, col, onReveal, onFlag, onChord }) {
             : 'Hidden sector'
       }
       disabled={game.status === 'won' || game.status === 'lost'}
+      data-row={row}
+      data-col={col}
       onClick={() => (revealed ? onChord(row, col) : onReveal(row, col))}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -103,9 +106,28 @@ export default function AsteroidSweeper({ running, onWin, best }) {
     setGame(createSweeperGame());
   };
 
-  const { onKeyDown } = useKeyboard((key) => {
-    if (key === ' ' || key === 'Spacebar') restart();
-  });
+  const { onKeyDown } = useKeyboard(
+    (key, event) => {
+      if (key === ' ' || key === 'Spacebar') {
+        restart();
+        return;
+      }
+      if (key.toLowerCase() === 'f') {
+        // F flags the focused cell, the keyboard equivalent of right-click.
+        const cell = event.target?.closest?.('button[data-row]');
+        if (cell) {
+          setGame((current) =>
+            toggleFlag(
+              current,
+              Number(cell.dataset.row),
+              Number(cell.dataset.col),
+            ),
+          );
+        }
+      }
+    },
+    { keys: [' ', 'f'] },
+  );
 
   useEffect(() => {
     rootRef.current?.focus();
@@ -118,7 +140,7 @@ export default function AsteroidSweeper({ running, onWin, best }) {
       ref={rootRef}
       tabIndex={0}
       role="application"
-      aria-label="Asteroid Sweeper. Click to reveal, right-click to flag, Space to restart."
+      aria-label="Asteroid Sweeper. Click or press Enter to reveal, right-click or F to flag, Space to restart."
       onKeyDown={onKeyDown}
       className="flex flex-col items-center gap-2 p-3 focus:outline-none"
     >

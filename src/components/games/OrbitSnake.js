@@ -29,6 +29,10 @@ const PALETTE = {
 
 function draw(ctx, game, pulse) {
   const size = game.gridSize * CELL;
+  // The canvas backing store is scaled by devicePixelRatio; map drawing
+  // coordinates back to CSS pixels so the board stays sharp on HiDPI.
+  const dpr = ctx.canvas.width / size || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = PALETTE.space;
   ctx.fillRect(0, 0, size, size + HUD);
 
@@ -101,6 +105,18 @@ function draw(ctx, game, pulse) {
   }
 }
 
+const SNAKE_KEYS = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'w',
+  'a',
+  's',
+  'd',
+  ' ',
+];
+
 export default function OrbitSnake({ running, onScore, best }) {
   const canvasRef = useRef(null);
   const rootRef = useRef(null);
@@ -127,9 +143,6 @@ export default function OrbitSnake({ running, onScore, best }) {
           accRef.current %= tick;
           setGame((current) => stepSnake(current));
         }
-      } else if (!reportedRef.current) {
-        reportedRef.current = true;
-        onScore(gameRef.current.score);
       }
       const ctx = canvasRef.current?.getContext('2d');
       if (ctx) draw(ctx, gameRef.current, pulseRef.current);
@@ -137,26 +150,41 @@ export default function OrbitSnake({ running, onScore, best }) {
     { running },
   );
 
+  // Save the score in the same commit that ends the game; waiting for the
+  // next animation frame loses it if the window closes in between.
+  useEffect(() => {
+    if (game.over && !reportedRef.current) {
+      reportedRef.current = true;
+      onScore(game.score);
+    }
+  }, [game, onScore]);
+
   // Always draw the first frame, even before the loop starts.
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (ctx) draw(ctx, gameRef.current, pulseRef.current);
   }, []);
 
-  const { onKeyDown } = useKeyboard((key) => {
-    if (key === ' ' || key === 'Spacebar') {
-      if (gameRef.current.over) restart();
-      return;
-    }
-    const direction = KEY_DIRECTIONS[key];
-    if (direction) setGame((current) => queueDirection(current, direction));
-  });
+  const { onKeyDown } = useKeyboard(
+    (key) => {
+      if (key === ' ' || key === 'Spacebar') {
+        if (gameRef.current.over) restart();
+        return;
+      }
+      const direction = KEY_DIRECTIONS[key];
+      if (direction) setGame((current) => queueDirection(current, direction));
+    },
+    { keys: SNAKE_KEYS },
+  );
 
+  // Grab focus on mount and whenever the window becomes active again, so
+  // arrow keys never go nowhere while the comet is moving.
   useEffect(() => {
-    rootRef.current?.focus();
-  }, []);
+    if (running) rootRef.current?.focus();
+  }, [running]);
 
   const size = game.gridSize * CELL;
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
 
   return (
     <div
@@ -169,8 +197,9 @@ export default function OrbitSnake({ running, onScore, best }) {
     >
       <canvas
         ref={canvasRef}
-        width={size}
-        height={size + HUD}
+        width={size * dpr}
+        height={(size + HUD) * dpr}
+        style={{ width: size, height: size + HUD }}
         className="rounded-lg"
         data-testid="snake-canvas"
       />
