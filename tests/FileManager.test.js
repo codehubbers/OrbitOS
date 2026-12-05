@@ -40,6 +40,11 @@ jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1' } }),
 }));
 
+const mockDispatch = jest.fn();
+jest.mock('@/context/AppContext', () => ({
+  useApp: () => ({ state: { openApps: [] }, dispatch: mockDispatch }),
+}));
+
 jest.mock('@/context/DriveContext', () => ({
   useDrive: () => ({
     isConnected: false,

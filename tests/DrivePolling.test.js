@@ -20,6 +20,10 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
+jest.mock('@/context/AppContext', () => ({
+  useApp: () => ({ state: { openApps: [] }, dispatch: jest.fn() }),
+}));
+
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u1' } }),
 }));
