@@ -44,3 +44,5 @@ output.txt
 output*.txt
 out*.txt
 .vercel
+
+/test-results/

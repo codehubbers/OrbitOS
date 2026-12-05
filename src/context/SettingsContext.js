@@ -8,6 +8,17 @@ const defaultWallpapers = [
   '/backgrounds/orbit-default1.jpg',
 ];
 
+// A photo from the user's files (set from the Photos app) is also a valid
+// wallpaper: it is served by GET /api/files/[id].
+const USER_PHOTO_WALLPAPER = /^\/api\/files\/[a-f0-9]{24}$/i;
+
+export function isValidWallpaper(value) {
+  return (
+    typeof value === 'string' &&
+    (defaultWallpapers.includes(value) || USER_PHOTO_WALLPAPER.test(value))
+  );
+}
+
 // Ensure the context is created
 const SettingsContext = createContext();
 
@@ -16,7 +27,7 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     const savedWallpaper = localStorage.getItem('orbitos_wallpaper');
-    if (savedWallpaper && defaultWallpapers.includes(savedWallpaper)) {
+    if (isValidWallpaper(savedWallpaper)) {
       setWallpaper(savedWallpaper);
     }
   }, []);
@@ -28,19 +39,13 @@ export function SettingsProvider({ children }) {
 
     // Save to server
     try {
-      const response = await fetch('/api/auth/me');
-      if (response.ok) {
-        // Send only the wallpaper key: the preferences API merges per
-        // top-level key, and a full snapshot can overwrite newer keys
-        // saved by other writers in the meantime (#127).
-        await fetch('/api/users/preferences', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
-        });
-      }
+      await fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
+      });
     } catch (error) {
       console.error('Failed to save preferences to server:', error);
     }

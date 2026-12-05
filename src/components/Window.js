@@ -218,6 +218,7 @@ export default function Window({ app, children }) {
               ease: 'easeOut',
             }}
             className={`absolute ${theme.window.bg} ${theme.window.border} border rounded-lg shadow-lg overflow-hidden`}
+            data-testid={`app-window-${app.id}`}
             style={{
               left: position.x,
               top: position.y,

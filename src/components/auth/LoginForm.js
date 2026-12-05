@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function LoginForm({ onSuccess, onBack, theme }) {
+  const emailId = useId();
+  const passwordId = useId();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -102,10 +104,14 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
           <div className="space-y-4">
             {/** Email */}
             <div>
-              <label className="block text-sm font-medium text-white/90 mb-2">
+              <label
+                htmlFor={emailId}
+                className="block text-sm font-medium text-white/90 mb-2"
+              >
                 Email Address
               </label>
               <input
+                id={emailId}
                 type="email"
                 name="email"
                 value={formData.email}
@@ -127,13 +133,17 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             </div>
             {/** Password */}
             <div className="relative mb-4">
-              <label className="block text-sm font-medium text-white/90 mb-2">
+              <label
+                htmlFor={passwordId}
+                className="block text-sm font-medium text-white/90 mb-2"
+              >
                 Password
               </label>
 
               {/* Input Wrapper with Icon */}
               <div className="relative">
                 <input
+                  id={passwordId}
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   value={formData.password}

@@ -9,6 +9,8 @@ import Calculator from '../apps/Calculator';
 import AppStoreApp from '../apps/AppStoreApp';
 import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
+import PhotosApp from '../apps/PhotosApp';
+import PaintApp from '../apps/PaintApp';
 import TerminalApp from '../apps/TerminalApp';
 
 /**
@@ -28,6 +30,8 @@ class AppRegistry {
       AppStoreApp,
       WeatherApp,
       MusicPlayerApp,
+      PhotosApp,
+      PaintApp,
       TerminalApp,
     ];
   }
@@ -41,4 +45,6 @@ class AppRegistry {
   }
 }
 
-export default new AppRegistry();
+const appRegistry = new AppRegistry();
+
+export default appRegistry;

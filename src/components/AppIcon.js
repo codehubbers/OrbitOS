@@ -1,50 +1,64 @@
 // src/components/AppIcon.js
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useContextMenu } from '@/context/ContextMenuContext';
+import { useI18n } from '@/context/I18nContext';
 import { useNotification } from '@/system/services/NotificationRegistry';
+import {
+  CELL_SIZE,
+  GRID_MARGIN,
+  TASKBAR_HEIGHT,
+  cellToPixels,
+  pixelsToCell,
+} from '@/lib/desktopLayout';
 
-const GRID_SIZE = 150; // 120px icon + 30px margin
-const MARGIN = 30; // Margin from edges
+export const HOLD_TO_DRAG_MS = 300;
 
-export default function AppIcon({ app, position, onPositionChange, allApps }) {
-  const { dispatch } = useApp();
+export default function AppIcon({ app, cell, grid, onMove }) {
+  const { state, dispatch } = useApp();
+  const { openMenu } = useContextMenu();
+  const { t } = useI18n();
   const { showNotification } = useNotification();
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [currentPos, setCurrentPos] = useState(position);
-  const [originalPos, setOriginalPos] = useState(position);
-  const [isInvalidArea, setIsInvalidArea] = useState(false);
-  const [gridDimensions, setGridDimensions] = useState({ cols: 10, rows: 8 });
+  const home = cellToPixels(cell);
+  // While dragging, the icon follows the pointer; otherwise it sits on its
+  // cell. `drag` is null when the icon isn't being dragged.
+  const [drag, setDrag] = useState(null); // { x, y, target }
   const [clickCount, setClickCount] = useState(0);
-  const [holdTimer, setHoldTimer] = useState(null);
-  const [canDrag, setCanDrag] = useState(false);
   const [wasDragged, setWasDragged] = useState(false);
-  const dragRef = useRef(null);
+  const pointer = useRef(null); // { id, offsetX, offsetY, timer, active }
   const clickTimer = useRef(null);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const availableWidth = window.innerWidth - MARGIN * 2;
-      const availableHeight = window.innerHeight - 64 - MARGIN * 2; // 64px for taskbar
-      setGridDimensions({
-        cols: Math.floor(availableWidth / GRID_SIZE),
-        rows: Math.floor(availableHeight / GRID_SIZE),
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    setCurrentPos(position);
-    setOriginalPos(position);
-  }, [position]);
+  useEffect(
+    () => () => {
+      clearTimeout(clickTimer.current);
+      clearTimeout(pointer.current?.timer);
+    },
+    [],
+  );
 
   const openApp = () => {
     dispatch({ type: 'OPEN_APP', payload: app });
-    dispatch({ type: 'SET_ACTIVE_APP', payload: app.id });
+  };
+
+  // Right-click (or Shift+F10 on the focused icon) menu (#94).
+  const handleContextMenu = (e) => {
+    const isOpen = state.openApps.some((open) => open.id === app.id);
+    openMenu(
+      e,
+      [
+        { label: t('desktop.openApp'), onClick: openApp },
+        {
+          label: t('desktop.closeApp'),
+          disabled: !isOpen,
+          onClick: () => dispatch({ type: 'CLOSE_APP', payload: app.id }),
+        },
+      ],
+      { label: app.name },
+    );
   };
 
   const handleClick = () => {
-    if (isDragging || canDrag || wasDragged) return;
+    if (drag || wasDragged) return;
 
     const newCount = clickCount + 1;
     setClickCount(newCount);
@@ -55,185 +69,157 @@ export default function AppIcon({ app, position, onPositionChange, allApps }) {
 
     clickTimer.current = setTimeout(() => {
       if (newCount === 1) {
-        // Single click - show guidance notification (only if not dragged)
-        if (!wasDragged) {
-          showNotification(
-            'Double-click to open • Hold 0.3s to drag',
-            'info',
-            5000,
-          );
-        }
+        showNotification(
+          'Double-click to open • Hold 0.3s to drag',
+          'info',
+          5000,
+        );
       } else if (newCount >= 2) {
-        // Double click - open app (no notification)
         openApp();
       }
       setClickCount(0);
     }, 300);
   };
 
-  const isValidPosition = (x, y) => {
-    // Check if position is within any valid grid cell
-    const col = Math.round((x - MARGIN) / GRID_SIZE);
-    const row = Math.round((y - MARGIN) / GRID_SIZE);
-
-    return (
-      col >= 0 &&
-      row >= 0 &&
-      col < gridDimensions.cols &&
-      row < gridDimensions.rows
-    );
-  };
-
-  const snapToGrid = (x, y) => {
-    // Find nearest grid position
-    const col = Math.round((x - MARGIN) / GRID_SIZE);
-    const row = Math.round((y - MARGIN) / GRID_SIZE);
-
-    // Clamp to valid grid bounds
-    const clampedCol = Math.max(0, Math.min(col, gridDimensions.cols - 1));
-    const clampedRow = Math.max(0, Math.min(row, gridDimensions.rows - 1));
-
-    return {
-      x: MARGIN + clampedCol * GRID_SIZE,
-      y: MARGIN + clampedRow * GRID_SIZE,
-    };
-  };
-
-  const handleMouseDown = (e) => {
+  const handlePointerDown = (e) => {
+    if (e.button !== 0) return;
     e.preventDefault();
     setWasDragged(false);
-    setOriginalPos(currentPos);
-    setDragStart({ x: e.clientX - currentPos.x, y: e.clientY - currentPos.y });
-
-    // Start hold timer for drag mode
-    const timer = setTimeout(() => {
-      setCanDrag(true);
-      setIsDragging(true);
-      setWasDragged(true);
-    }, 300);
-
-    setHoldTimer(timer);
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isDragging || !canDrag) return;
-    const newPos = {
-      x: e.clientX - dragStart.x,
-      y: e.clientY - dragStart.y,
+    // Capture the pointer so a fast drag can't "lose" the icon when the
+    // cursor outruns it.
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Not an active pointer (synthetic events): drag without capture.
+    }
+    const state = {
+      id: e.pointerId,
+      offsetX: e.clientX - home.x,
+      offsetY: e.clientY - home.y,
+      active: false,
     };
-    setCurrentPos(newPos);
-    setIsInvalidArea(!isValidPosition(newPos.x, newPos.y));
+    // Hold for 0.3s to pick the icon up, so clicks never move it.
+    state.timer = setTimeout(() => {
+      state.active = true;
+      setWasDragged(true);
+      setDrag({ x: home.x, y: home.y, target: cell });
+    }, HOLD_TO_DRAG_MS);
+    pointer.current = state;
   };
 
-  const handleMouseUp = () => {
-    // Clear hold timer if mouse is released before 0.3s
-    if (holdTimer) {
-      clearTimeout(holdTimer);
-      setHoldTimer(null);
-    }
+  const handlePointerMove = (e) => {
+    const state = pointer.current;
+    if (!state?.active || e.pointerId !== state.id) return;
+    const x = e.clientX - state.offsetX;
+    const y = e.clientY - state.offsetY;
+    setDrag({ x, y, target: pixelsToCell(x, y, grid) });
+  };
 
-    if (!isDragging) {
-      setCanDrag(false);
-      // Reset drag flag after a short delay to allow click detection
-      setTimeout(() => setWasDragged(false), 100);
-      return;
-    }
+  const endPointer = (e, cancelled = false) => {
+    const state = pointer.current;
+    if (!state || e.pointerId !== state.id) return;
+    clearTimeout(state.timer);
+    pointer.current = null;
+    if (!state.active) return;
 
-    setIsDragging(false);
-    setCanDrag(false);
-    setIsInvalidArea(false);
-
-    // If in invalid area, return to original position
-    if (!isValidPosition(currentPos.x, currentPos.y)) {
-      setCurrentPos(originalPos);
-      setTimeout(() => setWasDragged(false), 100);
-      return;
-    }
-
-    const snappedPos = snapToGrid(currentPos.x, currentPos.y);
-
-    // Check if another icon is at this position
-    const targetIcon = allApps?.find(
-      (otherApp) =>
-        otherApp.id !== app.id &&
-        Math.abs(otherApp.position.x - snappedPos.x) < 60 &&
-        Math.abs(otherApp.position.y - snappedPos.y) < 60,
-    );
-
-    if (targetIcon && onPositionChange) {
-      // Swap positions
-      onPositionChange(app.id, snappedPos);
-      onPositionChange(targetIcon.id, originalPos);
-    } else if (onPositionChange) {
-      onPositionChange(app.id, snappedPos);
-    }
-
-    setCurrentPos(snappedPos);
-    // Reset drag flag after drag operation completes
+    // Outside the grid (or a cancelled pointer) puts the icon back.
+    const target = cancelled ? null : drag?.target;
+    setDrag(null);
+    if (target) onMove?.(app.id, target);
+    // Swallow the click that follows the drop.
     setTimeout(() => setWasDragged(false), 100);
   };
 
-  const isImagePath = app.icon.startsWith('/');
+  const isInvalidArea = drag !== null && drag.target === null;
+  const shown = drag ? { x: drag.x, y: drag.y } : home;
+
+  // icon is optional for store packages (orbit.schema.json).
+  const isImagePath = typeof app.icon === 'string' && app.icon.startsWith('/');
 
   return (
     <>
-      {/* Grid overlay when dragging */}
-      {isDragging && (
-        <div className="fixed inset-0 pointer-events-none z-10">
-          {/* Valid grid areas */}
-          {Array.from({ length: gridDimensions.rows }, (_, row) =>
-            Array.from({ length: gridDimensions.cols }, (_, col) => (
+      {/* Grid overlay while dragging: the cell the icon will land in is
+          highlighted; outside the grid the edges flash red and the drop
+          is cancelled. */}
+      {drag && (
+        <div
+          className="fixed inset-0 pointer-events-none z-10"
+          data-testid="icon-grid-overlay"
+        >
+          {Array.from({ length: grid.rows }, (_, row) =>
+            Array.from({ length: grid.cols }, (_, col) => {
+              const isTarget =
+                drag.target?.col === col && drag.target?.row === row;
+              return (
+                <div
+                  key={`${row}-${col}`}
+                  className={`absolute border-2 border-dashed rounded-lg ${
+                    isTarget ? 'border-white bg-white/20' : 'border-white/40'
+                  }`}
+                  style={{
+                    left: GRID_MARGIN + col * CELL_SIZE,
+                    top: GRID_MARGIN + row * CELL_SIZE,
+                    width: CELL_SIZE,
+                    height: CELL_SIZE,
+                  }}
+                />
+              );
+            }),
+          )}
+          {isInvalidArea && (
+            <>
+              <div className="absolute inset-0 border-4 border-red-500 animate-pulse opacity-30" />
               <div
-                key={`${row}-${col}`}
-                className="absolute border-2 border-dashed border-white/50"
+                className="absolute bg-red-500/20 animate-pulse"
+                style={{ left: 0, top: 0, width: GRID_MARGIN, height: '100%' }}
+              />
+              <div
+                className="absolute bg-red-500/20 animate-pulse"
+                style={{ right: 0, top: 0, width: GRID_MARGIN, height: '100%' }}
+              />
+              <div
+                className="absolute bg-red-500/20 animate-pulse"
+                style={{ left: 0, top: 0, width: '100%', height: GRID_MARGIN }}
+              />
+              <div
+                className="absolute bg-red-500/20 animate-pulse"
                 style={{
-                  left: MARGIN + col * GRID_SIZE,
-                  top: MARGIN + row * GRID_SIZE,
-                  width: GRID_SIZE,
-                  height: GRID_SIZE,
+                  left: 0,
+                  bottom: TASKBAR_HEIGHT,
+                  width: '100%',
+                  height: GRID_MARGIN,
                 }}
               />
-            )),
+            </>
           )}
-          {/* Invalid margin areas - blinking red */}
-          <div className="absolute inset-0 border-4 border-red-500 animate-pulse opacity-30" />
-          <div
-            className="absolute bg-red-500/20 animate-pulse"
-            style={{ left: 0, top: 0, width: MARGIN, height: '100%' }}
-          />
-          <div
-            className="absolute bg-red-500/20 animate-pulse"
-            style={{ right: 0, top: 0, width: MARGIN, height: '100%' }}
-          />
-          <div
-            className="absolute bg-red-500/20 animate-pulse"
-            style={{ left: 0, top: 0, width: '100%', height: MARGIN }}
-          />
-          <div
-            className="absolute bg-red-500/20 animate-pulse"
-            style={{ left: 0, bottom: 64, width: '100%', height: MARGIN }}
-          />
         </div>
       )}
 
       <div
-        ref={dragRef}
-        className={`absolute flex flex-col items-center p-2 rounded-lg w-28 text-center cursor-pointer group ${
-          isDragging ? 'z-50 scale-110' : 'z-10'
+        data-testid={`desktop-icon-${app.id}`}
+        data-col={cell.col}
+        data-row={cell.row}
+        className={`absolute flex flex-col items-center p-2 rounded-lg w-28 text-center cursor-pointer group touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+          drag ? 'z-50 scale-110' : 'z-10'
         } ${isInvalidArea ? 'animate-pulse' : ''}`}
         style={{
-          top: currentPos.y,
-          left: currentPos.x,
-          transition: isDragging ? 'none' : 'all 0.2s ease',
+          top: shown.y,
+          left: shown.x,
+          transition: drag ? 'none' : 'all 0.2s ease',
           filter: isInvalidArea
             ? 'hue-rotate(0deg) saturate(2) brightness(1.5)'
             : 'none',
         }}
+        // Focusable so keyboard users can open the app (Enter) and its menu
+        // (Shift+F10 / the context-menu key).
+        tabIndex={0}
+        onKeyDown={(e) => e.key === 'Enter' && openApp()}
+        onContextMenu={handleContextMenu}
         onClick={handleClick}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(e) => endPointer(e)}
+        onPointerCancel={(e) => endPointer(e, true)}
       >
         {/* Icon container with a modern shadow and hover effect. Image icons
             (the built-in SVG set in /icons/apps) bring their own tile, so
@@ -253,7 +239,7 @@ export default function AppIcon({ app, position, onPositionChange, allApps }) {
             />
           ) : (
             <span className="text-5xl flex items-center justify-center h-full">
-              {app.icon}
+              {app.icon || '📱'}
             </span>
           )}
           {/* Shortcut indicator */}

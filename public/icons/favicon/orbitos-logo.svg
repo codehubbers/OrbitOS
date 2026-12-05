@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OrbitOS">
+  <!-- OrbitOS logo mark: a planet with a tilted orbit and one satellite, on a
+       purple tile so it reads on both light and dark browser chrome.
+       Same flat purple family as the app icons in public/icons/. -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#7c5cc4"/>
+  <g transform="rotate(-24 32 32)">
+    <!-- back half of the orbit, behind the planet -->
+    <path d="M 8 32 A 24 9 0 0 1 56 32" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <circle cx="32" cy="32" r="12.5" fill="#e6dcf5"/>
+  <g transform="rotate(-24 32 32)">
+    <!-- front half of the orbit, over the planet -->
+    <path d="M 8 32 A 24 9 0 0 0 56 32" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="56" cy="32" r="4" fill="#ffffff"/>
+  </g>
+</svg>

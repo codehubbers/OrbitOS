@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import SettingsApp, { COMPACT_WIDTH } from '@/pages/apps/settings';
 import { getPalette } from '@/components/settings/palette';
+import themeRegistry from '@/themes/ThemeRegistry';
 import {
   CATEGORIES,
   SETTINGS_INDEX,
@@ -35,6 +36,17 @@ jest.mock('@/context/SettingsContext', () => ({
 }));
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, refreshUser: mockRefreshUser }),
+}));
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => ({
+    locale: 'en',
+    locales: [
+      { id: 'en', name: 'English' },
+      { id: 'de', name: 'Deutsch' },
+    ],
+    setLocale: jest.fn(async () => true),
+    t: (key) => key,
+  }),
 }));
 
 // Lets a test pretend the Settings window has a given width.
@@ -100,6 +112,13 @@ describe('settings index', () => {
     expect(getPalette('dark').root).toMatch(/bg-/);
     expect(getPalette('highContrast').root).toMatch(/bg-black/);
     expect(getPalette('unknown')).toBe(getPalette('light'));
+  });
+
+  it('has its own palette for every registered theme', () => {
+    themeRegistry
+      .getAllThemes()
+      .filter((t) => t.id !== 'light')
+      .forEach((t) => expect(getPalette(t.id)).not.toBe(getPalette('light')));
   });
 });
 
@@ -309,5 +328,38 @@ describe('SettingsApp', () => {
 
     setWindowWidth(COMPACT_WIDTH + 100);
     expect(within(nav()).getByText('ada@example.com')).toBeInTheDocument();
+  });
+
+  it('disconnects Google Drive through the logout endpoint', async () => {
+    global.fetch = jest.fn((url) => {
+      if (url === '/api/auth/status') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ connected: true }),
+        });
+      }
+      if (url === '/api/auth/google/me') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ email: 'ada@example.com' }),
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+
+    render(<SettingsApp />);
+    openCategory('Integrations');
+
+    const disconnect = await screen.findByRole('button', {
+      name: 'Disconnect',
+    });
+    await act(async () => {
+      fireEvent.click(disconnect);
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith('/api/auth/google/logout', {
+      method: 'POST',
+    });
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
   });
 });

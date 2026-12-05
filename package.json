@@ -9,6 +9,9 @@
     "start": "next start",
     "dev:all": "npm test && npm run dev",
     "test": "jest",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "prepare": "husky",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -33,20 +36,26 @@
     "multer": "^2.5.0",
     "next": "^15.5.29",
     "quill-delta": "^5.1.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
+    "@babel/preset-react": "^7.29.7",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "^6.1.0",
-    "@testing-library/react": "^14.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/quill": "^2.0.14",
     "autoprefixer": "^10.4.0",
     "babel-jest": "^29.7.0",
     "concurrently": "^8.2.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "eslint-config-prettier": "^10.1.9",
     "husky": "^9.1.7",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
@@ -69,13 +78,24 @@
         "babel-jest",
         {
           "presets": [
-            "next/babel"
+            [
+              "next/babel",
+              {
+                "preset-react": {
+                  "runtime": "automatic"
+                }
+              }
+            ]
           ]
         }
       ]
     }
   },
   "lint-staged": {
-    "*.{js,ts,jsx,tsx,json,md,css,scss}": "prettier --write"
+    "*.{js,jsx,mjs,cjs,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,scss}": "prettier --write"
   }
 }
