@@ -1,0 +1,172 @@
+// src/components/games/AsteroidSweeper.js
+//
+// Asteroid Sweeper (#91): chart the sector without detonating an asteroid.
+// Left-click reveals, right-click plants a beacon, double-click (or click on
+// an open number) chords. All rules live in lib/games/sweeper.js.
+
+import { useEffect, useRef, useState } from 'react';
+import useKeyboard from '@/hooks/useKeyboard';
+import {
+  chordCell,
+  createSweeperGame,
+  flagCount,
+  revealCell,
+  toggleFlag,
+} from '@/lib/games/sweeper';
+
+const COUNT_COLORS = [
+  '',
+  'text-sky-300',
+  'text-emerald-300',
+  'text-rose-300',
+  'text-violet-300',
+  'text-amber-300',
+  'text-cyan-300',
+  'text-pink-300',
+  'text-slate-300',
+];
+
+function Cell({ game, row, col, onReveal, onFlag, onChord }) {
+  const revealed = game.revealed[row][col];
+  const flagged = game.flagged[row][col];
+  const cell = game.grid?.[row]?.[col];
+  const detonated =
+    game.detonated && game.detonated[0] === row && game.detonated[1] === col;
+
+  let content = '';
+  if (revealed && cell?.mine) content = '☄️';
+  else if (revealed && cell?.count > 0) content = cell.count;
+  else if (flagged) content = '🚩';
+
+  return (
+    <button
+      type="button"
+      aria-label={
+        revealed
+          ? cell?.mine
+            ? 'Asteroid'
+            : cell?.count
+              ? `${cell.count} nearby`
+              : 'Empty sector'
+          : flagged
+            ? 'Flagged sector'
+            : 'Hidden sector'
+      }
+      disabled={game.status === 'won' || game.status === 'lost'}
+      onClick={() => (revealed ? onChord(row, col) : onReveal(row, col))}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onFlag(row, col);
+      }}
+      className={`w-8 h-8 flex items-center justify-center text-sm font-bold rounded-[4px] select-none
+        ${
+          revealed
+            ? detonated
+              ? 'bg-red-600'
+              : 'bg-indigo-950'
+            : 'bg-indigo-800 hover:bg-indigo-700 active:bg-indigo-600'
+        }
+        ${revealed && cell && !cell.mine ? COUNT_COLORS[cell.count] : ''}
+        disabled:cursor-default focus:outline-none focus-visible:ring-1 focus-visible:ring-sky-300`}
+    >
+      {content}
+    </button>
+  );
+}
+
+export default function AsteroidSweeper({ running, onWin, best }) {
+  const rootRef = useRef(null);
+  const [game, setGame] = useState(() => createSweeperGame());
+  const [seconds, setSeconds] = useState(0);
+  const reportedRef = useRef(false);
+
+  const playing = game.status === 'playing';
+  const over = game.status === 'won' || game.status === 'lost';
+
+  // The clock only ticks while the window is focused and the run is live.
+  useEffect(() => {
+    if (!running || !playing) return undefined;
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [running, playing]);
+
+  useEffect(() => {
+    if (game.status === 'won' && !reportedRef.current) {
+      reportedRef.current = true;
+      onWin(seconds);
+    }
+  }, [game.status, seconds, onWin]);
+
+  const restart = () => {
+    reportedRef.current = false;
+    setSeconds(0);
+    setGame(createSweeperGame());
+  };
+
+  const { onKeyDown } = useKeyboard((key) => {
+    if (key === ' ' || key === 'Spacebar') restart();
+  });
+
+  useEffect(() => {
+    rootRef.current?.focus();
+  }, []);
+
+  const remaining = game.mineCount - flagCount(game);
+
+  return (
+    <div
+      ref={rootRef}
+      tabIndex={0}
+      role="application"
+      aria-label="Asteroid Sweeper. Click to reveal, right-click to flag, Space to restart."
+      onKeyDown={onKeyDown}
+      className="flex flex-col items-center gap-2 p-3 focus:outline-none"
+    >
+      <div className="flex items-center gap-4 text-sm text-indigo-100">
+        <span aria-label="Asteroids remaining">☄️ {remaining}</span>
+        <button
+          type="button"
+          onClick={restart}
+          aria-label="New sector"
+          className="px-2 py-0.5 rounded bg-indigo-700 hover:bg-indigo-600"
+        >
+          {game.status === 'won' ? '😎' : game.status === 'lost' ? '💥' : '🙂'}
+        </button>
+        <span aria-label="Elapsed seconds">⏱ {seconds}s</span>
+      </div>
+
+      <div
+        className="grid gap-[3px] p-2 rounded-lg bg-indigo-950/60"
+        style={{ gridTemplateColumns: `repeat(${game.cols}, minmax(0, 1fr))` }}
+        data-testid="sweeper-grid"
+      >
+        {Array.from({ length: game.rows }, (_, r) =>
+          Array.from({ length: game.cols }, (_, c) => (
+            <Cell
+              key={`${r}-${c}`}
+              game={game}
+              row={r}
+              col={c}
+              onReveal={(row, col) =>
+                setGame((current) => revealCell(current, row, col))
+              }
+              onFlag={(row, col) =>
+                setGame((current) => toggleFlag(current, row, col))
+              }
+              onChord={(row, col) =>
+                setGame((current) => chordCell(current, row, col))
+              }
+            />
+          )),
+        )}
+      </div>
+
+      <p className="text-xs text-indigo-200 h-4" role="status">
+        {game.status === 'won' &&
+          `Sector cleared in ${seconds}s${typeof best === 'number' ? ` · Best ${best}s` : ''}`}
+        {game.status === 'lost' && 'Asteroid hit. Space to try a new sector.'}
+        {!over && typeof best === 'number' && `Best ${best}s`}
+      </p>
+    </div>
+  );
+}
