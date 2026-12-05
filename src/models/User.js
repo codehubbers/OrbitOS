@@ -111,9 +111,10 @@ const userSchema = new mongoose.Schema({
   },
 });
 
-userSchema.pre('save', async function () {
-  if (!this.isModified('passwordHash')) return;
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('passwordHash')) return next();
   this.passwordHash = await bcrypt.hash(this.passwordHash, 12);
+  next();
 });
 
 userSchema.methods.comparePassword = async function (password) {

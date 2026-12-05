@@ -47,7 +47,7 @@ own container, and the app hot-reloads when you edit files. See
 | Auth         | JWT (`jsonwebtoken`), bcrypt password hashing, request validation with `express-validator`                                 |
 | Integrations | Google OAuth and Drive (`google-auth-library`, `@googleapis/drive`), Open-Meteo weather API, GitHub for App Store packages |
 | Tooling      | Jest + Testing Library, ESLint, Prettier, Husky + lint-staged, Commitlint (Conventional Commits)                           |
-| Runtime      | Node.js 22+, Docker (dev and production images)                                                                            |
+| Runtime      | Node.js 20+, Docker (dev and production images)                                                                            |
 | Language     | JavaScript                                                                                                                 |
 
 ## How it fits together
@@ -145,7 +145,7 @@ itself when publishing ports.
 
 ### Without Docker
 
-You need Node.js 22 or newer and a MongoDB server. If you don't have
+You need Node.js 20 or newer and a MongoDB server. If you don't have
 MongoDB installed, `docker compose up mongo` starts just the database on
 `localhost:27017`.
 
