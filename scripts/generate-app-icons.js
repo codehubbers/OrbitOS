@@ -28,6 +28,7 @@ const PALETTE = {
   weather: ['#49bdf2', '#1f8fd1'],
   photos: ['#ef7a6b', '#d24b3e'],
   paint: ['#ef6f6f', '#d2414a'],
+  todo: ['#6f7cf2', '#4a52d4'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -115,6 +116,15 @@ const GLYPHS = {
     <circle cx="38.5" cy="21.5" r="3" fill="${c}"/>
     <circle cx="44" cy="29.5" r="3" fill="${c}"/>
     <circle cx="24.5" cy="39" r="4" fill="${c}" fill-opacity="0.85"/>`,
+  // A checklist: one ticked item, two open ones.
+  todo: (c) => `
+    <circle cx="21" cy="21" r="5.5" fill="${W}"/>
+    <path d="M18.4 21.2l1.9 1.9 3.4-3.7" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 21h15" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="32" r="4.5" fill="none" stroke="${W}" stroke-width="2.5"/>
+    <path d="M31 32h15" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="43" r="4.5" fill="none" stroke="${W}" stroke-width="2.5"/>
+    <path d="M31 43h10" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`,
 };
 
 const NAMES = {
@@ -129,6 +139,7 @@ const NAMES = {
   weather: 'Weather',
   photos: 'Photos',
   paint: 'Paint',
+  todo: 'To-Do',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {

@@ -11,6 +11,7 @@ import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
 import PhotosApp from '../apps/PhotosApp';
 import PaintApp from '../apps/PaintApp';
+import TodoApp from '../apps/TodoApp';
 
 /**
  * A central registry for all available applications.
@@ -31,6 +32,7 @@ class AppRegistry {
       MusicPlayerApp,
       PhotosApp,
       PaintApp,
+      TodoApp,
     ];
   }
 
