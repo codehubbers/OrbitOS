@@ -12,6 +12,11 @@ import { ContextMenuProvider } from '@/context/ContextMenuContext';
 
 const mockConnectToDrive = jest.fn();
 const mockSyncFiles = jest.fn();
+const mockOpenCodeFile = jest.fn();
+
+jest.mock('@/components/code-editor/CodeEditorProvider', () => ({
+  useOpenCodeFile: () => mockOpenCodeFile,
+}));
 
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
@@ -159,6 +164,20 @@ describe('File Manager upload and download (#176)', () => {
   });
 });
 
+test.each(['button', 'menuitem'])(
+  'passes a local text file to Code Editor from the %s',
+  async (role) => {
+    global.fetch = jest.fn(listFilesResponse);
+    await renderLocalFiles();
+
+    if (role === 'menuitem') {
+      fireEvent.contextMenu(screen.getByText('notes.txt'));
+    }
+    fireEvent.click(screen.getByRole(role, { name: 'Open in Code Editor' }));
+    expect(mockOpenCodeFile).toHaveBeenCalledWith(LOCAL_FILE);
+  },
+);
+
 describe('File Manager context menu (#94)', () => {
   it('offers the row actions on right-click and runs them', async () => {
     const blob = new Blob(['binary']);
@@ -181,7 +200,7 @@ describe('File Manager context menu (#94)', () => {
     const menu = screen.getByRole('menu', { name: 'notes.txt' });
     expect(
       [...menu.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent),
-    ).toEqual(['Download', 'Share', 'Delete']);
+    ).toEqual(['Open in Code Editor', 'Download', 'Share', 'Delete']);
 
     await act(async () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Download' }));

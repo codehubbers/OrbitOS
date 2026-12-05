@@ -109,3 +109,178 @@ test('snaps Calculator to the left half when dragged to the edge', async ({
     `${viewportHeight - TASKBAR_HEIGHT}px`,
   );
 });
+
+const initialCode = 'const orbit = 1;\n';
+
+async function withCodeFile(page, runTest) {
+  const name = 'demo.js';
+  const response = await page.request.post('/api/files', {
+    data: {
+      name,
+      content:
+        'data:text/javascript;base64,' +
+        Buffer.from(initialCode).toString('base64'),
+      mimeType: 'text/javascript',
+    },
+  });
+  expect(response.status()).toBe(201);
+  const { file } = await response.json();
+
+  try {
+    await runTest(file);
+  } finally {
+    await page.request.delete('/api/files/' + file._id);
+  }
+}
+
+async function addCodeComment(page, editor, comment) {
+  await editor
+    .locator('.view-line')
+    .first()
+    .click({ position: { x: 2, y: 5 } });
+  await page.keyboard.press('Home');
+  await page.keyboard.insertText(comment + '\n');
+}
+
+test('opens a file from File Manager and saves it in place with Monaco', async ({
+  desktop: page,
+}, testInfo) => {
+  const scripts = [];
+  const workers = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') scripts.push(request.url());
+  });
+  page.on('worker', (worker) => workers.push(worker.url()));
+
+  await page.reload();
+  await withCodeFile(page, async (file) => {
+    await page.getByTestId('desktop-icon-filemanager').dblclick();
+    await page.getByRole('button', { name: 'Local Files' }).click();
+    const row = page.getByRole('listitem').filter({ hasText: file.name });
+    await expect(row).toBeVisible();
+    expect(scripts.some((url) => /\/monaco[-.]/.test(url))).toBe(false);
+    expect(workers).toHaveLength(0);
+
+    const openInEditor = row.getByRole('button', {
+      name: 'Open in Code Editor',
+    });
+    await expect(openInEditor).toBeVisible();
+    await openInEditor.click();
+    const window = page.getByTestId('app-window-code-editor');
+    const editor = window.locator('.monaco-editor');
+    await expect(editor.locator('.view-lines')).toContainText('orbit = 1');
+    const url = '/api/files/' + file._id;
+    const comment = '// Edited in OrbitOS';
+    const updated = comment + '\n' + initialCode;
+    await addCodeComment(page, editor, comment);
+    await expect(window.getByText('Unsaved changes')).toBeVisible();
+
+    await window.getByRole('button', { name: 'Minimize window' }).click();
+    await expect(editor).toBeHidden();
+    await page
+      .getByRole('button', { name: 'Code Editor', exact: true })
+      .click();
+    await expect(editor.locator('.view-lines')).toContainText(comment);
+
+    await editor.locator('.view-lines').click();
+    const saveResponse = page.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === '/api/files' &&
+        res.request().method() === 'POST',
+    );
+    await page.keyboard.press('ControlOrMeta+s');
+    const saved = await saveResponse;
+    expect(saved.ok()).toBe(true);
+    expect(saved.request().postDataJSON()).toEqual({
+      id: file._id,
+      name: file.name,
+      content: updated,
+    });
+    await expect(window.getByText('Unsaved changes')).toHaveCount(0);
+    expect(await (await page.request.get(url)).text()).toBe(updated);
+
+    await window.getByRole('button', { name: 'Close window' }).click();
+    await expect(window).toBeHidden();
+    await page.getByTestId('desktop-icon-code-editor').dblclick();
+    await window.getByRole('button', { name: file.name }).click();
+    await expect(editor.locator('.view-lines')).toContainText(comment);
+    expect(
+      scripts.some((url) => new URL(url).pathname.includes('/monaco-editor.')),
+    ).toBe(true);
+    await expect.poll(() => workers.length).toBeGreaterThan(0);
+    expect(
+      workers.every(
+        (url) => new URL(url).origin === new URL(page.url()).origin,
+      ),
+    ).toBe(true);
+    await window.screenshot({ path: testInfo.outputPath('code-editor.png') });
+  });
+});
+
+test('restores a Code Editor draft after reloading the same tab', async ({
+  desktop: page,
+}) => {
+  await withCodeFile(page, async (file) => {
+    const window = page.getByTestId('app-window-code-editor');
+    const editor = window.locator('.monaco-editor');
+    await page.getByTestId('desktop-icon-code-editor').dblclick();
+    await window.getByRole('button', { name: file.name }).click();
+    await expect(editor.locator('.view-lines')).toContainText('orbit = 1');
+    const comment = '// Unsaved OrbitOS draft';
+    await addCodeComment(page, editor, comment);
+    await expect(window.getByText('Unsaved changes')).toBeVisible();
+    await window.getByRole('button', { name: 'Close window' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Unsaved changes' });
+    await expect(confirm.getByText('Save changes to demo.js?')).toBeVisible();
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(editor.locator('.view-lines')).toContainText(comment);
+    const unloadDialogs = [];
+    page.on('dialog', async (dialog) => {
+      unloadDialogs.push(dialog.type());
+      await dialog.accept();
+    });
+    await page.reload();
+    await page.getByTestId('desktop-icon-code-editor').dblclick();
+    await expect(editor.locator('.view-lines')).toContainText(comment);
+    await expect(window.getByText('Unsaved changes')).toBeVisible();
+    expect(unloadDialogs).toContain('beforeunload');
+    expect(
+      await (await page.request.get('/api/files/' + file._id)).text(),
+    ).toBe(initialCode);
+  });
+});
+
+test('keeps the draft when Code Editor moves into and out of a window group', async ({
+  desktop: page,
+}) => {
+  await withCodeFile(page, async (file) => {
+    await page.getByTestId('desktop-icon-calculator').dblclick();
+    await page.getByTestId('desktop-icon-code-editor').dblclick();
+    const editorWindow = page.getByTestId('app-window-code-editor');
+    await editorWindow.getByRole('button', { name: file.name }).click();
+    const editor = editorWindow.locator('.monaco-editor');
+    await expect(editor.locator('.view-lines')).toContainText('orbit = 1');
+    const comment = '// Draft in a window group';
+    await addCodeComment(page, editor, comment);
+
+    await page.getByRole('button', { name: 'Window Group Manager' }).click();
+    await page.getByRole('button', { name: 'Start Grouping' }).click();
+    const available = page
+      .getByRole('heading', { name: 'Available Windows' })
+      .locator('..');
+    await available.getByText('Code Editor', { exact: true }).click();
+    await available.getByText('Calculator', { exact: true }).click();
+    await page.getByRole('button', { name: 'Create Group (2)' }).click();
+    await page.getByRole('button', { name: '✕', exact: true }).click();
+
+    const group = page.getByTestId(/^app-window-tab-manager-/);
+    await group.getByText('Code Editor', { exact: true }).click();
+    await expect(group.locator('.monaco-editor .view-lines')).toContainText(
+      comment,
+    );
+    await expect(group.getByText('Unsaved changes')).toBeVisible();
+
+    await group.getByRole('button', { name: 'Close window' }).click();
+    await expect(editor.locator('.view-lines')).toContainText(comment);
+  });
+});

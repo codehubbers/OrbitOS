@@ -3,6 +3,27 @@ const path = require('path');
 
 const nextConfig = {
   reactStrictMode: true,
+  // The lazy Monaco ESM modules import their own styles in the Pages Router.
+  transpilePackages: ['monaco-editor'],
+  webpack(config, { webpack }) {
+    const monacoBrowser = path.join(
+      path.dirname(require.resolve('monaco-editor/editor')),
+      'base',
+      'browser',
+    );
+    // Monaco 0.58 vendors DOMPurify 3.4.17. Bundle the patched npm dependency
+    // instead, since overriding the dependency alone leaves the vendored code.
+    config.plugins.push(
+      new webpack.NormalModuleReplacementPlugin(
+        /^\.\/dompurify\/dompurify\.js$/,
+        (resource) => {
+          if (resource.context === monacoBrowser)
+            resource.request = 'dompurify';
+        },
+      ),
+    );
+    return config;
+  },
   // Docker image: emit .next/standalone with a traced, minimal node_modules
   // so the production image stays small. `next dev` is unaffected; a local
   // `next start` still works but prints a harmless warning that standalone

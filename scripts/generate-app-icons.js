@@ -26,6 +26,7 @@ const PALETTE = {
   monitor: ['#55cc84', '#2b9f5a'],
   'music-player': ['#f2689f', '#cf3d7b'],
   weather: ['#49bdf2', '#1f8fd1'],
+  'code-editor': ['#7684df', '#414aa6'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -49,6 +50,9 @@ const gear = (cx, cy, rOut, rIn, teeth) => {
 };
 
 const GLYPHS = {
+  'code-editor': () => `
+    <path d="M24 24l-8 8 8 8m16-16 8 8-8 8" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 21l-8 22" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>`,
   // A page with a folded corner and three lines of text.
   notes: (c) => `
     <path d="M20 14h18l8 8v26a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="${W}"/>
@@ -103,6 +107,7 @@ const GLYPHS = {
 };
 
 const NAMES = {
+  'code-editor': 'Code Editor',
   notes: 'Notes',
   browser: 'Browser',
   settings: 'Settings',

@@ -6,6 +6,8 @@ import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
 import { useContextMenu } from '@/context/ContextMenuContext';
 import { useI18n } from '@/context/I18nContext';
+import { useOpenCodeFile } from '@/components/code-editor/CodeEditorProvider';
+import { isCodeFile } from '@/components/code-editor/files';
 
 // Reads a File into a base64 data URL so binary content survives the JSON
 // round trip to POST /api/files.
@@ -23,6 +25,7 @@ const FileItem = ({
   source,
   theme,
   onDownload,
+  onOpenCodeFile,
   onShare,
   onDelete,
   currentUserId,
@@ -37,6 +40,10 @@ const FileItem = ({
   );
 
   const isDirectory = item.isDirectory;
+  const openCodeFile =
+    !isGdrive && onOpenCodeFile && isCodeFile(item)
+      ? () => onOpenCodeFile(item)
+      : null;
 
   // Get the correct file ID - use item.id for Google Drive, item._id for local files
   const fileId = item.id || item._id;
@@ -56,6 +63,14 @@ const FileItem = ({
     : isDirectory
       ? []
       : [
+          ...(openCodeFile
+            ? [
+                {
+                  label: t('fileManager.openInCodeEditor'),
+                  onClick: openCodeFile,
+                },
+              ]
+            : []),
           {
             label: t('fileManager.download'),
             onClick: () => onDownload(fileId, item.name),
@@ -105,6 +120,15 @@ const FileItem = ({
         ) : (
           !isDirectory && (
             <>
+              {openCodeFile && (
+                <button
+                  type="button"
+                  onClick={openCodeFile}
+                  className={'rounded px-2 py-1 text-sm ' + theme.app.button}
+                >
+                  {t('fileManager.openInCodeEditor')}
+                </button>
+              )}
               <button
                 onClick={() => onDownload(fileId, item.name)}
                 className={`px-2 py-1 text-sm rounded ${theme.app.button}`}
@@ -146,6 +170,7 @@ const StatusMessage = ({ children }) => (
 
 export default function FileManagerApp() {
   const { theme } = useTheme();
+  const openCodeFile = useOpenCodeFile();
   const { user: currentUser } = useAuth(); // Get current user from auth context
   const [activeSource, setActiveSource] = useState('gdrive');
   const [localItems, setLocalItems] = useState([]);
@@ -412,6 +437,7 @@ export default function FileManagerApp() {
             source={activeSource}
             theme={theme}
             onDownload={handleDownload}
+            onOpenCodeFile={openCodeFile}
             onShare={handleShareClick}
             onDelete={handleDelete}
             currentUserId={currentUser?.id}
