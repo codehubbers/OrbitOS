@@ -28,7 +28,7 @@ own container, and the app hot-reloads when you edit files. See
 
 - 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
 - 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
-- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos and App Store
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, To-Do and App Store
 - 👥 Real-time collaborative Notes over Socket.io, with document sharing
 - 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
 - ☁️ Optional Google sign-in and Google Drive sync
@@ -212,6 +212,7 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Files     | `GET`/`POST /api/files`, `GET`/`DELETE /api/files/[id]`, `/api/files/download`, `/api/files/share`, `/api/files/database` (Google Drive sync)     |
 | Documents | `POST /api/documents/share`                                                                                                                       |
 | Apps      | `POST /api/apps/install`, `/api/apps/uninstall`, `/api/packages/approved`, `/api/packages/dev`                                                    |
+| Tasks     | `/api/tasks`, `/api/tasks/[id]`, `PUT /api/tasks/order`, `/api/tasks/lists`, `/api/tasks/lists/[id]` (To-Do app)                                  |
 | Weather   | `/api/weather` (proxies Open-Meteo, cached)                                                                                                       |
 | Real-time | `/api/socket/io` (Socket.io endpoint for collaborative documents)                                                                                 |
 
@@ -228,6 +229,7 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Weather      | `WeatherApp.js`                 | `weather.js`           |
 | Music Player | `MusicPlayerApp.js`             | `musicplayer.js`       |
 | Photos       | `PhotosApp.js`                  | `photos.js`            |
+| To-Do        | `TodoApp.js`                    | `todo.js`              |
 | App Store    | `AppStoreApp.js`                | `appstore.js`          |
 
 The Notes app is a rich text editor with find and replace, word count,
