@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
+import { useContextMenu } from '@/context/ContextMenuContext';
+import { useI18n } from '@/context/I18nContext';
 
 // Reads a File into a base64 data URL so binary content survives the JSON
 // round trip to POST /api/files.
@@ -25,6 +27,8 @@ const FileItem = ({
   onDelete,
   currentUserId,
 }) => {
+  const { openMenu } = useContextMenu();
+  const { t } = useI18n();
   const isGdrive = source === 'gdrive';
   const icon = isGdrive ? (
     <img src={item.iconLink} alt="" className="w-5 h-5" />
@@ -40,9 +44,40 @@ const FileItem = ({
   // Check if current user is the owner (for local files)
   const isOwner = !isGdrive && item.owner && item.owner._id === currentUserId;
 
+  // Right-click menu (#94): the same actions as the row's buttons.
+  const menuItems = isGdrive
+    ? [
+        {
+          label: t('fileManager.open'),
+          onClick: () =>
+            window.open(item.webViewLink, '_blank', 'noopener,noreferrer'),
+        },
+      ]
+    : isDirectory
+      ? []
+      : [
+          {
+            label: t('fileManager.download'),
+            onClick: () => onDownload(fileId, item.name),
+          },
+          {
+            label: t('fileManager.share'),
+            onClick: () => onShare(fileId, item.name),
+          },
+          {
+            label: t(isOwner ? 'fileManager.delete' : 'fileManager.unshare'),
+            onClick: () => onDelete(fileId, item.name, isOwner),
+          },
+        ];
+
   return (
     <li
       className={`flex justify-between items-center p-2 rounded ${theme.app.button_subtle_hover}`}
+      onContextMenu={(e) =>
+        menuItems.length
+          ? openMenu(e, menuItems, { label: item.name })
+          : e.preventDefault()
+      }
     >
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}

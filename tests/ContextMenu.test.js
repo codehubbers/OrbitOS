@@ -83,6 +83,8 @@ describe('ContextMenuProvider', () => {
     expect(opened).toBe(false);
     const menu = screen.getByRole('menu', { name: 'Test menu' });
     expect(menu).toHaveClass('menu-bg');
+    // Windows stack from z-index 1000 (10000+ when always on top).
+    expect(Number(menu.style.zIndex)).toBeGreaterThan(100000);
     expect(screen.getByRole('menuitem', { name: 'Open' })).toHaveClass(
       'hover:item',
       'focus:item',
@@ -122,6 +124,21 @@ describe('ContextMenuProvider', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('keeps items with the same label apart', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    setup([
+      { label: 'Open', onClick: first },
+      { label: 'Open', onClick: second },
+    ]);
+
+    const [, secondItem] = screen.getAllByRole('menuitem', { name: 'Open' });
+    fireEvent.click(secondItem);
+
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
   });
 
   it('does not run disabled items', () => {

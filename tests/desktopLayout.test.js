@@ -31,6 +31,12 @@ jest.mock('@/context/AppContext', () => ({
 jest.mock('@/system/services/NotificationRegistry', () => ({
   useNotification: () => ({ showNotification: jest.fn() }),
 }));
+jest.mock('@/context/ContextMenuContext', () => ({
+  useContextMenu: () => ({ openMenu: jest.fn() }),
+}));
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => ({ t: (key) => key }),
+}));
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@/lib/auth', () => ({
   verifyToken: jest.fn().mockResolvedValue({ _id: 'user-1' }),
