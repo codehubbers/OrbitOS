@@ -157,6 +157,21 @@ describe('registerServiceWorker', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
+  it('does not reload when the first worker takes control', async () => {
+    // clients.claim() on the first visit fires controllerchange; reloading
+    // then would wipe whatever the visitor had started typing.
+    const { container, location, onUpdate } = setup({ controller: null });
+    await registerServiceWorker({
+      buildId: '1',
+      onUpdate,
+      container,
+      location,
+    });
+    container.controller = {};
+    container.emit('controllerchange');
+    expect(location.reload).not.toHaveBeenCalled();
+  });
+
   it('offers the update, activates it on demand and reloads once', async () => {
     const { registration, container, location, onUpdate } = setup();
     await registerServiceWorker({

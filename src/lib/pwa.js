@@ -40,12 +40,14 @@ export async function registerServiceWorker({
   const url = `${SW_URL}?v=${encodeURIComponent(buildId || 'dev')}`;
   const registration = await container.register(url, { scope: '/' });
 
-  // Reload once, when the new worker has taken control after the user
-  // accepted the update. Without the guard, DevTools "update on reload"
-  // would loop.
+  // Reload once, and only when the new worker has taken control after the
+  // user accepted the update. The first worker also changes the controller
+  // (clients.claim()), and reloading then would reset the page the visitor
+  // is using. The reloading guard stops DevTools "update on reload" loops.
+  let updateAccepted = false;
   let reloading = false;
   container.addEventListener('controllerchange', () => {
-    if (reloading) return;
+    if (!updateAccepted || reloading) return;
     reloading = true;
     location.reload();
   });
@@ -53,7 +55,10 @@ export async function registerServiceWorker({
   const announce = (worker) => {
     // No controller means this is the first install, not an update.
     if (!worker || !container.controller) return;
-    onUpdate(() => worker.postMessage({ type: 'SKIP_WAITING' }));
+    onUpdate(() => {
+      updateAccepted = true;
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    });
   };
 
   if (registration.waiting) {
