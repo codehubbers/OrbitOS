@@ -11,6 +11,8 @@ import {
   getAssociatedAppId,
   openFileWithAssociatedApp,
 } from '@/system/services/FileAssociations';
+import { useOpenCodeFile } from '@/components/code-editor/CodeEditorProvider';
+import { isCodeFile } from '@/components/code-editor/files';
 
 // Reads a File into a base64 data URL so binary content survives the JSON
 // round trip to POST /api/files.
@@ -28,6 +30,7 @@ const FileItem = ({
   source,
   theme,
   onDownload,
+  onOpenCodeFile,
   onShare,
   onDelete,
   onOpen,
@@ -52,6 +55,10 @@ const FileItem = ({
 
   // Local files with an associated app (images -> Photos) open on double-click.
   const canOpen = !isGdrive && !isDirectory && !!getAssociatedAppId(item);
+  const openCodeFile =
+    !isGdrive && !canOpen && onOpenCodeFile && isCodeFile(item)
+      ? () => onOpenCodeFile(item)
+      : null;
 
   // Right-click menu (#94): the same actions as the row's buttons.
   const menuItems = isGdrive
@@ -70,6 +77,14 @@ const FileItem = ({
                 {
                   label: t('fileManager.open'),
                   onClick: () => onOpen(item),
+                },
+              ]
+            : []),
+          ...(openCodeFile
+            ? [
+                {
+                  label: t('fileManager.openInCodeEditor'),
+                  onClick: openCodeFile,
                 },
               ]
             : []),
@@ -133,6 +148,15 @@ const FileItem = ({
                   Open
                 </button>
               )}
+              {openCodeFile && (
+                <button
+                  type="button"
+                  onClick={openCodeFile}
+                  className={'rounded px-2 py-1 text-sm ' + theme.app.button}
+                >
+                  {t('fileManager.openInCodeEditor')}
+                </button>
+              )}
               <button
                 onClick={() => onDownload(fileId, item.name)}
                 className={`px-2 py-1 text-sm rounded ${theme.app.button}`}
@@ -174,6 +198,7 @@ const StatusMessage = ({ children }) => (
 
 export default function FileManagerApp() {
   const { theme } = useTheme();
+  const openCodeFile = useOpenCodeFile();
   const { user: currentUser } = useAuth(); // Get current user from auth context
   const { dispatch } = useApp();
   const [activeSource, setActiveSource] = useState('gdrive');
@@ -445,6 +470,7 @@ export default function FileManagerApp() {
             source={activeSource}
             theme={theme}
             onDownload={handleDownload}
+            onOpenCodeFile={openCodeFile}
             onShare={handleShareClick}
             onDelete={handleDelete}
             onOpen={handleOpen}
