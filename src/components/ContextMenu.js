@@ -115,7 +115,9 @@ export default function ContextMenu({ x, y, label, items, onClose }) {
           />
         ) : (
           <button
-            key={item.label}
+            // Labels can repeat (two "Open"s from different apps), so key by
+            // position: the list is fixed for the life of one open menu.
+            key={index}
             type="button"
             role="menuitem"
             disabled={item.disabled}

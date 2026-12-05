@@ -124,6 +124,21 @@ describe('ContextMenuProvider', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
+  it('keeps items with the same label apart', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    setup([
+      { label: 'Open', onClick: first },
+      { label: 'Open', onClick: second },
+    ]);
+
+    const [, secondItem] = screen.getAllByRole('menuitem', { name: 'Open' });
+    fireEvent.click(secondItem);
+
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
   it('does not run disabled items', () => {
     const onClick = jest.fn();
     setup([{ label: 'Nope', onClick, disabled: true }]);
