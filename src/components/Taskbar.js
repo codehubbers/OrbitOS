@@ -469,7 +469,7 @@ export default function Taskbar({ onAvatarEdit }) {
 
   return (
     <div
-      role="toolbar"
+      role="region"
       aria-label={t('taskbar.label')}
       className="fixed bottom-0 left-0 right-0 h-16 bg-black/30 backdrop-blur-lg border-t border-white/20 flex items-center justify-between px-4 z-50"
     >
