@@ -111,9 +111,13 @@ export default async function handler(req, res) {
             _id: id,
             $or: [
               { owner: user._id },
+              // $elemMatch: the user AND the edit permission must be on the
+              // same collaborator entry. Without it, a view-only collaborator
+              // could save whenever someone else on the file had edit rights.
               {
-                'collaborators.user': user._id,
-                'collaborators.permission': 'edit',
+                collaborators: {
+                  $elemMatch: { user: user._id, permission: 'edit' },
+                },
               },
             ],
           },
