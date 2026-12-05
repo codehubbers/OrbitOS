@@ -26,6 +26,7 @@ const PALETTE = {
   monitor: ['#55cc84', '#2b9f5a'],
   'music-player': ['#f2689f', '#cf3d7b'],
   weather: ['#49bdf2', '#1f8fd1'],
+  terminal: ['#1e293b', '#0f172a'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -100,6 +101,14 @@ const GLYPHS = {
     <circle cx="26" cy="25" r="9" fill="#ffe08a"/>
     <path d="M26 11v3M14.5 15.5l2 2M12 25h3M37.5 15.5l-2 2" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M24 48a8 8 0 0 1-.6-16 11 11 0 0 1 21.2-2.6A8.5 8.5 0 0 1 43 48z" fill="${W}"/>`,
+  // Terminal window with prompt symbol (>) and cursor.
+  terminal: () => `
+    <rect x="12" y="14" width="40" height="32" rx="3" fill="#0f172a"/>
+    <path d="M18 24 L24 28 L18 32" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="28" y="26" width="2" height="4" fill="#22c55e"/>
+    <rect x="32" y="27" width="12" height="1.5" rx="0.5" fill="#64748b"/>
+    <rect x="32" y="35" width="8" height="1.5" rx="0.5" fill="#64748b"/>
+    <rect x="32" y="39" width="14" height="1.5" rx="0.5" fill="#64748b"/>`,
 };
 
 const NAMES = {
@@ -112,6 +121,7 @@ const NAMES = {
   monitor: 'System Monitor',
   'music-player': 'Music Player',
   weather: 'Weather',
+  terminal: 'Terminal',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {

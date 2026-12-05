@@ -4,11 +4,13 @@ import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 
-const COMMANDS = {
-  help: {
-    description: 'Display available commands',
-    execute: () => {
-      return `Available commands:
+const COMMANDS = new Map([
+  [
+    'help',
+    {
+      description: 'Display available commands',
+      execute: () => {
+        return `Available commands:
   help       - Display this help message
   clear      - Clear the terminal screen
   echo       - Print text to the terminal
@@ -17,131 +19,155 @@ const COMMANDS = {
   pwd        - Print working directory
   ls         - List files and directories
   cd         - Change directory
-  mkdir      - Create a directory
-  cat        - Display file contents
-  neofetch   - Display system information
-  history    - Show command history
   about      - About OrbitOS Terminal
+  history    - Show command history
 
-Type 'help' for more information.`;
+Type 'help' for more information.
+
+Note: This is a simulated terminal environment.
+File operations are demonstrations only.`;
+      },
     },
-  },
-  clear: {
-    description: 'Clear the terminal screen',
-    execute: () => null, // Special handling in component
-  },
-  echo: {
-    description: 'Print text to the terminal',
-    execute: (args) => args.join(' '),
-  },
-  date: {
-    description: 'Display current date and time',
-    execute: () => new Date().toString(),
-  },
-  whoami: {
-    description: 'Display current user',
-    execute: (args, user) => user || 'guest',
-  },
-  pwd: {
-    description: 'Print working directory',
-    execute: (args, user, cwd) => cwd,
-  },
-  ls: {
-    description: 'List files and directories',
-    execute: (args, user, cwd) => {
-      const directories = {
-        '/': ['home', 'usr', 'bin', 'etc', 'var', 'tmp'],
-        '/home': ['documents', 'downloads', 'pictures', 'music', 'videos'],
-        '/home/documents': ['notes.txt', 'readme.md', 'project.js'],
-        '/home/downloads': ['file1.zip', 'image.png'],
-        '/home/pictures': ['photo1.jpg', 'photo2.png'],
-      };
-
-      const files = directories[cwd] || ['Permission denied'];
-      return files.join('  ');
+  ],
+  [
+    'clear',
+    {
+      description: 'Clear the terminal screen',
+      execute: () => null, // Special handling in component
     },
-  },
-  cd: {
-    description: 'Change directory',
-    execute: (args, user, cwd) => {
-      if (!args[0]) return 'cd: missing operand';
-
-      const target = args[0];
-
-      if (target === '..') {
-        const parts = cwd.split('/').filter((p) => p);
-        parts.pop();
-        return { type: 'cd', path: '/' + parts.join('/') || '/' };
-      }
-
-      if (target === '/') {
-        return { type: 'cd', path: '/' };
-      }
-
-      if (target.startsWith('/')) {
-        return { type: 'cd', path: target };
-      }
-
-      const newPath = cwd === '/' ? `/${target}` : `${cwd}/${target}`;
-      return { type: 'cd', path: newPath };
+  ],
+  [
+    'echo',
+    {
+      description: 'Print text to the terminal',
+      execute: (args) => args.join(' '),
     },
-  },
-  mkdir: {
-    description: 'Create a directory',
-    execute: (args) => {
-      if (!args[0]) return 'mkdir: missing operand';
-      return `Created directory: ${args[0]}`;
+  ],
+  [
+    'date',
+    {
+      description: 'Display current date and time',
+      execute: () => new Date().toString(),
     },
-  },
-  cat: {
-    description: 'Display file contents',
-    execute: (args) => {
-      if (!args[0]) return 'cat: missing operand';
+  ],
+  [
+    'whoami',
+    {
+      description: 'Display current user',
+      execute: (args, user) => user || 'guest',
+    },
+  ],
+  [
+    'pwd',
+    {
+      description: 'Print working directory',
+      execute: (args, user, cwd) => cwd,
+    },
+  ],
+  [
+    'ls',
+    {
+      description: 'List files and directories',
+      execute: (args, user, cwd) => {
+        const directories = {
+          '/': ['home', 'usr', 'bin', 'etc', 'var', 'tmp'],
+          '/home': ['documents', 'downloads', 'pictures', 'music', 'videos'],
+          '/home/documents': ['notes.txt', 'readme.md', 'project.js'],
+          '/home/downloads': ['file1.zip', 'image.png'],
+          '/home/pictures': ['photo1.jpg', 'photo2.png'],
+        };
 
-      const files = {
-        'notes.txt':
-          'This is a sample note file.\nWelcome to OrbitOS Terminal!',
-        'readme.md':
-          '# OrbitOS\n\nA Web OS-style application built with Next.js',
-        'project.js': 'console.log("Hello from OrbitOS!");',
-      };
+        const files = directories[cwd];
+        if (!files) {
+          return `ls: cannot access '${cwd}': No such file or directory`;
+        }
+        return files.join('  ');
+      },
+    },
+  ],
+  [
+    'cd',
+    {
+      description: 'Change directory',
+      execute: (args, user, cwd) => {
+        if (!args[0]) return 'cd: missing operand';
 
-      return files[args[0]] || `cat: ${args[0]}: No such file or directory`;
-    },
-  },
-  neofetch: {
-    description: 'Display system information',
-    execute: (args, user) => {
-      return `
-   ⠀⠀⠀⣀⣀⣀⣀⠀⠀       ${user || 'guest'}@orbitos
- ⢀⣴⠾⠛⠉⠉⠉⠛⠷⣦⡀     ─────────────────
- ⣾⠋⠀⠀⠀⠀⠀⠀⠀⠀⠙⣷    OS: OrbitOS Web
-⢸⡇⠀⠀⣠⣤⣤⣤⣄⠀⠀⢸⡇   Kernel: Next.js 15
-⢸⡇⠀⠀⠙⠿⠿⠿⠋⠀⠀⢸⡇   Shell: OrbitOS Terminal
- ⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⣸⠇   Theme: ${localStorage.getItem('theme') || 'dark'}
- ⠈⠻⣦⣀⣀⣀⣀⣠⣴⠟⠁    Uptime: ${Math.floor(performance.now() / 1000)}s
-   ⠀⠉⠛⠛⠛⠛⠉⠀⠀      Browser: ${navigator.userAgent.split(' ').pop()}
-`;
-    },
-  },
-  history: {
-    description: 'Show command history',
-    execute: (args, user, cwd, history) => {
-      return history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n');
-    },
-  },
-  about: {
-    description: 'About OrbitOS Terminal',
-    execute: () => {
-      return `OrbitOS Terminal v1.0.0
+        const target = args[0];
 
-A web-based terminal emulator for OrbitOS.
+        // Normalize path
+        const normalizePath = (current, target) => {
+          if (target === '/') return '/';
+          if (target === '.') return current;
+
+          let parts =
+            current === '/' ? [] : current.split('/').filter((p) => p);
+
+          if (target.startsWith('/')) {
+            parts = target.split('/').filter((p) => p);
+          } else {
+            target.split('/').forEach((part) => {
+              if (part === '..') {
+                parts.pop();
+              } else if (part !== '.') {
+                parts.push(part);
+              }
+            });
+          }
+
+          return '/' + parts.join('/');
+        };
+
+        const newPath = normalizePath(cwd, target);
+
+        // Validate path exists
+        const validPaths = [
+          '/',
+          '/home',
+          '/home/documents',
+          '/home/downloads',
+          '/home/pictures',
+          '/home/music',
+          '/home/videos',
+        ];
+        if (!validPaths.includes(newPath)) {
+          return `cd: ${target}: No such file or directory`;
+        }
+
+        return { type: 'cd', path: newPath };
+      },
+    },
+  ],
+  [
+    'about',
+    {
+      description: 'About OrbitOS Terminal',
+      execute: (args, user, cwd, history, theme) => {
+        return `OrbitOS Terminal v1.0.0
+
+A simulated terminal environment for OrbitOS.
 Built with React and Next.js.
 
-Type 'help' to see available commands.`;
+Current theme: ${theme}
+Type 'help' to see available commands.
+
+Note: This is a demonstration environment.
+Commands simulate a filesystem but do not perform real operations.`;
+      },
     },
-  },
-};
+  ],
+  [
+    'history',
+    {
+      description: 'Show command history',
+      execute: (args, user, cwd, history) => {
+        if (history.length === 0) {
+          return 'No commands in history.';
+        }
+        return history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n');
+      },
+    },
+  ],
+]);
 
 export default function Terminal() {
   const { theme } = useTheme();
@@ -187,10 +213,6 @@ export default function Terminal() {
     const trimmed = commandLine.trim();
     if (!trimmed) return;
 
-    // Add to history
-    setCommandHistory((prev) => [...prev, trimmed]);
-    setHistoryIndex(-1);
-
     // Add command to output
     setOutput((prev) => [
       ...prev,
@@ -201,16 +223,22 @@ export default function Terminal() {
       },
     ]);
 
+    // Update history with current command
+    const updatedHistory = [...commandHistory, trimmed];
+    setCommandHistory(updatedHistory);
+    setHistoryIndex(-1);
+
     // Parse command and arguments
     const [cmd, ...args] = trimmed.split(/\s+/);
-    const command = COMMANDS[cmd.toLowerCase()];
+    const commandName = cmd.toLowerCase();
 
-    if (cmd.toLowerCase() === 'clear') {
+    if (commandName === 'clear') {
       setOutput([]);
       return;
     }
 
-    if (!command) {
+    // Use Map.has to avoid prototype pollution
+    if (!COMMANDS.has(commandName)) {
       setOutput((prev) => [
         ...prev,
         {
@@ -221,12 +249,15 @@ export default function Terminal() {
       return;
     }
 
-    // Execute command
+    const command = COMMANDS.get(commandName);
+
+    // Execute command with updated history
     const result = command.execute(
       args,
       user?.username,
       currentDir,
-      commandHistory,
+      updatedHistory,
+      theme.id,
     );
 
     // Handle special command results
@@ -288,6 +319,11 @@ export default function Terminal() {
     inputRef.current?.focus();
   };
 
+  // Theme-aware colors
+  const promptColor = theme.id === 'dark' ? 'text-green-400' : 'text-green-600';
+  const errorColor = theme.id === 'dark' ? 'text-red-400' : 'text-red-600';
+  const systemColor = theme.id === 'dark' ? 'text-blue-400' : 'text-blue-600';
+
   return (
     <div
       className={`flex h-full flex-col ${appTheme.bg} font-mono text-sm`}
@@ -303,7 +339,7 @@ export default function Terminal() {
           <div key={index} className="mb-1">
             {line.type === 'command' && (
               <div className="flex gap-2">
-                <span className="text-green-400">{line.prompt}</span>
+                <span className={promptColor}>{line.prompt}</span>
                 <span className={appTheme.text}>{line.content}</span>
               </div>
             )}
@@ -315,11 +351,11 @@ export default function Terminal() {
             )}
 
             {line.type === 'error' && (
-              <div className="text-red-400">{line.content}</div>
+              <div className={errorColor}>{line.content}</div>
             )}
 
             {line.type === 'system' && (
-              <div className="text-blue-400">{line.content}</div>
+              <div className={systemColor}>{line.content}</div>
             )}
           </div>
         ))}
@@ -329,9 +365,14 @@ export default function Terminal() {
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-2 border-t px-4 py-2"
-        style={{ borderColor: 'rgba(255,255,255,0.1)' }}
+        style={{
+          borderColor:
+            theme.id === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+        }}
       >
-        <span className="text-green-400 whitespace-nowrap">{getPrompt()}</span>
+        <span className={`${promptColor} whitespace-nowrap`}>
+          {getPrompt()}
+        </span>
         <input
           ref={inputRef}
           type="text"
