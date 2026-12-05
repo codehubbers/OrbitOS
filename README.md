@@ -373,6 +373,19 @@ Need access to the server or the logs? Ask in Discord.
 - 🐛 Bugs and ideas: [GitHub issues](https://github.com/codehubbers/OrbitOS/issues)
 - ⭐ If you like OrbitOS, star the repo and tell a friend
 
+## Snyk scans
+
+Run `snyk test` after installing dependencies. To scan the production image, build it first:
+
+```bash
+docker build -t orbitos:snyk .
+snyk container test orbitos:snyk --file=Dockerfile
+```
+
+This repository uses Docker Compose. Its Compose files are outside the supported
+formats for `snyk iac test`. To use `snyk secrets test`, enable Snyk Secrets
+in the organization settings or select an organization with the feature enabled.
+
 ## License
 
 This project is released under GNU GPLv3. For more details see [LICENSE](LICENSE).
