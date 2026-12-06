@@ -8,6 +8,7 @@ import TaskbarClock from '@/components/TaskbarClock';
 import Calendar from '@/pages/apps/calendar';
 import CalendarReminders from '@/components/CalendarReminders';
 import useEventReminders, {
+  REFRESH_MS,
   GRACE_MS,
   notifyEventsChanged,
   planReminders,
@@ -378,7 +379,10 @@ describe('reminders', () => {
 
   it('fires one notification per reminder and clears timers on unmount', async () => {
     jest.useFakeTimers({ now });
-    const events = [event('standup', 3, 1)]; // due in 2 min
+    const events = [
+      event('standup', 3, 1), // due in 2 min
+      event('review', 5, 1), // due in 4 min: still pending at unmount
+    ];
     global.fetch = jest.fn(async () => ({
       ok: true,
       json: async () => ({ events }),
@@ -405,8 +409,15 @@ describe('reminders', () => {
     });
     expect(notify).toHaveBeenCalledTimes(1);
 
+    // Count behaviourally rather than with jest.getTimerCount(): CI can have
+    // an unrelated timer pending, which made a global count flaky.
     unmount();
-    expect(jest.getTimerCount()).toBe(0);
+    const fetches = global.fetch.mock.calls.length;
+    await act(async () => {
+      jest.advanceTimersByTime(REFRESH_MS * 2);
+    });
+    expect(notify).toHaveBeenCalledTimes(1); // 'review' never fires
+    expect(global.fetch).toHaveBeenCalledTimes(fetches); // interval cleared
     jest.useRealTimers();
     delete global.fetch;
   });
