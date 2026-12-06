@@ -313,6 +313,32 @@ Third-party apps can also be published through the App Store package repo
 ([OrbitOSPackages](https://github.com/codehubbers/OrbitOSPackages)); see
 `orbit.schema.json` for the package manifest format.
 
+### App SDK and Templates
+
+For detailed guidance on building OrbitOS apps, see the **[App SDK Documentation](docs/APP_SDK.md)**, which covers:
+
+- Complete app structure and registration
+- Theme integration and styling
+- Keyboard shortcuts and app services
+- Best practices for state, effects, and accessibility
+- Testing strategies
+- Icon generation
+
+Ready-to-use **starter templates** are in `templates/app-template/`:
+
+```bash
+# Basic template - simple counter app
+cp templates/app-template/basic.js src/pages/apps/myapp.js
+
+# Advanced template - full-featured app with persistence, shortcuts, error handling
+cp templates/app-template/advanced.js src/pages/apps/myapp.js
+
+# Test template - comprehensive test suite
+cp templates/app-template/MyApp.test.js tests/MyApp.test.js
+```
+
+Each template includes inline comments explaining OrbitOS patterns. See `templates/app-template/README.md` for a quick-start guide.
+
 ## Contributing
 
 The full guide, including the review rules, is in [CONTRIBUTING.md](CONTRIBUTING.md).
