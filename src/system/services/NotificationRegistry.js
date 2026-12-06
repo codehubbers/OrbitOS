@@ -13,8 +13,10 @@ export const useNotification = () => {
 };
 
 export const NotificationProvider = ({ children }) => {
-  const [notifications, setNotifications] = useState([]);
-  const [queue, setQueue] = useState([]);
+  const [toastState, setToastState] = useState({
+    notifications: [],
+    queue: [],
+  });
   const nextFallbackId = useRef(0);
 
   const showNotification = (message, type = 'info', duration = 5000) => {
@@ -24,28 +26,29 @@ export const NotificationProvider = ({ children }) => {
       `notification-${++nextFallbackId.current}`;
     const notification = { id, message, type, duration };
 
-    setNotifications((prev) => {
-      if (prev.length < 5) {
-        return [...prev, notification];
-      } else {
-        setQueue((q) => [...q, notification]);
-        return prev;
+    setToastState(({ notifications, queue }) => {
+      if (notifications.length < 5) {
+        return { notifications: [...notifications, notification], queue };
       }
+      return { notifications, queue: [...queue, notification] };
     });
   };
 
   const removeNotification = (id) => {
-    setNotifications((prev) => {
-      const filtered = prev.filter((n) => n.id !== id);
-
-      // If there's space and items in queue, move one from queue to notifications
-      if (filtered.length < 5 && queue.length > 0) {
-        const nextNotification = queue[0];
-        setQueue((q) => q.slice(1));
-        return [...filtered, nextNotification];
+    setToastState((state) => {
+      const { notifications, queue } = state;
+      const remaining = notifications.filter(
+        (notification) => notification.id !== id,
+      );
+      if (remaining.length === notifications.length) {
+        return state;
       }
 
-      return filtered;
+      const [next, ...pending] = queue;
+      return {
+        notifications: next ? [...remaining, next] : remaining,
+        queue: pending,
+      };
     });
   };
 
@@ -53,7 +56,7 @@ export const NotificationProvider = ({ children }) => {
     <NotificationContext.Provider value={{ showNotification }}>
       {children}
       <NotificationToaster
-        notifications={notifications}
+        notifications={toastState.notifications}
         onRemove={removeNotification}
       />
     </NotificationContext.Provider>
