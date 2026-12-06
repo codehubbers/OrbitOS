@@ -19,7 +19,8 @@ const HUD = 34;
 
 const PALETTE = {
   space: '#070b1a',
-  grid: 'rgba(90, 120, 255, 0.06)',
+  grid: 'rgba(90, 120, 255, 0.10)',
+  edge: 'rgba(139, 156, 255, 0.5)',
   cometHead: '#ffe9a8',
   cometTail: '#ff9d5c',
   cometGlow: 'rgba(255, 170, 90, 0.25)',
@@ -45,6 +46,12 @@ function draw(ctx, game, pulse) {
     ctx.lineTo(size, i * CELL);
     ctx.stroke();
   }
+
+  // A visible frame: the board edge must read clearly against the backdrop,
+  // otherwise it is impossible to tell where the void starts.
+  ctx.strokeStyle = PALETTE.edge;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, size - 2, size - 2);
 
   if (game.star) {
     const cx = game.star.x * CELL + CELL / 2;
@@ -185,6 +192,9 @@ export default function OrbitSnake({ running, onScore, best }) {
 
   const size = game.gridSize * CELL;
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  // Show the best live: once the run passes the old record the line climbs
+  // with it instead of waiting for the game-over save.
+  const shownBest = Math.max(typeof best === 'number' ? best : 0, game.score);
 
   return (
     <div
@@ -205,7 +215,7 @@ export default function OrbitSnake({ running, onScore, best }) {
       />
       <p className="text-xs text-indigo-200">
         Arrows / WASD to steer
-        {typeof best === 'number' ? ` · Best ${best}` : ''}
+        {shownBest > 0 ? ` · Best ${shownBest}` : ''}
       </p>
     </div>
   );

@@ -20,6 +20,16 @@ describe('OrbitSnake keyboard', () => {
     expect(fireEvent.keyDown(root, { key: 'F5' })).toBe(true);
     expect(fireEvent.keyDown(root, { key: 'r', ctrlKey: true })).toBe(true);
   });
+
+  it('shows the best score and hides it when there is none yet', () => {
+    const { rerender } = render(
+      <OrbitSnake running={false} onScore={jest.fn()} best={7} />,
+    );
+    expect(screen.getByText(/Best 7/)).toBeInTheDocument();
+
+    rerender(<OrbitSnake running={false} onScore={jest.fn()} />);
+    expect(screen.queryByText(/Best/)).toBeNull();
+  });
 });
 
 describe('AsteroidSweeper keyboard', () => {
