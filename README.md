@@ -28,7 +28,7 @@ own container, and the app hot-reloads when you edit files. See
 
 - 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
 - 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
-- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos and App Store
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Games and App Store
 - 👥 Real-time collaborative Notes over Socket.io, with document sharing
 - 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
 - ☁️ Optional Google sign-in and Google Drive sync
@@ -40,14 +40,14 @@ own container, and the app hot-reloads when you edit files. See
 
 | Area         | What we use                                                                                                                |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Frontend     | Next.js 15 (Pages Router), React 18, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
+| Frontend     | Next.js 15 (Pages Router), React 19, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
 | Backend      | Next.js API routes in `src/pages/api/` (there is no separate Express server)                                               |
 | Data         | MongoDB with Mongoose (`src/lib/mongodb.js`, `src/models/`)                                                                |
 | Real-time    | Socket.io (`src/pages/api/socket/io.js`, `CollaborationContext`), Quill Delta for document changes                         |
 | Auth         | JWT (`jsonwebtoken`), bcrypt password hashing, request validation with `express-validator`                                 |
 | Integrations | Google OAuth and Drive (`google-auth-library`, `@googleapis/drive`), Open-Meteo weather API, GitHub for App Store packages |
 | Tooling      | Jest + Testing Library, ESLint, Prettier, Husky + lint-staged, Commitlint (Conventional Commits)                           |
-| Runtime      | Node.js 20+, Docker (dev and production images)                                                                            |
+| Runtime      | Node.js 22+, Docker (dev and production images)                                                                            |
 | Language     | JavaScript                                                                                                                 |
 
 ## How it fits together
@@ -145,7 +145,7 @@ itself when publishing ports.
 
 ### Without Docker
 
-You need Node.js 20 or newer and a MongoDB server. If you don't have
+You need Node.js 22 or newer and a MongoDB server. If you don't have
 MongoDB installed, `docker compose up mongo` starts just the database on
 `localhost:27017`.
 
@@ -228,6 +228,7 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Weather      | `WeatherApp.js`                 | `weather.js`           |
 | Music Player | `MusicPlayerApp.js`             | `musicplayer.js`       |
 | Photos       | `PhotosApp.js`                  | `photos.js`            |
+| Games        | `GamesApp.js`                   | `games.js`             |
 | App Store    | `AppStoreApp.js`                | `appstore.js`          |
 
 The Notes app is a rich text editor with find and replace, word count,
@@ -372,6 +373,19 @@ Need access to the server or the logs? Ask in Discord.
 - 💬 Discord: https://discord.gg/NW2YZACf4k — ask questions, share progress and pair up with other contributors
 - 🐛 Bugs and ideas: [GitHub issues](https://github.com/codehubbers/OrbitOS/issues)
 - ⭐ If you like OrbitOS, star the repo and tell a friend
+
+## Snyk scans
+
+Run `snyk test` after installing dependencies. To scan the production image, build it first:
+
+```bash
+docker build -t orbitos:snyk .
+snyk container test orbitos:snyk --file=Dockerfile
+```
+
+This repository uses Docker Compose. Its Compose files are outside the supported
+formats for `snyk iac test`. To use `snyk secrets test`, enable Snyk Secrets
+in the organization settings or select an organization with the feature enabled.
 
 ## License
 

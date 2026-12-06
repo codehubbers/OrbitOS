@@ -43,10 +43,12 @@
     "browser": "Browser",
     "calculator": "Rechner",
     "filemanager": "Dateimanager",
+    "games": "Spiele",
     "monitor": "Systemmonitor",
     "music-player": "Musikplayer",
     "notes": "Notizen",
     "photos": "Fotos",
+    "paint": "Paint",
     "settings": "Einstellungen",
     "weather": "Wetter"
   },
@@ -65,7 +67,8 @@
     "download": "Herunterladen",
     "share": "Teilen",
     "delete": "Löschen",
-    "unshare": "Freigabe aufheben"
+    "unshare": "Freigabe aufheben",
+    "noActions": "Keine Aktionen"
   },
   "codeEditor": {
     "myFiles": "Meine Dateien",

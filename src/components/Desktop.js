@@ -13,6 +13,7 @@ import { useContextMenu } from '@/context/ContextMenuContext';
 import AppIcon from './AppIcon';
 import Window from './Window';
 import EnhancedWindow from './EnhancedWindow';
+import useAppServices from '@/hooks/useAppServices';
 import Taskbar from './Taskbar';
 import AvatarEditor from './AvatarEditor';
 import LockScreen from './LockScreen';
@@ -35,7 +36,10 @@ import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
+import PaintApp from '@/pages/apps/paint';
+import GamesApp from '@/pages/apps/games';
 import CodeEditor from '@/pages/apps/code-editor';
+
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
@@ -51,7 +55,10 @@ const appComponents = {
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,
   photos: PhotosApp,
+  paint: PaintApp,
+  games: GamesApp,
   'code-editor': CodeEditor,
+
   'tab-manager': TabManager,
 };
 
@@ -416,8 +423,11 @@ export default function Desktop() {
     return null;
   };
 
+  // The same services for an app on every render, until its window closes.
+  const getAppServices = useAppServices(state.openApps, createAppServices);
+
   const renderWindow = (app) => {
-    const services = createAppServices(app);
+    const services = getAppServices(app);
     const AppComponent = appComponents[app.component];
 
     // Handle dynamic installed apps

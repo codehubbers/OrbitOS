@@ -245,4 +245,34 @@ describe('File Manager context menu (#94)', () => {
     expect(fetchMock).toHaveBeenCalledWith(`/api/files/${FILE_ID}`);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
+
+  it('shows a disabled "No actions" item for folders', async () => {
+    global.fetch = jest.fn((url) =>
+      url === '/api/files'
+        ? Promise.resolve({
+            ok: true,
+            json: async () => ({
+              files: [{ ...LOCAL_FILE, name: 'docs', isDirectory: true }],
+            }),
+          })
+        : Promise.resolve({ ok: true, json: async () => ({}) }),
+    );
+
+    render(
+      <ContextMenuProvider>
+        <FileManagerApp />
+      </ContextMenuProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Local Files' }));
+    fireEvent.contextMenu(await screen.findByText('docs/'), {
+      clientX: 10,
+      clientY: 10,
+    });
+
+    const menu = screen.getByRole('menu', { name: 'docs' });
+    const items = menu.querySelectorAll('[role="menuitem"]');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('No actions');
+    expect(items[0]).toBeDisabled();
+  });
 });

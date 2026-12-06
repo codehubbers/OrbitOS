@@ -43,10 +43,12 @@
     "browser": "浏览器",
     "calculator": "计算器",
     "filemanager": "文件管理器",
+    "games": "游戏",
     "monitor": "系统监视器",
     "music-player": "音乐播放器",
     "notes": "便签",
     "photos": "照片",
+    "paint": "画图",
     "settings": "设置",
     "weather": "天气"
   },
@@ -65,7 +67,8 @@
     "download": "下载",
     "share": "共享",
     "delete": "删除",
-    "unshare": "取消共享"
+    "unshare": "取消共享",
+    "noActions": "无可用操作"
   },
   "codeEditor": {
     "myFiles": "我的文件",

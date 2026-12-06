@@ -43,10 +43,12 @@
     "browser": "Navegador",
     "calculator": "Calculadora",
     "filemanager": "Administrador de archivos",
+    "games": "Juegos",
     "monitor": "Monitor del sistema",
     "music-player": "Reproductor de música",
     "notes": "Notas",
     "photos": "Fotos",
+    "paint": "Paint",
     "settings": "Configuración",
     "weather": "Clima"
   },
@@ -65,7 +67,8 @@
     "download": "Descargar",
     "share": "Compartir",
     "delete": "Eliminar",
-    "unshare": "Dejar de compartir"
+    "unshare": "Dejar de compartir",
+    "noActions": "Sin acciones"
   },
   "codeEditor": {
     "myFiles": "Mis archivos",
