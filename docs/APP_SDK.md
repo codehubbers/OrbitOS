@@ -5,28 +5,561 @@ Complete guide to building third-party apps for OrbitOS.
 ## Table of Contents
 
 - [Quick Start](#quick-start)
-- [App Structure](#app-structure)
-- [App Registration](#app-registration)
-- [Theming](#theming)
-- [App Services](#app-services)
-- [Best Practices](#best-practices)
-- [Testing](#testing)
-- [Icon Generation](#icon-generation)
+- [Package Structure](#package-structure)
+- [Manifest Format](#manifest-format)
+- [Building Your App](#building-your-app)
+- [Development Workflow](#development-workflow)
+- [Validation and Security](#validation-and-security)
 - [Publishing](#publishing)
+- [Built-in Apps](#built-in-apps)
+- [Example App](#example-app)
 
 ## Quick Start
 
-### 1. Use the Starter Template
+Build an OrbitOS app in 5 minutes:
 
-Copy the template app from `templates/app-template/`:
+### 1. Create Your App Directory
 
 ```bash
-cp -r templates/app-template/ src/pages/apps/myapp.js
+mkdir my-awesome-app
+cd my-awesome-app
 ```
 
-### 2. Register Your App
+### 2. Create the Manifest (`orbit.json`)
 
-Add your app to `src/system/apps/AppRegistry.js`:
+```json
+{
+  "id": "my-awesome-app",
+  "name": "My Awesome App",
+  "version": "1.0.0",
+  "description": "Does something awesome",
+  "author": "Your Name",
+  "icon": "🚀",
+  "main": "App.jsx",
+  "permissions": ["ui"],
+  "category": "utility"
+}
+```
+
+### 3. Create Your Component (`App.jsx`)
+
+```jsx
+import { useState } from 'react';
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="flex h-full items-center justify-center bg-blue-50 p-8">
+      <div className="text-center">
+        <h1 className="mb-4 text-3xl font-bold">My Awesome App</h1>
+        <button
+          onClick={() => setCount(count + 1)}
+          className="rounded-lg bg-blue-500 px-6 py-3 text-white hover:bg-blue-600"
+        >
+          Clicked {count} times
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+### 4. Test in Dev Mode
+
+```bash
+# In OrbitOS root directory
+npm run dev:test-unapproved
+```
+
+Your app will be loaded from the local filesystem and rendered in OrbitOS.
+
+## Package Structure
+
+Every OrbitOS app package has this structure:
+
+```
+my-app/
+├── orbit.json    # App manifest (required)
+├── App.jsx       # Main component (required)
+└── README.md     # Documentation (recommended)
+```
+
+### Required Files
+
+- **`orbit.json`**: Manifest with app metadata and permissions
+- **`App.jsx`**: Main React component (or the file specified in `main`)
+
+### File Naming
+
+- Manifest must be named `orbit.json`
+- Component file name must match the `main` field in manifest
+- Use `.jsx` or `.js` extension
+
+## Manifest Format
+
+The `orbit.json` manifest defines your app's metadata and requirements.
+
+### Required Fields
+
+```json
+{
+  "id": "my-app",
+  "name": "My App",
+  "version": "1.0.0",
+  "permissions": ["ui"],
+  "main": "App.jsx"
+}
+```
+
+| Field         | Type   | Rules                                                     | Description                          |
+| ------------- | ------ | --------------------------------------------------------- | ------------------------------------ |
+| `id`          | string | Lowercase, numbers, hyphens only. Pattern: `^[a-z0-9-]+$` | Unique app identifier                |
+| `name`        | string | Max 50 characters                                         | Display name shown in OrbitOS        |
+| `version`     | string | Semantic version: `1.0.0`                                 | Version number (major.minor.patch)   |
+| `permissions` | array  | Valid values: `ui`, `storage`, `network`, `files`         | Required permissions                 |
+| `main`        | string | Must exist in package                                     | Entry point file (usually `App.jsx`) |
+
+### Optional Fields
+
+```json
+{
+  "description": "A brief description of what your app does",
+  "author": "Your Name",
+  "icon": "🚀",
+  "category": "utility",
+  "size": 50000
+}
+```
+
+| Field         | Type    | Rules                                                                       | Description                     |
+| ------------- | ------- | --------------------------------------------------------------------------- | ------------------------------- |
+| `description` | string  | Max 200 characters                                                          | Brief description for App Store |
+| `author`      | string  | Max 100 characters                                                          | Your name or organization       |
+| `icon`        | string  | Emoji or base64 data URL                                                    | App icon (emoji recommended)    |
+| `category`    | enum    | One of: `productivity`, `utility`, `entertainment`, `development`, `system` | App category                    |
+| `size`        | integer | Max 1,048,576 (1MB)                                                         | Total package size in bytes     |
+
+### Full Example
+
+```json
+{
+  "id": "task-manager",
+  "name": "Task Manager",
+  "version": "1.2.3",
+  "description": "Manage your tasks with ease",
+  "author": "Jane Developer",
+  "icon": "✅",
+  "main": "App.jsx",
+  "permissions": ["ui", "storage"],
+  "category": "productivity",
+  "size": 45600
+}
+```
+
+### Common Mistakes
+
+❌ **Wrong:**
+
+```json
+{
+  "id": "MyApp", // Must be lowercase
+  "entrypoint": "App.jsx", // Should be "main"
+  "category": "Utilities", // Must be lowercase "utility"
+  "icon": "/icons/app.svg" // Must be emoji or data URL
+}
+```
+
+✅ **Correct:**
+
+```json
+{
+  "id": "myapp",
+  "main": "App.jsx",
+  "category": "utility",
+  "icon": "📱"
+}
+```
+
+## Building Your App
+
+### Component Requirements
+
+Your main component must:
+
+1. **Export a default React component**
+
+   ```jsx
+   export default function App() {
+     // Your component
+   }
+   ```
+
+2. **Use functional components with hooks** (no class components)
+
+   ```jsx
+   import { useState, useEffect } from 'react';
+   ```
+
+3. **Stay under 1MB in size**
+   - Keep your code concise
+   - Avoid large dependencies
+   - Don't inline large data files
+
+4. **Handle its own layout**
+   ```jsx
+   // Use full height and handle overflow
+   <div className="flex h-full flex-col overflow-auto">
+   ```
+
+### Styling
+
+Use **Tailwind CSS** classes for styling:
+
+```jsx
+<div className="rounded-lg bg-blue-500 p-4 text-white shadow-lg">
+  <h1 className="text-2xl font-bold">Hello</h1>
+</div>
+```
+
+**Available Tailwind utilities:**
+
+- Layout: `flex`, `grid`, `block`, etc.
+- Spacing: `p-4`, `m-2`, `gap-3`, etc.
+- Colors: `bg-blue-500`, `text-gray-700`, etc.
+- Typography: `font-bold`, `text-xl`, etc.
+- Borders: `rounded-lg`, `border`, etc.
+- Effects: `shadow-lg`, `hover:bg-blue-600`, etc.
+
+### State Management
+
+Use React hooks for state:
+
+```jsx
+import { useState, useEffect } from 'react';
+
+export default function App() {
+  const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    // Load data on mount
+    const saved = localStorage.getItem('myapp-data');
+    if (saved) {
+      setData(JSON.parse(saved));
+    }
+  }, []);
+
+  return <div className="p-4">{/* Your UI */}</div>;
+}
+```
+
+### Permissions
+
+Declare what your app needs in `permissions`:
+
+#### `ui` (Always Required)
+
+Basic UI rendering. All apps must include this.
+
+```json
+"permissions": ["ui"]
+```
+
+#### `storage`
+
+Access to `localStorage`:
+
+```json
+"permissions": ["ui", "storage"]
+```
+
+```jsx
+// Save data
+localStorage.setItem('myapp-data', JSON.stringify(data));
+
+// Load data
+const saved = localStorage.getItem('myapp-data');
+```
+
+#### `network`
+
+Make HTTP requests with `fetch`:
+
+```json
+"permissions": ["ui", "network"]
+```
+
+```jsx
+const response = await fetch('https://api.example.com/data');
+const data = await response.json();
+```
+
+#### `files`
+
+File system operations (future):
+
+```json
+"permissions": ["ui", "files"]
+```
+
+## Development Workflow
+
+### Local Development
+
+#### 1. Start OrbitOS in Dev Mode
+
+```bash
+# In OrbitOS repository root
+npm run dev:test-unapproved
+```
+
+This runs OrbitOS with `ORBIT_DEV_MODE=true`, which:
+
+- Enables `/api/packages/dev` endpoint
+- Allows loading unsigned packages
+- Skips signature verification
+
+#### 2. Place Your App
+
+Put your app folder anywhere accessible:
+
+```
+/path/to/my-awesome-app/
+├── orbit.json
+└── App.jsx
+```
+
+#### 3. Load Your App
+
+OrbitOS loads your app via the dev API:
+
+```
+GET /api/packages/dev?path=/path/to/my-awesome-app
+```
+
+The API (`src/pages/api/packages/dev.js`):
+
+1. Reads `orbit.json` and validates it
+2. Reads the file specified in `main` (e.g., `App.jsx`)
+3. Runs security validation on the code
+4. Returns the app data for rendering
+
+#### 4. See Your App
+
+Your app appears in the OrbitOS interface and can be launched like any built-in app.
+
+### Hot Reloading
+
+Changes to your app files are detected automatically:
+
+- Edit `App.jsx` → Save → App reloads
+- Edit `orbit.json` → Save → Manifest reloads
+
+### Debugging
+
+Use browser DevTools:
+
+```jsx
+export default function App() {
+  console.log('App mounted');
+
+  const handleClick = () => {
+    console.log('Button clicked');
+  };
+
+  return <button onClick={handleClick}>Click me</button>;
+}
+```
+
+### Testing
+
+Write tests for your component:
+
+```jsx
+// App.test.jsx
+import { render, screen, fireEvent } from '@testing-library/react';
+import App from './App';
+
+test('renders app', () => {
+  render(<App />);
+  expect(screen.getByText(/my app/i)).toBeInTheDocument();
+});
+
+test('handles click', () => {
+  render(<App />);
+  const button = screen.getByRole('button');
+  fireEvent.click(button);
+  // Assert behavior
+});
+```
+
+## Validation and Security
+
+### How Validation Works
+
+OrbitOS uses `AppValidator` (in `src/system/security/AppValidator.js`) to check packages.
+
+### Manifest Validation
+
+The validator checks your `orbit.json`:
+
+✅ **Required fields present**
+
+- `id`, `name`, `version`, `permissions`, `main`
+
+✅ **Field formats correct**
+
+- `id` matches pattern `^[a-z0-9-]+$`
+- `version` matches pattern `^\d+\.\d+\.\d+$`
+
+✅ **Permissions valid**
+
+- Only allowed values: `ui`, `storage`, `network`, `files`
+
+✅ **Category valid** (if present)
+
+- One of: `productivity`, `utility`, `entertainment`, `development`, `system`
+
+### Code Validation
+
+The validator checks your component code:
+
+✅ **Size limit**
+
+- Must be under 1MB (1,048,576 bytes)
+
+❌ **Dangerous patterns blocked**
+
+- `eval()` - Code execution
+- `Function()` constructor - Code execution
+- `document.write()` - DOM injection
+- `innerHTML =` - XSS risk
+- `outerHTML =` - XSS risk
+
+**Example:**
+
+```jsx
+// ❌ This will be rejected
+const code = 'alert("hi")';
+eval(code);
+
+// ❌ This will be rejected
+element.innerHTML = userInput;
+
+// ✅ This is fine
+element.textContent = userInput;
+```
+
+### Sandboxing
+
+Apps loaded via `PackageLoader` (in `src/system/security/PackageLoader.js`) run in a restricted environment:
+
+**Allowed:**
+
+- React and React hooks
+- Standard JavaScript (ES6+)
+- Fetch API (with `network` permission)
+- LocalStorage (with `storage` permission)
+- Tailwind CSS classes
+
+**Restricted:**
+
+- Direct DOM access (`window`, `document`)
+- Code evaluation (`eval`, `Function`)
+- Dangerous DOM methods
+- Node.js APIs
+
+### Example Validation Errors
+
+```
+❌ Validation failed: App ID is required
+❌ Invalid permission: database
+❌ App code exceeds 1MB limit
+❌ Dangerous code pattern detected: /eval\s*\(/
+```
+
+## Publishing
+
+### Development vs. Production
+
+**Development Mode** (`npm run dev:test-unapproved`):
+
+- Loads packages from local filesystem
+- Uses `/api/packages/dev` endpoint
+- No signature required
+- For testing only
+
+**Production Mode** (default):
+
+- Loads packages from approved repository
+- Uses `/api/packages/approved` endpoint
+- Requires `orbit-signed` signature
+- For published apps only
+
+### Publishing to App Store
+
+1. **Prepare Your Package**
+   - Ensure `orbit.json` validates against the schema
+   - Test thoroughly in dev mode
+   - Write clear documentation
+
+2. **Submit to OrbitOSPackages**
+   - Fork [OrbitOSPackages](https://github.com/codehubbers/OrbitOSPackages)
+   - Add your app folder with:
+     - `orbit.json` (manifest)
+     - `App.jsx` (component)
+     - `README.md` (documentation)
+   - Create `orbit.lock.json` with signature (see repository guidelines)
+   - Open a pull request
+
+3. **Review Process**
+   - Maintainers review your code for security and quality
+   - Automated validation runs
+   - Feedback provided via PR comments
+
+4. **Approval**
+   - Once approved, your app is merged
+   - It becomes available via `/api/packages/approved`
+   - Users can install it from the OrbitOS App Store
+
+### Submission Checklist
+
+- [ ] `orbit.json` validates against `orbit.schema.json`
+- [ ] `App.jsx` is under 1MB
+- [ ] No dangerous code patterns
+- [ ] Permissions are minimal and justified
+- [ ] README documents what the app does
+- [ ] Tested in dev mode
+- [ ] Code is clean and well-commented
+
+## Built-in Apps
+
+For apps that should be part of OrbitOS core (not third-party), follow a different process:
+
+### 1. Create the Component
+
+Place your app in `src/pages/apps/[name].js`:
+
+```jsx
+// src/pages/apps/myapp.js
+import { useTheme } from '@/context/ThemeContext';
+
+export default function MyApp() {
+  const { theme } = useTheme();
+  const appTheme = theme.app;
+
+  return (
+    <div className={`flex h-full flex-col ${appTheme.bg} ${appTheme.text}`}>
+      {/* Your app UI */}
+    </div>
+  );
+}
+```
+
+### 2. Register in AppRegistry
+
+Add to `src/system/apps/AppRegistry.js`:
 
 ```javascript
 {
@@ -35,607 +568,171 @@ Add your app to `src/system/apps/AppRegistry.js`:
   icon: '/icons/apps/myapp.svg',
   component: 'myapp',
   category: 'Utilities',
-  description: 'A brief description of what your app does',
+  description: 'Does something useful',
   defaultWidth: 600,
   defaultHeight: 400,
 }
 ```
 
-### 3. Create an Icon
+### 3. Map in Desktop
 
-Use the icon generation script:
-
-```bash
-node scripts/generate-app-icons.js
-```
-
-Configure your app in the script with a palette and glyph, then run it to generate `public/icons/apps/myapp.svg`.
-
-### 4. Test and Iterate
-
-Run the development server and test your app:
-
-```bash
-npm run dev
-```
-
-## App Structure
-
-### Basic App Component
-
-Every OrbitOS app is a React component that follows this structure:
+Add to `src/components/Desktop.js`:
 
 ```javascript
-// src/pages/apps/myapp.js
-import { useState, useEffect } from 'react';
-import { useTheme } from '@/context/ThemeContext';
-import { useApp } from '@/context/AppContext';
+import MyApp from '@/pages/apps/myapp';
 
-export default function MyApp() {
-  const { theme } = useTheme();
-  const { state } = useApp();
-  const appTheme = theme.app;
-
-  // Your app state
-  const [data, setData] = useState('');
-
-  // Listen for when app becomes active
-  useEffect(() => {
-    if (state.activeApp === 'myapp') {
-      // App is focused
-    }
-  }, [state.activeApp]);
-
-  return (
-    <div className={`flex h-full flex-col ${appTheme.bg} ${appTheme.text}`}>
-      {/* Toolbar (optional) */}
-      <div className={`flex items-center gap-2 px-3 py-2 ${appTheme.toolbar}`}>
-        <button
-          type="button"
-          className={`rounded px-3 py-1.5 text-sm ${appTheme.toolbarButton}`}
-        >
-          Action
-        </button>
-      </div>
-
-      {/* Main content area */}
-      <div className="flex-1 overflow-auto p-4">
-        <p>Your app content here</p>
-      </div>
-
-      {/* Status bar (optional) */}
-      <div className={`border-t px-4 py-2 text-xs ${appTheme.text_subtle}`}>
-        Status information
-      </div>
-    </div>
-  );
-}
-```
-
-### Key Principles
-
-1. **Full-height layout**: Use `flex h-full flex-col` on the root div
-2. **Theme-aware**: Always use `theme.app.*` for colors and styling
-3. **Responsive**: The app runs inside a window that can be resized
-4. **Accessible**: Use semantic HTML and proper ARIA labels
-5. **Performance**: Clean up effects, timers, and event listeners
-
-## App Registration
-
-### AppRegistry Schema
-
-Apps are registered in `src/system/apps/AppRegistry.js` with these fields:
-
-```typescript
-{
-  id: string;              // Unique identifier (lowercase, no spaces)
-  name: string;            // Display name
-  icon: string;            // Path to icon (usually /icons/apps/[id].svg)
-  component: string;       // Component key (matches filename)
-  category: string;        // 'Productivity' | 'Utilities' | 'Media' | 'Development' | 'Other'
-  description: string;     // Short description for App Store
-  defaultWidth: number;    // Default window width in pixels
-  defaultHeight: number;   // Default window height in pixels
-  minWidth?: number;       // Minimum width (default: 300)
-  minHeight?: number;      // Minimum height (default: 200)
-  maxWidth?: number;       // Maximum width (optional)
-  maxHeight?: number;      // Maximum height (optional)
-  resizable?: boolean;     // Can window be resized? (default: true)
-  maximizable?: boolean;   // Can window be maximized? (default: true)
-}
-```
-
-### Component Mapping
-
-The `component` field must match a key in `Desktop.js`:
-
-```javascript
-// src/components/Desktop.js
 const appComponents = {
-  notes: NotesApp,
-  browser: BrowserApp,
-  calculator: Calculator,
-  myapp: MyApp, // Add your import and mapping
-  // ...
+  // ... existing apps
+  myapp: MyApp,
 };
 ```
 
-## Theming
+### 4. Generate Icon
 
-### Available Theme Properties
-
-OrbitOS supports three built-in themes (light, dark, high-contrast). Always use theme tokens:
+Add your app to `scripts/generate-app-icons.js`:
 
 ```javascript
-const { theme } = useTheme();
-
-// App-level theming
-theme.app.bg                // Background color
-theme.app.text              // Primary text color
-theme.app.text_subtle       // Muted/secondary text
-theme.app.toolbar           // Toolbar background
-theme.app.toolbarButton     // Toolbar button styles
-theme.app.border            // Border color
-theme.app.hover             // Hover state
-theme.app.active            // Active/selected state
-
-// Window-level theming
-theme.window.bg             // Window chrome background
-theme.window.text           // Window title text
-theme.window.border         // Window border
-theme.window.shadow         // Window shadow
-
-// Theme metadata
-theme.id                    // 'light' | 'dark' | 'high-contrast'
-theme.name                  // Display name
-```
-
-### Theme-Specific Styles
-
-For app-specific theming (like Calculator), define a new theme section:
-
-```javascript
-// src/themes/lightTheme.js
-export const lightTheme = {
-  // ... existing theme
-  myapp: {
-    bg: 'bg-blue-50',
-    primary: 'bg-blue-500 text-white',
-    secondary: 'bg-gray-200 text-gray-700',
-  },
-};
-```
-
-Then use it in your app:
-
-```javascript
-const myAppTheme = theme.myapp;
-```
-
-### Tailwind Classes
-
-Prefer Tailwind utility classes for consistency:
-
-```javascript
-// ✅ Good - uses Tailwind utilities
-<div className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm">
-
-// ❌ Avoid - inline styles
-<div style={{ borderRadius: '8px', padding: '16px' }}>
-```
-
-## App Services
-
-### Top Bar Services
-
-Apps can add menus to the system's top bar (like macOS menu bar):
-
-```javascript
-import { useEffect } from 'react';
-import { TopBarService } from '@/system/services/TopBarService';
-import { TopBarDropdownService } from '@/system/services/TopBarDropdownService';
-
-export default function MyApp() {
-  useEffect(() => {
-    const topBar = new TopBarService('myapp', 'My App', '/icons/apps/myapp.svg');
-    const dropdown = new TopBarDropdownService();
-
-    dropdown.addItem({
-      label: 'New File',
-      shortcut: 'Ctrl+N',
-      onClick: () => {
-        // Handle action
-      },
-    });
-
-    dropdown.addDivider();
-
-    dropdown.addItem({
-      label: 'Settings',
-      onClick: () => {
-        // Open settings
-      },
-    });
-
-    topBar.registerDropdown('File', dropdown);
-
-    return () => {
-      topBar.unregister();
-    };
-  }, []);
-
-  return <div>{/* ... */}</div>;
+{
+  name: 'My App',
+  id: 'myapp',
+  palette: ['#3b82f6', '#1e40af'],
+  glyph: (lighter, darker) => `
+    <!-- Your SVG glyph -->
+  `,
 }
 ```
 
-### Keyboard Shortcuts
+Run: `node scripts/generate-app-icons.js`
 
-Register keyboard shortcuts only when your app is active:
+### 5. Create Tests
 
-```javascript
-useEffect(() => {
-  if (state.activeApp !== 'myapp') {
-    return undefined;
-  }
-
-  const handleKeyDown = (e) => {
-    // Skip if user is in an input field
-    if (e.target.matches('input, textarea, [contenteditable="true"]')) {
-      return;
-    }
-
-    // Ctrl/Cmd + S
-    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-      e.preventDefault();
-      handleSave();
-    }
-  };
-
-  window.addEventListener('keydown', handleKeyDown);
-  return () => window.removeEventListener('keydown', handleKeyDown);
-}, [state.activeApp]);
-```
-
-### Notifications
-
-Show system notifications:
+Create `tests/MyApp.test.js`:
 
 ```javascript
-import { NotificationService } from '@/system/services/NotificationService';
-
-const notify = new NotificationService();
-
-notify.show({
-  id: 'unique-id',
-  title: 'Success',
-  message: 'File saved successfully',
-  type: 'success', // 'success' | 'error' | 'warning' | 'info'
-  duration: 3000,  // milliseconds, 0 for persistent
-});
-```
-
-### Clipboard
-
-Access the system clipboard:
-
-```javascript
-import { ClipboardService } from '@/system/services/ClipboardService';
-
-const clipboard = new ClipboardService();
-
-// Copy
-await clipboard.write('Text to copy');
-
-// Paste
-const text = await clipboard.read();
-```
-
-## Best Practices
-
-### 1. State Management
-
-```javascript
-// ✅ Use React hooks for local state
-const [isOpen, setIsOpen] = useState(false);
-const [data, setData] = useState([]);
-
-// ✅ Use Context for shared state
-const { theme } = useTheme();
-const { state, dispatch } = useApp();
-
-// ❌ Avoid global variables
-let globalData = []; // DON'T
-```
-
-### 2. Side Effects
-
-```javascript
-// ✅ Clean up side effects
-useEffect(() => {
-  const timer = setInterval(() => {
-    // Do something
-  }, 1000);
-
-  return () => clearInterval(timer);
-}, []);
-
-// ✅ Depend on the right values
-useEffect(() => {
-  fetchData(userId);
-}, [userId]); // Re-run when userId changes
-
-// ❌ Missing cleanup
-useEffect(() => {
-  setInterval(() => {}, 1000); // Leaks on unmount
-}, []);
-```
-
-### 3. Accessibility
-
-```javascript
-// ✅ Semantic HTML
-<button type="button" onClick={handleClick}>
-  Save
-</button>
-
-// ✅ ARIA labels for icon buttons
-<button type="button" aria-label="Close" onClick={handleClose}>
-  <XIcon />
-</button>
-
-// ✅ Focus management
-<input ref={inputRef} />
-useEffect(() => {
-  inputRef.current?.focus();
-}, []);
-
-// ❌ div as button
-<div onClick={handleClick}>Click me</div> // Not keyboard accessible
-```
-
-### 4. Performance
-
-```javascript
-// ✅ Memoize expensive computations
-const sortedData = useMemo(() => {
-  return data.sort((a, b) => a.name.localeCompare(b.name));
-}, [data]);
-
-// ✅ Debounce rapid updates
-import { useMemo } from 'react';
-import { debounce } from 'lodash';
-
-const debouncedSearch = useMemo(
-  () => debounce((query) => fetchResults(query), 300),
-  []
-);
-
-// ❌ Heavy computation on every render
-const sortedData = data.sort(...); // Runs every render
-```
-
-### 5. Error Handling
-
-```javascript
-// ✅ Handle errors gracefully
-const [error, setError] = useState(null);
-
-const handleSave = async () => {
-  try {
-    await saveData(data);
-    setError(null);
-  } catch (err) {
-    setError(err.message);
-    console.error('Save failed:', err);
-  }
-};
-
-// Show errors to user
-{error && (
-  <div role="alert" className="text-red-500">
-    {error}
-  </div>
-)}
-
-// ✅ FileReader error handling
-reader.onerror = () => {
-  alert('Failed to read file: ' + (reader.error?.message || 'Unknown error'));
-};
-```
-
-## Testing
-
-### Test Structure
-
-Create tests in `tests/[AppName].test.js`:
-
-```javascript
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import MyApp from '@/pages/apps/myapp';
 
 // Mock contexts
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     theme: {
-      app: {
-        bg: 'bg-white',
-        text: 'text-black',
-        toolbar: 'bg-gray-100',
-        toolbarButton: 'hover:bg-gray-200',
-      },
+      app: { bg: 'bg-white', text: 'text-black' },
     },
   }),
 }));
 
-jest.mock('@/context/AppContext', () => ({
-  useApp: () => ({
-    state: { activeApp: 'myapp' },
-    dispatch: jest.fn(),
-  }),
-}));
-
 describe('MyApp', () => {
-  it('renders without crashing', () => {
+  it('renders', () => {
     render(<MyApp />);
     expect(screen.getByText(/my app/i)).toBeInTheDocument();
-  });
-
-  it('handles button click', () => {
-    render(<MyApp />);
-    const button = screen.getByRole('button', { name: /action/i });
-    fireEvent.click(button);
-    // Assert state change
-  });
-
-  it('responds to keyboard shortcuts', () => {
-    render(<MyApp />);
-    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
-    // Assert action was triggered
   });
 });
 ```
 
-### Run Tests
+Built-in apps have access to:
 
-```bash
-# Run all tests
-npm test
+- Theme system (`useTheme`)
+- App context (`useApp`)
+- All OrbitOS services
+- Direct access to OrbitOS APIs
 
-# Run specific test file
-npm test -- MyApp.test.js
+## Example App
 
-# Run with coverage
-npm test -- --coverage
+See `examples/hello-orbit-app/` for a complete working example:
+
+```
+examples/hello-orbit-app/
+├── orbit.json    # Valid manifest
+├── App.jsx       # Working component
+└── README.md     # Documentation
 ```
 
-### Test Coverage Goals
+This example:
 
-- ✅ Initial render and state
-- ✅ User interactions (clicks, input)
-- ✅ Keyboard shortcuts
-- ✅ Error states
-- ✅ Edge cases (empty data, long text, etc.)
+- ✅ Validates against `orbit.schema.json`
+- ✅ Uses only allowed patterns
+- ✅ Stays under size limits
+- ✅ Includes proper documentation
 
-## Icon Generation
+To run it:
 
-### Using the Icon Script
+```bash
+npm run dev:test-unapproved
+# Load via /api/packages/dev?path=examples/hello-orbit-app
+```
 
-1. Edit `scripts/generate-app-icons.js`:
+## API Reference
+
+### Validation API
 
 ```javascript
-const apps = [
-  // ... existing apps
-  {
-    name: 'My App',
-    id: 'myapp',
-    palette: ['#3b82f6', '#1e40af'], // Two colors: lighter, darker
-    glyph: (lighter, darker) => `
-      <circle cx="64" cy="64" r="40" fill="${lighter}" />
-      <path d="M 64 44 L 64 84 M 44 64 L 84 64" stroke="${darker}" stroke-width="8" />
-    `,
-  },
-];
-```
+import { AppValidator } from '@/system/security/AppValidator';
 
-2. Run the script:
-
-```bash
-node scripts/generate-app-icons.js
-```
-
-3. Icon will be generated at `public/icons/apps/myapp.svg`
-
-### Icon Guidelines
-
-- **Size**: 128x128px canvas
-- **Style**: Flat, minimalist design
-- **Colors**: Use 2 colors from your palette (lighter and darker shade)
-- **Simplicity**: Clear, recognizable at small sizes
-- **Consistency**: Match OrbitOS's visual language
-
-### Manual SVG Icons
-
-If you prefer to create manually:
-
-```svg
-<!-- public/icons/apps/myapp.svg -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="24" fill="#3b82f6"/>
-  <path d="M 40 64 L 64 40 L 88 64 L 64 88 Z" fill="#ffffff"/>
-</svg>
-```
-
-## Publishing
-
-### For Built-in Apps
-
-1. **Code**: Place in `src/pages/apps/[name].js`
-2. **Register**: Add to `AppRegistry.js`
-3. **Map**: Add to `Desktop.js` component mapping
-4. **Icon**: Generate with script or create manually
-5. **Tests**: Create `tests/[Name].test.js`
-6. **PR**: Submit pull request to `codehubbers/OrbitOS`
-
-### For Third-Party Packages
-
-For external apps distributed via the App Store:
-
-1. Create a repository following the structure in `codehubbers/OrbitOSPackages`
-2. Create `manifest.json`:
-
-```json
-{
-  "id": "myapp",
-  "name": "My App",
-  "version": "1.0.0",
-  "description": "Description of your app",
-  "author": "Your Name",
-  "icon": "/icons/myapp.svg",
-  "entrypoint": "index.js",
-  "category": "Utilities"
+// Validate manifest and code
+const result = AppValidator.validateApp(manifest, code);
+if (result.valid) {
+  console.log('App is valid');
+} else {
+  console.error('Validation errors:', result.errors);
 }
 ```
 
-3. Create `orbit.lock.json` with signature
-4. Submit to `OrbitOSPackages` repository
+### Package Loading API
 
-> **Note**: Third-party package system is under active development. Check the [OrbitOSPackages](https://github.com/codehubbers/OrbitOSPackages) repository for the latest guidelines.
+```javascript
+import { PackageLoader } from '@/system/security/PackageLoader';
 
-## Examples
+// Load approved apps
+const apps = await PackageLoader.loadApprovedApps();
 
-### Complete Examples in OrbitOS
+// Load dev app (dev mode only)
+const devApp = await PackageLoader.loadDevApp('/path/to/app');
+```
 
-Study these apps for reference:
+### Endpoints
 
-| App | Complexity | Features Demonstrated |
-|-----|------------|----------------------|
-| **Calculator** | Medium | Keyboard shortcuts, local storage, theme customization, history panel |
-| **Weather** | Simple | API integration, loading states, error handling |
-| **Notes** | Complex | Real-time collaboration, rich text editing, Socket.io |
-| **File Manager** | Complex | API calls, file operations, modals, drag-and-drop |
-| **Text Editor** | Medium | File operations, keyboard shortcuts, unsaved warnings, statistics |
-| **Terminal** | Medium | Command execution, history, theme-aware colors |
+**Dev Mode:**
 
-### Minimal Example
+```
+GET /api/packages/dev?path=/path/to/app
+```
 
-See `templates/app-template/basic.js` for a minimal starting point.
+Returns:
 
-### Advanced Example
+```json
+{
+  "manifest": {/* orbit.json */},
+  "code": "/* App.jsx contents */",
+  "isDev": true
+}
+```
 
-See `templates/app-template/advanced.js` for an app with all features:
-- Toolbar with actions
-- Keyboard shortcuts
-- API integration
-- Local storage
-- Error handling
-- Tests
+**Production:**
+
+```
+GET /api/packages/approved
+```
+
+Returns:
+
+```json
+[
+  {
+    "id": "app-id",
+    "manifest": {/* ... */},
+    "signature": "orbit-signed",
+    "downloadUrl": "https://..."
+  }
+]
+```
 
 ## Support
 
 - **GitHub Issues**: [OrbitOS Issues](https://github.com/codehubbers/OrbitOS/issues)
 - **Discussions**: [OrbitOS Discussions](https://github.com/codehubbers/OrbitOS/discussions)
-- **Contributing**: See [CONTRIBUTING.md](../CONTRIBUTING.md)
+- **Package Repo**: [OrbitOSPackages](https://github.com/codehubbers/OrbitOSPackages)
+- **Schema**: See `orbit.schema.json` in the repository root
 
 ## License
 
-OrbitOS is [GPL-3.0 licensed](../LICENSE). Apps you create are your own intellectual property, but contributions to the main repository fall under the same license.
+OrbitOS is GPL-3.0 licensed. Third-party apps you create are your own intellectual property and can use any license you choose.

@@ -1,0 +1,11 @@
+{
+  "id": "hello-orbit",
+  "name": "Hello OrbitOS",
+  "version": "1.0.0",
+  "description": "A simple example app demonstrating OrbitOS package structure",
+  "author": "OrbitOS Team",
+  "icon": "👋",
+  "main": "App.jsx",
+  "permissions": ["ui"],
+  "category": "utility"
+}
