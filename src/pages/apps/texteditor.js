@@ -71,7 +71,9 @@ export default function TextEditor() {
     };
 
     reader.onerror = () => {
-      alert('Failed to read file: ' + reader.error?.message || 'Unknown error');
+      alert(
+        'Failed to read file: ' + (reader.error?.message || 'Unknown error'),
+      );
     };
 
     reader.readAsText(file);

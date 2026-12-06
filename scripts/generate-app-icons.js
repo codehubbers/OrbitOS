@@ -29,7 +29,7 @@ const PALETTE = {
   photos: ['#ef7a6b', '#d24b3e'],
   paint: ['#ef6f6f', '#d2414a'],
   games: ['#a78bfa', '#6d28d9'],
-  texteditor: ['#6b7280', '#4b5563'],
+  texteditor: ['#14b8a6', '#0d9488'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
