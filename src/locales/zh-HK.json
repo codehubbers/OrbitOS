@@ -42,6 +42,7 @@
     "browser": "瀏覽器",
     "calculator": "計數機",
     "filemanager": "檔案管理員",
+    "games": "遊戲",
     "monitor": "系統監察器",
     "music-player": "音樂播放器",
     "notes": "記事簿",
@@ -65,7 +66,8 @@
     "download": "下載",
     "share": "共享",
     "delete": "刪除",
-    "unshare": "取消共享"
+    "unshare": "取消共享",
+    "noActions": "沒有可用操作"
   },
   "launcher": {
     "title": "搜尋",

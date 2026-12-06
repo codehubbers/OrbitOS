@@ -42,6 +42,7 @@
     "browser": "Browser",
     "calculator": "Calculator",
     "filemanager": "File Manager",
+    "games": "Games",
     "monitor": "System Monitor",
     "music-player": "Music Player",
     "notes": "Notes",
@@ -65,7 +66,8 @@
     "download": "Download",
     "share": "Share",
     "delete": "Delete",
-    "unshare": "Unshare"
+    "unshare": "Unshare",
+    "noActions": "No actions"
   },
   "launcher": {
     "title": "Search",

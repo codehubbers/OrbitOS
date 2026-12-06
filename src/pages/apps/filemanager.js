@@ -63,7 +63,7 @@ const FileItem = ({
         },
       ]
     : isDirectory
-      ? []
+      ? [{ label: t('fileManager.noActions'), disabled: true }]
       : [
           ...(canOpen
             ? [
@@ -91,11 +91,7 @@ const FileItem = ({
     <li
       className={`flex justify-between items-center p-2 rounded ${theme.app.button_subtle_hover}`}
       onDoubleClick={canOpen ? () => onOpen(item) : undefined}
-      onContextMenu={(e) =>
-        menuItems.length
-          ? openMenu(e, menuItems, { label: item.name })
-          : e.preventDefault()
-      }
+      onContextMenu={(e) => openMenu(e, menuItems, { label: item.name })}
     >
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}
