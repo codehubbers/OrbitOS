@@ -5,7 +5,10 @@
     "signedInAs": "Angemeldet als {{name}}",
     "avatarAlt": "Profilbild",
     "selectYear": "Jahr auswählen",
-    "selectMonthYear": "Monat auswählen - {{year}}"
+    "selectMonthYear": "Monat auswählen - {{year}}",
+    "label": "Taskleiste",
+    "startMenu": "Startmenü",
+    "calendar": "Kalender öffnen"
   },
   "settings": {
     "title": "Systemeinstellungen",
@@ -39,9 +42,12 @@
     "browser": "Browser",
     "calculator": "Rechner",
     "filemanager": "Dateimanager",
+    "games": "Spiele",
     "monitor": "Systemmonitor",
     "music-player": "Musikplayer",
     "notes": "Notizen",
+    "photos": "Fotos",
+    "paint": "Paint",
     "settings": "Einstellungen",
     "weather": "Wetter"
   },
@@ -50,7 +56,17 @@
     "sortByName": "Nach Name sortieren",
     "autoArrange": "Symbole automatisch anordnen",
     "nextWallpaper": "Nächstes Hintergrundbild",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "openApp": "Öffnen",
+    "closeApp": "Schließen"
+  },
+  "fileManager": {
+    "open": "Öffnen",
+    "download": "Herunterladen",
+    "share": "Teilen",
+    "delete": "Löschen",
+    "unshare": "Freigabe aufheben",
+    "noActions": "Keine Aktionen"
   },
   "launcher": {
     "title": "Suche",

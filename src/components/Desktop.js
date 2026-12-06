@@ -14,6 +14,7 @@ import { useContextMenu } from '@/context/ContextMenuContext';
 import AppIcon from './AppIcon';
 import Window from './Window';
 import EnhancedWindow from './EnhancedWindow';
+import useAppServices from '@/hooks/useAppServices';
 import Taskbar from './Taskbar';
 import AvatarEditor from './AvatarEditor';
 import LockScreen from './LockScreen';
@@ -77,6 +78,18 @@ const appComponents = {
     ssr: false,
   }),
   musicplayer: dynamic(() => import('@/pages/apps/musicplayer'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  photos: dynamic(() => import('@/pages/apps/photos'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  paint: dynamic(() => import('@/pages/apps/paint'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  games: dynamic(() => import('@/pages/apps/games'), {
     loading: AppLoading,
     ssr: false,
   }),
@@ -470,8 +483,11 @@ export default function Desktop() {
     return null;
   };
 
+  // The same services for an app on every render, until its window closes.
+  const getAppServices = useAppServices(state.openApps, createAppServices);
+
   const renderWindow = (app) => {
-    const services = createAppServices(app);
+    const services = getAppServices(app);
     const AppComponent = appComponents[app.component];
 
     // Handle dynamic installed apps

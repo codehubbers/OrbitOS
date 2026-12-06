@@ -5,7 +5,10 @@
     "signedInAs": "已登录：{{name}}",
     "avatarAlt": "头像",
     "selectYear": "选择年份",
-    "selectMonthYear": "选择月份 - {{year}}"
+    "selectMonthYear": "选择月份 - {{year}}",
+    "label": "任务栏",
+    "startMenu": "开始菜单",
+    "calendar": "打开日历"
   },
   "settings": {
     "title": "系统设置",
@@ -39,9 +42,12 @@
     "browser": "浏览器",
     "calculator": "计算器",
     "filemanager": "文件管理器",
+    "games": "游戏",
     "monitor": "系统监视器",
     "music-player": "音乐播放器",
     "notes": "便签",
+    "photos": "照片",
+    "paint": "画图",
     "settings": "设置",
     "weather": "天气"
   },
@@ -50,7 +56,17 @@
     "sortByName": "按名称排序",
     "autoArrange": "自动排列图标",
     "nextWallpaper": "下一张壁纸",
-    "settings": "设置"
+    "settings": "设置",
+    "openApp": "打开",
+    "closeApp": "关闭"
+  },
+  "fileManager": {
+    "open": "打开",
+    "download": "下载",
+    "share": "共享",
+    "delete": "删除",
+    "unshare": "取消共享",
+    "noActions": "无可用操作"
   },
   "launcher": {
     "title": "搜索",

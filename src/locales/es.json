@@ -5,7 +5,10 @@
     "signedInAs": "Sesión iniciada como {{name}}",
     "avatarAlt": "Avatar",
     "selectYear": "Seleccionar año",
-    "selectMonthYear": "Seleccionar mes - {{year}}"
+    "selectMonthYear": "Seleccionar mes - {{year}}",
+    "label": "Barra de tareas",
+    "startMenu": "Menú de inicio",
+    "calendar": "Abrir calendario"
   },
   "settings": {
     "title": "Configuración del sistema",
@@ -39,9 +42,12 @@
     "browser": "Navegador",
     "calculator": "Calculadora",
     "filemanager": "Administrador de archivos",
+    "games": "Juegos",
     "monitor": "Monitor del sistema",
     "music-player": "Reproductor de música",
     "notes": "Notas",
+    "photos": "Fotos",
+    "paint": "Paint",
     "settings": "Configuración",
     "weather": "Clima"
   },
@@ -50,7 +56,17 @@
     "sortByName": "Ordenar por nombre",
     "autoArrange": "Organizar iconos automáticamente",
     "nextWallpaper": "Siguiente fondo de pantalla",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "openApp": "Abrir",
+    "closeApp": "Cerrar"
+  },
+  "fileManager": {
+    "open": "Abrir",
+    "download": "Descargar",
+    "share": "Compartir",
+    "delete": "Eliminar",
+    "unshare": "Dejar de compartir",
+    "noActions": "Sin acciones"
   },
   "launcher": {
     "title": "Buscar",

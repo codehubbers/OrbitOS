@@ -8,6 +8,17 @@ const defaultWallpapers = [
   '/backgrounds/orbit-default1.jpg',
 ];
 
+// A photo from the user's files (set from the Photos app) is also a valid
+// wallpaper: it is served by GET /api/files/[id].
+const USER_PHOTO_WALLPAPER = /^\/api\/files\/[a-f0-9]{24}$/i;
+
+export function isValidWallpaper(value) {
+  return (
+    typeof value === 'string' &&
+    (defaultWallpapers.includes(value) || USER_PHOTO_WALLPAPER.test(value))
+  );
+}
+
 // Ensure the context is created
 const SettingsContext = createContext();
 
@@ -16,7 +27,7 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     const savedWallpaper = localStorage.getItem('orbitos_wallpaper');
-    if (savedWallpaper && defaultWallpapers.includes(savedWallpaper)) {
+    if (isValidWallpaper(savedWallpaper)) {
       setWallpaper(savedWallpaper);
     }
   }, []);
