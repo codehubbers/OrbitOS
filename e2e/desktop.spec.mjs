@@ -42,6 +42,56 @@ const test = base.extend({
   },
 });
 
+// Counts React commits through the DevTools hook, which React calls in
+// production builds too (where the "Maximum update depth" warning for an
+// effect loop is not logged). A render loop shows up as a count that keeps
+// climbing while nothing happens on the page.
+function countReactCommits() {
+  window.__orbitCommits = 0;
+  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+    isDisabled: false,
+    supportsFiber: true,
+    renderers: new Map(),
+    inject: () => 1,
+    checkDCE: () => {},
+    onScheduleFiberRoot: () => {},
+    onCommitFiberRoot: () => {
+      window.__orbitCommits += 1;
+    },
+    onCommitFiberUnmount: () => {},
+    onPostCommitFiberRoot: () => {},
+  };
+}
+
+test('opens Notes without a render loop (#203)', async ({ desktop: page }) => {
+  const loopErrors = [];
+  const isLoopError = (text) =>
+    /Maximum update depth|Minified React error #185/.test(text);
+  page.on('console', (message) => {
+    if (isLoopError(message.text())) loopErrors.push(message.text());
+  });
+  page.on('pageerror', (error) => {
+    if (isLoopError(error.message)) loopErrors.push(error.message);
+  });
+  await page.addInitScript(countReactCommits);
+  await page.reload();
+
+  await page.getByTestId('desktop-icon-notes').dblclick();
+  await expect(page.getByTitle('Bold')).toBeVisible();
+
+  // Let opening settle; after that an idle Notes window should not keep
+  // re-rendering. The taskbar clock alone commits about once a second; the
+  // loop in #203 committed thousands of times a second.
+  await page.waitForTimeout(1_000);
+  const settled = await page.evaluate(() => window.__orbitCommits);
+  await page.waitForTimeout(2_000);
+  const later = await page.evaluate(() => window.__orbitCommits);
+
+  expect(settled).toBeGreaterThan(0); // the hook is really counting
+  expect(later - settled).toBeLessThan(30);
+  expect(loopErrors).toEqual([]);
+});
+
 test('signs in, opens Calculator, and restores it from the taskbar', async ({
   desktop: page,
 }) => {
@@ -55,8 +105,42 @@ test('signs in, opens Calculator, and restores it from the taskbar', async ({
   await minimize.click();
   await expect(minimize).toBeHidden();
 
-  await page.getByRole('button', { name: 'Calculator', exact: true }).click();
+  // Scoped to the taskbar: the desktop icon is a button named "Calculator" too.
+  await page
+    .getByRole('region', { name: 'Taskbar' })
+    .getByRole('button', { name: 'Calculator', exact: true })
+    .click();
   await expect(minimize).toBeVisible();
+});
+
+test('updates the taskbar Start button when the theme changes in Settings', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-settings').dblclick();
+  await page
+    .getByRole('navigation', { name: 'Settings categories' })
+    .getByRole('button', { name: 'Personalization' })
+    .click();
+
+  const themes = page.getByRole('radiogroup', { name: 'Theme', exact: true });
+  const light = themes.getByRole('radio', { name: 'Light Mode' });
+  const highContrast = themes.getByRole('radio', {
+    name: 'High Contrast Theme',
+  });
+  const start = page
+    .getByRole('region', { name: 'Taskbar' })
+    .getByRole('button', { name: 'Start menu' });
+
+  await expect(light).toBeChecked();
+  await expect(start).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.1)');
+
+  await highContrast.click();
+  await expect(highContrast).toBeChecked();
+  await expect(start).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.5)');
+
+  await light.click();
+  await expect(light).toBeChecked();
+  await expect(start).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.1)');
 });
 
 test('opens Notes from the desktop, edits text, and closes the window', async ({
@@ -73,7 +157,9 @@ test('opens Notes from the desktop, edits text, and closes the window', async ({
   await page.getByRole('button', { name: 'Close window' }).click();
   await expect(editor).toBeHidden();
   await expect(
-    page.getByRole('button', { name: 'Notes', exact: true }),
+    page
+      .getByRole('region', { name: 'Taskbar' })
+      .getByRole('button', { name: 'Notes', exact: true }),
   ).toHaveCount(0);
 });
 

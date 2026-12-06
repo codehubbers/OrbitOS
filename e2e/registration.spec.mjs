@@ -25,7 +25,7 @@ test('registers, signs out and signs back in to the desktop', async ({
       .getByRole('button', { name: 'Create Account', exact: true })
       .click();
 
-    const taskbar = page.getByRole('toolbar', { name: 'Taskbar' });
+    const taskbar = page.getByRole('region', { name: 'Taskbar' });
     await expect(page).toHaveURL('/');
     await expect(taskbar).toBeVisible();
 
