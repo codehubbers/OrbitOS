@@ -37,6 +37,8 @@ import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
 import PaintApp from '@/pages/apps/paint';
+import GamesApp from '@/pages/apps/games';
+
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
@@ -53,6 +55,8 @@ const appComponents = {
   musicplayer: MusicPlayerApp,
   photos: PhotosApp,
   paint: PaintApp,
+  games: GamesApp,
+
   'tab-manager': TabManager,
 };
 

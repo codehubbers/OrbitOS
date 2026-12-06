@@ -105,8 +105,42 @@ test('signs in, opens Calculator, and restores it from the taskbar', async ({
   await minimize.click();
   await expect(minimize).toBeHidden();
 
-  await page.getByRole('button', { name: 'Calculator', exact: true }).click();
+  // Scoped to the taskbar: the desktop icon is a button named "Calculator" too.
+  await page
+    .getByRole('region', { name: 'Taskbar' })
+    .getByRole('button', { name: 'Calculator', exact: true })
+    .click();
   await expect(minimize).toBeVisible();
+});
+
+test('updates the taskbar Start button when the theme changes in Settings', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-settings').dblclick();
+  await page
+    .getByRole('navigation', { name: 'Settings categories' })
+    .getByRole('button', { name: 'Personalization' })
+    .click();
+
+  const themes = page.getByRole('radiogroup', { name: 'Theme', exact: true });
+  const light = themes.getByRole('radio', { name: 'Light Mode' });
+  const highContrast = themes.getByRole('radio', {
+    name: 'High Contrast Theme',
+  });
+  const start = page
+    .getByRole('region', { name: 'Taskbar' })
+    .getByRole('button', { name: 'Start menu' });
+
+  await expect(light).toBeChecked();
+  await expect(start).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.1)');
+
+  await highContrast.click();
+  await expect(highContrast).toBeChecked();
+  await expect(start).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.5)');
+
+  await light.click();
+  await expect(light).toBeChecked();
+  await expect(start).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.1)');
 });
 
 test('opens Notes from the desktop, edits text, and closes the window', async ({
@@ -123,7 +157,9 @@ test('opens Notes from the desktop, edits text, and closes the window', async ({
   await page.getByRole('button', { name: 'Close window' }).click();
   await expect(editor).toBeHidden();
   await expect(
-    page.getByRole('button', { name: 'Notes', exact: true }),
+    page
+      .getByRole('region', { name: 'Taskbar' })
+      .getByRole('button', { name: 'Notes', exact: true }),
   ).toHaveCount(0);
 });
 

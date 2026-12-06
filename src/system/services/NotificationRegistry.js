@@ -15,6 +15,7 @@ export const useNotification = () => {
 export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [queue, setQueue] = useState([]);
+  const nextFallbackId = useRef(0);
 
   // options.action = { label, onClick } adds a button to the toast;
   // options.persistent keeps it on screen until the button or close is used.
@@ -24,7 +25,10 @@ export const NotificationProvider = ({ children }) => {
     duration = 5000,
     options = {},
   ) => {
-    const id = Date.now();
+    // Self-hosted HTTP deployments may not have crypto.randomUUID.
+    const id =
+      globalThis.crypto?.randomUUID?.() ??
+      `notification-${++nextFallbackId.current}`;
     const notification = {
       id,
       message,
@@ -50,7 +54,7 @@ export const NotificationProvider = ({ children }) => {
 
       // If there's space and items in queue, move one from queue to notifications
       if (filtered.length < 5 && queue.length > 0) {
-        const nextNotification = { ...queue[0], id: Date.now() };
+        const nextNotification = queue[0];
         setQueue((q) => q.slice(1));
         return [...filtered, nextNotification];
       }
