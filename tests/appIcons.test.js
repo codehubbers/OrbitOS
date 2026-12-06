@@ -8,6 +8,7 @@ import AppStoreApp from '@/system/apps/AppStoreApp';
 import BrowserApp from '@/system/apps/BrowserApp';
 import Calculator from '@/system/apps/Calculator';
 import FilemanagerApp from '@/system/apps/FilemanagerApp';
+import GamesApp from '@/system/apps/GamesApp';
 import MonitorApp from '@/system/apps/MonitorApp';
 import MusicPlayerApp from '@/system/apps/MusicPlayerApp';
 import NotesApp from '@/system/apps/NotesApp';
@@ -21,6 +22,7 @@ const apps = [
   BrowserApp,
   Calculator,
   FilemanagerApp,
+  GamesApp,
   MonitorApp,
   MusicPlayerApp,
   NotesApp,
