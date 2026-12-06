@@ -11,6 +11,7 @@ import FilemanagerApp from '@/system/apps/FilemanagerApp';
 import GamesApp from '@/system/apps/GamesApp';
 import MonitorApp from '@/system/apps/MonitorApp';
 import MusicPlayerApp from '@/system/apps/MusicPlayerApp';
+import CodeEditorApp from '@/system/apps/CodeEditorApp';
 import NotesApp from '@/system/apps/NotesApp';
 import PhotosApp from '@/system/apps/PhotosApp';
 import PaintApp from '@/system/apps/PaintApp';
@@ -25,6 +26,7 @@ const apps = [
   GamesApp,
   MonitorApp,
   MusicPlayerApp,
+  CodeEditorApp,
   NotesApp,
   PhotosApp,
   PaintApp,

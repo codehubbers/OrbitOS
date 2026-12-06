@@ -1,4 +1,10 @@
-import { createContext, useContext, useReducer } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useReducer,
+  useRef,
+} from 'react';
 
 const AppContext = createContext();
 
@@ -274,10 +280,29 @@ function appReducer(state, action) {
 }
 
 export function AppProvider({ children }) {
-  const [state, dispatch] = useReducer(appReducer, initialState);
+  const [state, dispatchAction] = useReducer(appReducer, initialState);
+  const closeHandlers = useRef(new Map());
+
+  const registerCloseHandler = useCallback((appId, handler) => {
+    closeHandlers.current.set(appId, handler);
+    return () => {
+      if (closeHandlers.current.get(appId) === handler)
+        closeHandlers.current.delete(appId);
+    };
+  }, []);
+
+  const dispatch = useCallback((action) => {
+    const handler =
+      action.type === 'CLOSE_APP' && closeHandlers.current.get(action.payload);
+    if (handler) {
+      handler(() => dispatchAction(action));
+    } else {
+      dispatchAction(action);
+    }
+  }, []);
 
   return (
-    <AppContext.Provider value={{ state, dispatch }}>
+    <AppContext.Provider value={{ state, dispatch, registerCloseHandler }}>
       {children}
     </AppContext.Provider>
   );
