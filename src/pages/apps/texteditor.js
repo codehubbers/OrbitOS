@@ -48,6 +48,13 @@ export default function TextEditor() {
   };
 
   const handleOpen = () => {
+    if (isModified) {
+      const confirmOpen = window.confirm(
+        'You have unsaved changes. Open another file anyway?',
+      );
+      if (!confirmOpen) return;
+    }
+
     fileInputRef.current?.click();
   };
 
@@ -56,12 +63,21 @@ export default function TextEditor() {
     if (!file) return;
 
     const reader = new FileReader();
+
     reader.onload = (event) => {
       setContent(event.target.result);
       setFilename(file.name);
       setIsModified(false);
     };
+
+    reader.onerror = () => {
+      alert('Failed to read file: ' + reader.error?.message || 'Unknown error');
+    };
+
     reader.readAsText(file);
+
+    // Reset input value to allow reopening the same file
+    e.target.value = '';
   };
 
   const handleSave = () => {
@@ -94,8 +110,40 @@ export default function TextEditor() {
     }
   };
 
+  // Handle keyboard shortcuts
+  const handleKeyDown = (e) => {
+    // Ctrl+S / Cmd+S - Save
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      handleSave();
+    }
+
+    // Ctrl+N / Cmd+N - New (only if not in input field to avoid blocking browser default in URL bar)
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      e.key === 'n' &&
+      e.target.tagName === 'TEXTAREA'
+    ) {
+      e.preventDefault();
+      handleNew();
+    }
+
+    // Ctrl+O / Cmd+O - Open (only in textarea to avoid blocking browser default)
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      e.key === 'o' &&
+      e.target.tagName === 'TEXTAREA'
+    ) {
+      e.preventDefault();
+      handleOpen();
+    }
+  };
+
   return (
-    <div className={`flex h-full flex-col ${appTheme.bg}`}>
+    <div
+      className={`flex h-full flex-col ${appTheme.bg}`}
+      onKeyDown={handleKeyDown}
+    >
       {/* Toolbar */}
       <div
         className={`flex items-center justify-between gap-2 px-3 py-2 ${appTheme.toolbar}`}
@@ -128,7 +176,7 @@ export default function TextEditor() {
             Save
           </button>
 
-          <div className={`mx-2 h-6 w-px ${theme.window.border}`} />
+          <div className={`mx-2 h-6 w-px border-l ${theme.window.border}`} />
 
           <button
             type="button"
@@ -158,7 +206,7 @@ export default function TextEditor() {
           onChange={handleContentChange}
           placeholder="Start typing..."
           spellCheck="true"
-          className={`h-full w-full resize-none border-0 p-4 font-mono text-sm leading-relaxed focus:outline-none ${appTheme.bg} ${appTheme.text} placeholder:${appTheme.text_subtle}`}
+          className={`h-full w-full resize-none border-0 p-4 font-mono text-sm leading-relaxed placeholder-gray-400 focus:outline-none ${appTheme.bg} ${appTheme.text}`}
           style={{
             tabSize: 4,
           }}

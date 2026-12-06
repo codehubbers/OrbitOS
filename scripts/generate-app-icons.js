@@ -26,6 +26,7 @@ const PALETTE = {
   monitor: ['#55cc84', '#2b9f5a'],
   'music-player': ['#f2689f', '#cf3d7b'],
   weather: ['#49bdf2', '#1f8fd1'],
+  texteditor: ['#6b7280', '#4b5563'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -100,6 +101,15 @@ const GLYPHS = {
     <circle cx="26" cy="25" r="9" fill="#ffe08a"/>
     <path d="M26 11v3M14.5 15.5l2 2M12 25h3M37.5 15.5l-2 2" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M24 48a8 8 0 0 1-.6-16 11 11 0 0 1 21.2-2.6A8.5 8.5 0 0 1 43 48z" fill="${W}"/>`,
+  // Text editor: document with text lines and a blinking cursor.
+  texteditor: (c) => `
+    <rect x="14" y="12" width="36" height="40" rx="2" fill="${W}"/>
+    <rect x="18" y="18" width="12" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="24" width="20" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="30" width="16" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="36" width="24" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="42" width="14" height="2" rx="1" fill="${c}"/>
+    <rect x="34" y="41" width="2" height="4" fill="#3b82f6"/>`,
 };
 
 const NAMES = {
@@ -112,6 +122,7 @@ const NAMES = {
   monitor: 'System Monitor',
   'music-player': 'Music Player',
   weather: 'Weather',
+  texteditor: 'Text Editor',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {
