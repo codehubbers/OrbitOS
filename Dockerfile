@@ -4,7 +4,7 @@
 
 # Development target: dependencies preinstalled, source comes from the
 # compose bind mount, so `npm run dev` hot-reloads host edits.
-FROM node:20-alpine AS dev
+FROM node:24-alpine AS dev
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json ./
@@ -12,7 +12,7 @@ COPY package.json ./
 RUN npm install --no-audit --no-fund --ignore-scripts
 CMD ["npm", "run", "dev"]
 
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json ./
@@ -24,7 +24,12 @@ RUN npm run build
 # The standalone output carries its own traced node_modules, so the runtime
 # image only needs the server, the static assets and public/ — no full
 # dependency tree.
-FROM node:20-alpine AS run
+FROM node:24-alpine AS run
+# The standalone server uses node directly. Keep package managers in the
+# build and dev stages so their dependencies are absent from production.
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /opt/yarn-* \
+  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
