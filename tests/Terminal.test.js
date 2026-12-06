@@ -106,6 +106,28 @@ describe('Terminal', () => {
     expect(screen.getByText('/home')).toBeInTheDocument();
   });
 
+  it('normalizes trailing slashes in cd paths', () => {
+    render(<Terminal />);
+    typeCommand('cd documents/');
+    typeCommand('pwd');
+    expect(screen.getByText('/home/documents')).toBeInTheDocument();
+  });
+
+  it('normalizes .. in absolute paths', () => {
+    render(<Terminal />);
+    typeCommand('cd /home/documents/..');
+    typeCommand('pwd');
+    expect(screen.getByText('/home')).toBeInTheDocument();
+  });
+
+  it('normalizes complex relative paths', () => {
+    render(<Terminal />);
+    typeCommand('cd documents');
+    typeCommand('cd ../downloads');
+    typeCommand('pwd');
+    expect(screen.getByText('/home/downloads')).toBeInTheDocument();
+  });
+
   it('shows error for nonexistent directories', () => {
     render(<Terminal />);
     typeCommand('cd nonexistent');
@@ -207,7 +229,7 @@ describe('Terminal', () => {
     expect(input.value).toBe('');
   });
 
-  it('focuses input when terminal is clicked', () => {
+  it('focuses input when terminal is clicked', async () => {
     const { container } = render(<Terminal />);
     const input = screen.getByRole('textbox');
     const terminal = container.firstChild;
@@ -220,7 +242,7 @@ describe('Terminal', () => {
     fireEvent.click(terminal);
 
     // Input should be focused
-    waitFor(() => {
+    await waitFor(() => {
       expect(document.activeElement).toBe(input);
     });
   });

@@ -70,11 +70,13 @@ File operations are demonstrations only.`;
       description: 'List files and directories',
       execute: (args, user, cwd) => {
         const directories = {
-          '/': ['home', 'usr', 'bin', 'etc', 'var', 'tmp'],
+          '/': ['home'],
           '/home': ['documents', 'downloads', 'pictures', 'music', 'videos'],
           '/home/documents': ['notes.txt', 'readme.md', 'project.js'],
           '/home/downloads': ['file1.zip', 'image.png'],
           '/home/pictures': ['photo1.jpg', 'photo2.png'],
+          '/home/music': ['song1.mp3', 'song2.mp3'],
+          '/home/videos': ['video1.mp4', 'video2.mp4'],
         };
 
         const files = directories[cwd];
@@ -103,18 +105,31 @@ File operations are demonstrations only.`;
             current === '/' ? [] : current.split('/').filter((p) => p);
 
           if (target.startsWith('/')) {
-            parts = target.split('/').filter((p) => p);
-          } else {
+            // For absolute paths, start from root and normalize all segments
+            parts = [];
             target.split('/').forEach((part) => {
-              if (part === '..') {
+              if (part === '' || part === '.') {
+                // Skip empty segments and current directory
+              } else if (part === '..') {
                 parts.pop();
-              } else if (part !== '.') {
+              } else {
+                parts.push(part);
+              }
+            });
+          } else {
+            // For relative paths, normalize from current directory
+            target.split('/').forEach((part) => {
+              if (part === '' || part === '.') {
+                // Skip empty segments and current directory
+              } else if (part === '..') {
+                parts.pop();
+              } else {
                 parts.push(part);
               }
             });
           }
 
-          return '/' + parts.join('/');
+          return parts.length === 0 ? '/' : '/' + parts.join('/');
         };
 
         const newPath = normalizePath(cwd, target);
