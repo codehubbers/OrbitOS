@@ -28,7 +28,7 @@ own container, and the app hot-reloads when you edit files. See
 
 - 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
 - 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
-- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Games and App Store
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Paint, Games, Calendar and App Store
 - 👥 Real-time collaborative Notes over Socket.io, with document sharing
 - 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
 - ☁️ Optional Google sign-in and Google Drive sync
@@ -212,6 +212,7 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Files     | `GET`/`POST /api/files`, `GET`/`DELETE /api/files/[id]`, `/api/files/download`, `/api/files/share`, `/api/files/database` (Google Drive sync)     |
 | Documents | `POST /api/documents/share`                                                                                                                       |
 | Apps      | `POST /api/apps/install`, `/api/apps/uninstall`, `/api/packages/approved`, `/api/packages/dev`                                                    |
+| Calendar  | `GET`/`POST /api/events` (`?from=&to=` range), `GET`/`PUT`/`DELETE /api/events/[id]` (own events only)                                            |
 | Weather   | `/api/weather` (proxies Open-Meteo, cached)                                                                                                       |
 | Real-time | `/api/socket/io` (Socket.io endpoint for collaborative documents)                                                                                 |
 
@@ -229,6 +230,7 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Music Player | `MusicPlayerApp.js`             | `musicplayer.js`       |
 | Photos       | `PhotosApp.js`                  | `photos.js`            |
 | Games        | `GamesApp.js`                   | `games.js`             |
+| Calendar     | `CalendarApp.js`                | `calendar.js`          |
 | App Store    | `AppStoreApp.js`                | `appstore.js`          |
 
 The Notes app is a rich text editor with find and replace, word count,

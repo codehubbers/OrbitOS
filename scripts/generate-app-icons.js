@@ -14,6 +14,8 @@ fs.mkdirSync(out, { recursive: true });
 
 const W = '#ffffff';
 const SOFT = 'rgba(255,255,255,0.6)';
+// The tile colour at reduced strength, for secondary details cut into white.
+const SOFT_TILE = (c) => `${c}66`;
 
 // [top, bottom] gradient per app: same saturation band, different hues.
 const PALETTE = {
@@ -29,6 +31,7 @@ const PALETTE = {
   photos: ['#ef7a6b', '#d24b3e'],
   paint: ['#ef6f6f', '#d2414a'],
   games: ['#a78bfa', '#6d28d9'],
+  calendar: ['#f26d6d', '#d0434a'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -122,6 +125,18 @@ const GLYPHS = {
     <path d="M45 15l1.8 4.2L51 21l-4.2 1.8L45 27l-1.8-4.2L39 21l4.2-1.8z" fill="#ffe08a"/>
     <circle cx="24" cy="40" r="5.5" fill="${W}"/>
     <path d="M14 47q5-8 12-9" stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.85"/>`,
+  // A desk calendar page: binding rings, a header band and a grid of days.
+  calendar: (c) => {
+    let days = '';
+    for (let r = 0; r < 3; r++)
+      for (let k = 0; k < 4; k++)
+        days += `<rect x="${20.5 + k * 6.5}" y="${31 + r * 6}" width="4" height="3.5" rx="1" fill="${r === 1 && k === 2 ? c : SOFT_TILE(c)}"/>`;
+    return `
+    <rect x="15" y="17" width="34" height="33" rx="5" fill="${W}"/>
+    <path d="M15 22a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v4H15z" fill="${c}" fill-opacity="0.35"/>
+    <path d="M24 13v8M40 13v8" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>
+    ${days}`;
+  },
 };
 
 const NAMES = {
@@ -137,6 +152,7 @@ const NAMES = {
   photos: 'Photos',
   paint: 'Paint',
   games: 'Games',
+  calendar: 'Calendar',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {
