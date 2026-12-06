@@ -116,7 +116,7 @@ describe('useTaskReminders', () => {
   it('notifies once when a reminder comes due', async () => {
     const notify = jest.fn();
     renderHook(() =>
-      useTaskReminders({ enabled: true, notify, t, locale: 'en' }),
+      useTaskReminders({ userId: 'u1', notify, t, locale: 'en' }),
     );
     await flush();
 
@@ -140,7 +140,7 @@ describe('useTaskReminders', () => {
   it('drops the reminder when the task is done before it fires', async () => {
     const notify = jest.fn();
     renderHook(() =>
-      useTaskReminders({ enabled: true, notify, t, locale: 'en' }),
+      useTaskReminders({ userId: 'u1', notify, t, locale: 'en' }),
     );
     await flush();
 
@@ -156,7 +156,7 @@ describe('useTaskReminders', () => {
 
   it('re-fetches once for a burst of changes', async () => {
     renderHook(() =>
-      useTaskReminders({ enabled: true, notify: jest.fn(), t, locale: 'en' }),
+      useTaskReminders({ userId: 'u1', notify: jest.fn(), t, locale: 'en' }),
     );
     await flush();
     expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -182,7 +182,7 @@ describe('useTaskReminders', () => {
     );
     const notify = jest.fn();
     renderHook(() =>
-      useTaskReminders({ enabled: true, notify, t, locale: 'en' }),
+      useTaskReminders({ userId: 'u1', notify, t, locale: 'en' }),
     );
     await flush();
     await act(async () => {
@@ -214,7 +214,7 @@ describe('useTaskReminders', () => {
     );
     const notify = jest.fn();
     renderHook(() =>
-      useTaskReminders({ enabled: true, notify, t, locale: 'en' }),
+      useTaskReminders({ userId: 'u1', notify, t, locale: 'en' }),
     );
     await flush();
     await act(async () => {
@@ -239,7 +239,7 @@ describe('useTaskReminders', () => {
 
   it('does nothing while signed out', async () => {
     renderHook(() =>
-      useTaskReminders({ enabled: false, notify: jest.fn(), t, locale: 'en' }),
+      useTaskReminders({ userId: null, notify: jest.fn(), t, locale: 'en' }),
     );
     await flush();
     expect(global.fetch).not.toHaveBeenCalled();
@@ -249,7 +249,7 @@ describe('useTaskReminders', () => {
     global.fetch = jest.fn(() => Promise.reject(new TypeError('offline')));
     const notify = jest.fn();
     renderHook(() =>
-      useTaskReminders({ enabled: true, notify, t, locale: 'en' }),
+      useTaskReminders({ userId: 'u1', notify, t, locale: 'en' }),
     );
     await flush();
     expect(notify).not.toHaveBeenCalled();

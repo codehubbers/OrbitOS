@@ -39,8 +39,9 @@ const mockShowNotification = jest.fn();
 jest.mock('@/system/services/NotificationRegistry', () => ({
   useNotification: () => ({ showNotification: mockShowNotification }),
 }));
+let mockUser;
 jest.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'me' } }),
+  useAuth: () => ({ user: mockUser }),
 }));
 
 const id = (n) => n.toString(16).padStart(24, '0');
@@ -94,6 +95,7 @@ beforeEach(() => {
   ];
   serverLists = [{ _id: WORK, name: 'Work' }];
   overrides = {};
+  mockUser = { id: 'me' };
   mockShowNotification.mockReset();
   global.fetch = jest.fn((url, options = {}) => {
     const method = options.method || 'GET';
@@ -518,6 +520,43 @@ it('shows reminders from the desktop as long-lived notifications', async () => {
       'info',
       15000,
     );
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("drops the previous account's reminders on a direct account switch", async () => {
+  const MINUTE = 60 * 1000;
+  const soon = new Date(Date.now() + MINUTE);
+  const tasksByUser = {
+    u1: [
+      task(A, 'Stand-up', {
+        dueDate: soon.toISOString(),
+        allDay: false,
+        reminder: 0,
+      }),
+    ],
+    u2: [],
+  };
+  overrides['GET /api/tasks'] = () =>
+    json(200, { tasks: tasksByUser[mockUser.id] });
+  jest.useFakeTimers();
+  try {
+    mockUser = { id: 'u1' };
+    const { rerender } = render(<TaskReminders />);
+    await act(async () => {});
+
+    // Sign out and straight back in as someone else, without a reload.
+    mockUser = { id: 'u2' };
+    rerender(<TaskReminders />);
+    await act(async () => {});
+    await act(async () => {
+      jest.advanceTimersByTime(2 * MINUTE);
+    });
+
+    expect(mockShowNotification).not.toHaveBeenCalled();
+    // The new account's reminders were loaded in their place.
+    expect(callsTo('GET', '/api/tasks')).toHaveLength(2);
   } finally {
     jest.useRealTimers();
   }

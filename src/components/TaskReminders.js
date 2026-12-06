@@ -16,7 +16,7 @@ export default function TaskReminders() {
   const { showNotification } = useNotification();
 
   useTaskReminders({
-    enabled: Boolean(user),
+    userId: user?.id ? String(user.id) : null,
     notify: (message) => showNotification(message, 'info', REMINDER_TOAST_MS),
     t,
     locale,
