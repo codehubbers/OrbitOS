@@ -1,6 +1,12 @@
 // src/pages/apps/notes.js
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useCollaboration } from '@/context/CollaborationContext';
@@ -38,7 +44,7 @@ const OpenFromDriveModal = ({ theme, onFileSelect, onClose }) => {
             <p>Loading files...</p>
           ) : textFiles.length === 0 ? (
             <p className="text-gray-500 italic">
-              No plain text files found in your Drive's root.
+              No plain text files found in your Drive&apos;s root.
             </p>
           ) : (
             <ul className="space-y-1">
@@ -536,12 +542,6 @@ const Notes = ({
     }, 0);
   };
 
-  const handleBold = () => wrapSelectedText('**');
-  const handleItalic = () => wrapSelectedText('*');
-  const handleStrikethrough = () => wrapSelectedText('~~');
-  const handleCode = () => wrapSelectedText('`');
-  const handleHeader = () => wrapSelectedText('# ', '');
-
   // --- COMBINED CONTENT HANDLER ---
   const handleContentChange = (e) => {
     const newContent = e.target.value;
@@ -726,6 +726,56 @@ const Notes = ({
     }
   };
 
+  // --- LATEST HANDLERS FOR MENUS, SHORTCUTS AND THE TOOLBAR ---
+  // Desktop gives Notes the same services for the life of the window
+  // (#203), so menus and shortcuts are set up once, not on every render.
+  // What they register must therefore not be a handler from the render that
+  // set them up (it would save or format old text): each registered action
+  // calls the latest handler through this ref instead.
+  const latestHandlersRef = useRef({});
+  useEffect(() => {
+    latestHandlersRef.current = {
+      handleNew,
+      handleOpen,
+      handleOpenLocal,
+      handleOpenFromDrive,
+      handleSave,
+      handleSaveAs,
+      handleSaveAsLocal,
+      handleSaveLocal,
+      handlePrint,
+      handleCreateNewLocal,
+      handleFindNext,
+      handleFindPrevious,
+      handleSelectAndFindNext,
+      wrapSelectedText,
+    };
+  });
+  const latest = useCallback(
+    (name) =>
+      (...args) =>
+        latestHandlersRef.current[name](...args),
+    [],
+  );
+
+  // The markdown toolbar lives in EnhancedWindow, so Notes hands these
+  // actions up through setMarkdownActions. They keep one identity for the
+  // life of the window: new functions on every render re-ran that hand-off,
+  // which re-rendered Notes, forever (#203).
+  const markdownActions = useMemo(() => {
+    const wrapWith =
+      (prefix, suffix = prefix) =>
+      () =>
+        latestHandlersRef.current.wrapSelectedText(prefix, suffix);
+    return {
+      handleBold: wrapWith('**'),
+      handleItalic: wrapWith('*'),
+      handleStrikethrough: wrapWith('~~'),
+      handleCode: wrapWith('`'),
+      handleHeader: wrapWith('# ', ''),
+    };
+  }, []);
+
   // --- USEEFFECT HOOKS FOR SERVICES ---
   useEffect(() => {
     if (dropdownService) {
@@ -734,26 +784,30 @@ const Notes = ({
         .find((d) => d.label === 'File');
       if (fileMenu) {
         fileMenu.items = [
-          { label: 'New', action: handleNew },
+          { label: 'New', action: latest('handleNew') },
           { type: 'separator' },
-          { label: 'Open', action: handleOpen },
-          { label: 'Open Local File', action: handleOpenLocal },
+          { label: 'Open', action: latest('handleOpen') },
+          { label: 'Open Local File', action: latest('handleOpenLocal') },
           {
             label: 'Open from Google Drive',
-            action: handleOpenFromDrive,
+            action: latest('handleOpenFromDrive'),
             disabled: !isDriveConnected,
           },
           { type: 'separator' },
-          { label: 'Save', action: handleSave, disabled: !hasChanges },
-          { label: 'Save As', action: handleSaveAs },
-          { label: 'Save As Local', action: handleSaveAsLocal },
+          {
+            label: 'Save',
+            action: latest('handleSave'),
+            disabled: !hasChanges,
+          },
+          { label: 'Save As', action: latest('handleSaveAs') },
+          { label: 'Save As Local', action: latest('handleSaveAsLocal') },
           {
             label: 'Save Local',
-            action: handleSaveLocal,
+            action: latest('handleSaveLocal'),
             disabled: !hasChanges,
           },
           { type: 'separator' },
-          { label: 'Print', action: handlePrint },
+          { label: 'Print', action: latest('handlePrint') },
         ];
       }
 
@@ -774,31 +828,34 @@ const Notes = ({
       if (searchMenu) {
         searchMenu.items.forEach((item) => {
           if (item.label === 'Select and Find Next') {
-            item.action = handleSelectAndFindNext;
+            item.action = latest('handleSelectAndFindNext');
             item.disabled = !hasSelection;
           }
         });
       }
     }
-  }, [dropdownService, hasChanges, hasSelection, isDriveConnected]);
+  }, [dropdownService, hasChanges, hasSelection, isDriveConnected, latest]);
 
   useEffect(() => {
     if (keyShortcutService) {
-      keyShortcutService.register('Ctrl+s', handleSave);
-      keyShortcutService.register('Ctrl+Shift+s', handleSaveLocal); // New shortcut for local save
-      keyShortcutService.register('Ctrl+n', handleNew);
-      keyShortcutService.register('Ctrl+Shift+n', handleCreateNewLocal); // New shortcut for new local file
+      keyShortcutService.register('Ctrl+s', latest('handleSave'));
+      keyShortcutService.register('Ctrl+Shift+s', latest('handleSaveLocal')); // New shortcut for local save
+      keyShortcutService.register('Ctrl+n', latest('handleNew'));
+      keyShortcutService.register(
+        'Ctrl+Shift+n',
+        latest('handleCreateNewLocal'),
+      ); // New shortcut for new local file
       keyShortcutService.register('Ctrl+f', () => setShowFindReplace(true));
       keyShortcutService.register('Ctrl+h', () => setShowFindReplace(true));
-      keyShortcutService.register('F3', handleFindNext);
-      keyShortcutService.register('Shift+F3', handleFindPrevious);
-      keyShortcutService.register('Ctrl+F3', handleSelectAndFindNext);
+      keyShortcutService.register('F3', latest('handleFindNext'));
+      keyShortcutService.register('Shift+F3', latest('handleFindPrevious'));
+      keyShortcutService.register('Ctrl+F3', latest('handleSelectAndFindNext'));
 
       return () => {
         keyShortcutService.cleanup();
       };
     }
-  }, [keyShortcutService]);
+  }, [keyShortcutService, latest]);
 
   useEffect(() => {
     if (infoService)
@@ -806,22 +863,8 @@ const Notes = ({
   }, [infoService]);
 
   useEffect(() => {
-    if (setMarkdownActions)
-      setMarkdownActions({
-        handleBold,
-        handleItalic,
-        handleStrikethrough,
-        handleCode,
-        handleHeader,
-      });
-  }, [
-    setMarkdownActions,
-    handleBold,
-    handleItalic,
-    handleStrikethrough,
-    handleCode,
-    handleHeader,
-  ]);
+    if (setMarkdownActions) setMarkdownActions(markdownActions);
+  }, [setMarkdownActions, markdownActions]);
 
   // --- JSX RENDER ---
   return (

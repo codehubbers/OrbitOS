@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Paint">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ef6f6f"/>
+      <stop offset="1" stop-color="#d2414a"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <path d="M32 14c-10 0-18 7.6-18 17s7.5 17 16 17c3 0 4-2 4-4 0-1.2-.6-2-.6-3 0-1.7 1.4-3 3-3H40c5.5 0 10-4.5 10-10C50 20.5 42 14 32 14z" fill="#ffffff"/>
+    <circle cx="23" cy="29" r="3" fill="#d2414a"/>
+    <circle cx="29" cy="21.5" r="3" fill="#d2414a"/>
+    <circle cx="38.5" cy="21.5" r="3" fill="#d2414a"/>
+    <circle cx="44" cy="29.5" r="3" fill="#d2414a"/>
+    <circle cx="24.5" cy="39" r="4" fill="#d2414a" fill-opacity="0.85"/>
+</svg>

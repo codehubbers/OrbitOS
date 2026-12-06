@@ -1,4 +1,5 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
+import { fetchSession, clearSessionCache } from '@/lib/session';
 
 const AuthContext = createContext();
 
@@ -73,6 +74,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Login failed');
       }
 
+      clearSessionCache();
       dispatch({ type: 'LOGIN_SUCCESS', payload: data });
       return data;
     } catch (error) {
@@ -93,6 +95,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Local admin login failed');
       }
 
+      clearSessionCache();
       dispatch({ type: 'LOGIN_SUCCESS', payload: data });
       return data;
     } catch (error) {
@@ -118,6 +121,7 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Registration failed');
       }
 
+      clearSessionCache();
       dispatch({ type: 'LOGIN_SUCCESS', payload: data });
       return data;
     } catch (error) {
@@ -128,6 +132,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
+      clearSessionCache();
       await fetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'include',
@@ -135,19 +140,17 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      clearSessionCache();
       dispatch({ type: 'LOGOUT' });
     }
   };
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/auth/me', {
-        credentials: 'include',
-      });
+      const { ok, user } = await fetchSession();
 
-      if (response.ok) {
-        const data = await response.json();
-        dispatch({ type: 'LOGIN_SUCCESS', payload: { user: data.user } });
+      if (ok && user) {
+        dispatch({ type: 'LOGIN_SUCCESS', payload: { user } });
       } else {
         dispatch({ type: 'SET_LOADING', payload: false });
       }
@@ -158,15 +161,10 @@ export function AuthProvider({ children }) {
 
   const refreshUser = async () => {
     try {
-      const response = await fetch('/api/auth/me', {
-        credentials: 'include',
-        cache: 'no-cache',
-      });
+      const { ok, user } = await fetchSession({ forceRefresh: true });
 
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Refreshed user data:', data.user);
-        dispatch({ type: 'UPDATE_USER', payload: data.user });
+      if (ok && user) {
+        dispatch({ type: 'UPDATE_USER', payload: user });
       }
     } catch (error) {
       console.error('Refresh user error:', error);

@@ -69,8 +69,7 @@ export default function useWindowDrag({
     [
       isDragging,
       isResizing,
-      size.width,
-      size.height,
+      size,
       updateWindow,
       handleResize,
       clearPreview,

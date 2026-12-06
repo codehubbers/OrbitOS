@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Games">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <ellipse cx="32" cy="34" rx="20" ry="9" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" transform="rotate(-18 32 34)"/>
+    <path d="M45 15l1.8 4.2L51 21l-4.2 1.8L45 27l-1.8-4.2L39 21l4.2-1.8z" fill="#ffe08a"/>
+    <circle cx="24" cy="40" r="5.5" fill="#ffffff"/>
+    <path d="M14 47q5-8 12-9" stroke="#6d28d9" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.85"/>
+</svg>

@@ -96,4 +96,6 @@ class TabManagerService {
   }
 }
 
-export default new TabManagerService();
+const tabManagerService = new TabManagerService();
+
+export default tabManagerService;

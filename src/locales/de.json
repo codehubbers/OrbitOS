@@ -1,0 +1,95 @@
+{
+  "taskbar": {
+    "groups": "Gruppen",
+    "windowGroupManager": "Fenstergruppen-Verwaltung",
+    "signedInAs": "Angemeldet als {{name}}",
+    "avatarAlt": "Profilbild",
+    "selectYear": "Jahr auswählen",
+    "selectMonthYear": "Monat auswählen - {{year}}",
+    "label": "Taskleiste",
+    "startMenu": "Startmenü",
+    "calendar": "Kalender öffnen"
+  },
+  "settings": {
+    "title": "Systemeinstellungen",
+    "appearance": "Darstellung",
+    "theme": "Design",
+    "language": "Sprache",
+    "languageDescription": "Wähle die Sprache der Oberfläche",
+    "languageSaveError": "Konnte nicht in deinem Konto gespeichert werden. Die Sprache gilt nur auf diesem Gerät.",
+    "wallpaper": "Hintergrundbild",
+    "wallpaperThumbnail": "Hintergrundbild-Vorschau",
+    "integrations": "Integrationen",
+    "checkingStatus": "Status wird geprüft...",
+    "disconnect": "Trennen",
+    "connect": "Verbinden",
+    "general": "Allgemein",
+    "notifications": "Benachrichtigungen",
+    "autoSave": "Automatisches Speichern",
+    "playStartupSound": "Startsound abspielen",
+    "display": "Anzeige",
+    "windowAnimations": "Fensteranimationen",
+    "transparencyEffects": "Transparenzeffekte",
+    "performance": "Leistung",
+    "hardwareAcceleration": "Hardwarebeschleunigung",
+    "reduceMotion": "Bewegung reduzieren",
+    "privacy": "Datenschutz",
+    "analytics": "Analyse",
+    "errorReporting": "Fehlerberichte"
+  },
+  "apps": {
+    "appstore": "App Store",
+    "browser": "Browser",
+    "calculator": "Rechner",
+    "filemanager": "Dateimanager",
+    "games": "Spiele",
+    "monitor": "Systemmonitor",
+    "music-player": "Musikplayer",
+    "notes": "Notizen",
+    "photos": "Fotos",
+    "paint": "Paint",
+    "settings": "Einstellungen",
+    "weather": "Wetter"
+  },
+  "desktop": {
+    "menu": "Schreibtisch",
+    "sortByName": "Nach Name sortieren",
+    "autoArrange": "Symbole automatisch anordnen",
+    "nextWallpaper": "Nächstes Hintergrundbild",
+    "settings": "Einstellungen",
+    "openApp": "Öffnen",
+    "closeApp": "Schließen"
+  },
+  "fileManager": {
+    "open": "Öffnen",
+    "download": "Herunterladen",
+    "share": "Teilen",
+    "delete": "Löschen",
+    "unshare": "Freigabe aufheben",
+    "noActions": "Keine Aktionen"
+  },
+  "launcher": {
+    "title": "Suche",
+    "placeholder": "Apps, Dateien und Befehle suchen…",
+    "results": "Ergebnisse",
+    "noResults": "Keine Ergebnisse",
+    "hint": "Tippen, um Apps, Dateien und Befehle zu suchen",
+    "groups": {
+      "apps": "Apps",
+      "files": "Dateien",
+      "commands": "Befehle"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "Datei",
+      "command": "Befehl"
+    },
+    "commands": {
+      "toggleDarkMode": "Dunkelmodus umschalten",
+      "nextWallpaper": "Hintergrundbild wechseln",
+      "lock": "Bildschirm sperren",
+      "logOut": "Abmelden",
+      "useTheme": "Zu {{name}} wechseln"
+    }
+  }
+}

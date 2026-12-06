@@ -10,11 +10,16 @@ import {
   useMusic,
   MUSIC_SAVE_DEBOUNCE_MS,
 } from '@/context/MusicContext';
+import { clearSessionCache } from '@/lib/session';
 
 beforeAll(() => {
   window.HTMLMediaElement.prototype.play = jest.fn().mockResolvedValue();
   window.HTMLMediaElement.prototype.pause = jest.fn();
   window.HTMLMediaElement.prototype.load = jest.fn();
+});
+
+beforeEach(() => {
+  clearSessionCache();
 });
 
 function Probe() {
@@ -87,7 +92,7 @@ function mockFetch({
       return {
         ok: meStatus === 200,
         status: meStatus,
-        json: async () => ({ user: { _id: 'user-1', preferences } }),
+        json: async () => ({ user: { id: 'user-1', preferences } }),
       };
     }
     if (url === '/api/files?meta=1') {
@@ -110,8 +115,8 @@ function mockFetch({
 // /api/auth/me reports.
 function mockAuthFlow() {
   const puts = [];
-  const USER_A = { _id: 'user-a', preferences: { music: savedMusic() } };
-  const USER_B = { _id: 'user-b', preferences: {} };
+  const USER_A = { id: 'user-a', preferences: { music: savedMusic() } };
+  const USER_B = { id: 'user-b', preferences: {} };
   let currentUser = null;
 
   global.fetch = jest.fn(async (url, options) => {
@@ -317,7 +322,7 @@ describe('Music Player playlist persistence (#127)', () => {
           ok: true,
           status: 200,
           json: async () => ({
-            user: { _id: 'user-1', preferences: { music: savedMusic() } },
+            user: { id: 'user-1', preferences: { music: savedMusic() } },
           }),
         };
       }
@@ -403,5 +408,34 @@ describe('Music Player playlist persistence (#127)', () => {
     expect(puts.length).toBeGreaterThan(0);
     const lastPut = puts[puts.length - 1];
     expect(lastPut.preferences.music.trackIds).toEqual(['orbitos-theme']);
+  });
+
+  it('also supports legacy _id user payloads as a fallback', async () => {
+    global.fetch = jest.fn(async (url) => {
+      if (url === '/api/auth/me') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            user: { _id: 'legacy-user', preferences: { music: savedMusic() } },
+          }),
+        };
+      }
+      if (url === '/api/files?meta=1') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ files: [FILE_A, FILE_B] }),
+        };
+      }
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    renderPlayer();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('ids').textContent).toBe(
+        'orbitos-theme,file-aaa,file-bbb',
+      ),
+    );
   });
 });
