@@ -28,6 +28,7 @@ const PALETTE = {
   weather: ['#49bdf2', '#1f8fd1'],
   photos: ['#ef7a6b', '#d24b3e'],
   paint: ['#ef6f6f', '#d2414a'],
+  games: ['#a78bfa', '#6d28d9'],
   terminal: ['#1e293b', '#0f172a'],
 };
 
@@ -116,6 +117,12 @@ const GLYPHS = {
     <circle cx="38.5" cy="21.5" r="3" fill="${c}"/>
     <circle cx="44" cy="29.5" r="3" fill="${c}"/>
     <circle cx="24.5" cy="39" r="4" fill="${c}" fill-opacity="0.85"/>`,
+  // A comet chasing a star across an orbit ring (mini games pack).
+  games: (c) => `
+    <ellipse cx="32" cy="34" rx="20" ry="9" fill="none" stroke="${W}" stroke-opacity="0.55" stroke-width="2.5" transform="rotate(-18 32 34)"/>
+    <path d="M45 15l1.8 4.2L51 21l-4.2 1.8L45 27l-1.8-4.2L39 21l4.2-1.8z" fill="#ffe08a"/>
+    <circle cx="24" cy="40" r="5.5" fill="${W}"/>
+    <path d="M14 47q5-8 12-9" stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.85"/>`,
   // Terminal window with prompt symbol (>) and cursor.
   terminal: () => `
     <rect x="12" y="14" width="40" height="32" rx="3" fill="#0f172a"/>
@@ -138,6 +145,7 @@ const NAMES = {
   weather: 'Weather',
   photos: 'Photos',
   paint: 'Paint',
+  games: 'Games',
   terminal: 'Terminal',
 };
 

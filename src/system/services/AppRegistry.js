@@ -11,6 +11,7 @@ import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
 import PhotosApp from '../apps/PhotosApp';
 import PaintApp from '../apps/PaintApp';
+import GamesApp from '../apps/GamesApp';
 import TerminalApp from '../apps/TerminalApp';
 
 /**
@@ -32,6 +33,7 @@ class AppRegistry {
       MusicPlayerApp,
       PhotosApp,
       PaintApp,
+      GamesApp,
       TerminalApp,
     ];
   }
