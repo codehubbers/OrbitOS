@@ -40,7 +40,9 @@ export default function AppIcon({ app, cell, grid, onMove }) {
     dispatch({ type: 'OPEN_APP', payload: app });
   };
 
-  // Right-click (or Shift+F10 on the focused icon) menu (#94).
+  // Right-click menu (#94). Keyboard users reach it with Shift+F10 or the
+  // context-menu key: there is no keydown handler for those, the browser
+  // fires `contextmenu` on the focused icon.
   const handleContextMenu = (e) => {
     const isOpen = state.openApps.some((open) => open.id === app.id);
     openMenu(
@@ -210,10 +212,16 @@ export default function AppIcon({ app, cell, grid, onMove }) {
             ? 'hue-rotate(0deg) saturate(2) brightness(1.5)'
             : 'none',
         }}
-        // Focusable so keyboard users can open the app (Enter) and its menu
-        // (Shift+F10 / the context-menu key).
+        // A focusable button for assistive tech: Enter or Space opens the app,
+        // Shift+F10 / the context-menu key opens its menu.
+        role="button"
+        aria-label={app.name}
         tabIndex={0}
-        onKeyDown={(e) => e.key === 'Enter' && openApp()}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault(); // Space would scroll the page
+          openApp();
+        }}
         onContextMenu={handleContextMenu}
         onClick={handleClick}
         onPointerDown={handlePointerDown}

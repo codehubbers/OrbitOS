@@ -64,7 +64,8 @@
     "download": "Herunterladen",
     "share": "Teilen",
     "delete": "Löschen",
-    "unshare": "Freigabe aufheben"
+    "unshare": "Freigabe aufheben",
+    "noActions": "Keine Aktionen"
   },
   "launcher": {
     "title": "Suche",

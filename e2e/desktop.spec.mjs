@@ -105,7 +105,11 @@ test('signs in, opens Calculator, and restores it from the taskbar', async ({
   await minimize.click();
   await expect(minimize).toBeHidden();
 
-  await page.getByRole('button', { name: 'Calculator', exact: true }).click();
+  // Scoped to the taskbar: the desktop icon is a button named "Calculator" too.
+  await page
+    .getByRole('region', { name: 'Taskbar' })
+    .getByRole('button', { name: 'Calculator', exact: true })
+    .click();
   await expect(minimize).toBeVisible();
 });
 
@@ -123,7 +127,9 @@ test('opens Notes from the desktop, edits text, and closes the window', async ({
   await page.getByRole('button', { name: 'Close window' }).click();
   await expect(editor).toBeHidden();
   await expect(
-    page.getByRole('button', { name: 'Notes', exact: true }),
+    page
+      .getByRole('region', { name: 'Taskbar' })
+      .getByRole('button', { name: 'Notes', exact: true }),
   ).toHaveCount(0);
 });
 

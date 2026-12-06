@@ -64,7 +64,8 @@
     "download": "下载",
     "share": "共享",
     "delete": "删除",
-    "unshare": "取消共享"
+    "unshare": "取消共享",
+    "noActions": "无可用操作"
   },
   "launcher": {
     "title": "搜索",
