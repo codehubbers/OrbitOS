@@ -32,6 +32,7 @@ describe('AppRegistry.getAllApps', () => {
         'music-player',
         'photos',
         'paint',
+        'games',
         'calendar',
       ]),
     );
