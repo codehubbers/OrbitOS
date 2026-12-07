@@ -13,39 +13,56 @@ export const useNotification = () => {
 };
 
 export const NotificationProvider = ({ children }) => {
-  const [notifications, setNotifications] = useState([]);
-  const [queue, setQueue] = useState([]);
+  const [toastState, setToastState] = useState({
+    notifications: [],
+    queue: [],
+  });
   const nextFallbackId = useRef(0);
 
-  const showNotification = (message, type = 'info', duration = 5000) => {
+  // options.action = { label, onClick } adds a button to the toast;
+  // options.persistent keeps it on screen until the button or close is used.
+  const showNotification = (
+    message,
+    type = 'info',
+    duration = 5000,
+    options = {},
+  ) => {
     // Self-hosted HTTP deployments may not have crypto.randomUUID.
     const id =
       globalThis.crypto?.randomUUID?.() ??
       `notification-${++nextFallbackId.current}`;
-    const notification = { id, message, type, duration };
+    const notification = {
+      id,
+      message,
+      type,
+      duration,
+      action: options.action || null,
+      persistent: Boolean(options.persistent),
+    };
 
-    setNotifications((prev) => {
-      if (prev.length < 5) {
-        return [...prev, notification];
-      } else {
-        setQueue((q) => [...q, notification]);
-        return prev;
+    setToastState(({ notifications, queue }) => {
+      if (notifications.length < 5) {
+        return { notifications: [...notifications, notification], queue };
       }
+      return { notifications, queue: [...queue, notification] };
     });
   };
 
   const removeNotification = (id) => {
-    setNotifications((prev) => {
-      const filtered = prev.filter((n) => n.id !== id);
-
-      // If there's space and items in queue, move one from queue to notifications
-      if (filtered.length < 5 && queue.length > 0) {
-        const nextNotification = queue[0];
-        setQueue((q) => q.slice(1));
-        return [...filtered, nextNotification];
+    setToastState((state) => {
+      const { notifications, queue } = state;
+      const remaining = notifications.filter(
+        (notification) => notification.id !== id,
+      );
+      if (remaining.length === notifications.length) {
+        return state;
       }
 
-      return filtered;
+      const [next, ...pending] = queue;
+      return {
+        notifications: next ? [...remaining, next] : remaining,
+        queue: pending,
+      };
     });
   };
 
@@ -53,7 +70,7 @@ export const NotificationProvider = ({ children }) => {
     <NotificationContext.Provider value={{ showNotification }}>
       {children}
       <NotificationToaster
-        notifications={notifications}
+        notifications={toastState.notifications}
         onRemove={removeNotification}
       />
     </NotificationContext.Provider>
@@ -75,6 +92,7 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
   }, [notification.id, notification.duration]);
 
   useEffect(() => {
+    if (notification.persistent) return undefined;
     const updateTimer = () => {
       if (!isPaused && !isExiting) {
         const elapsed = Date.now() - startTimeRef.current;
@@ -100,10 +118,24 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
         cancelAnimationFrame(timerRef.current);
       }
     };
-  }, [isPaused, isExiting, notification.id, notification.duration, onRemove]);
+  }, [
+    isPaused,
+    isExiting,
+    notification.id,
+    notification.duration,
+    notification.persistent,
+    onRemove,
+  ]);
+
+  const dismiss = () => {
+    setIsExiting(true);
+    setTimeout(() => onRemove(notification.id), 300);
+  };
 
   const secondsLeft = Math.ceil(timeLeft / 1000);
-  const progressPercent = (timeLeft / (notification.duration - 500)) * 100;
+  const progressPercent = notification.persistent
+    ? 100
+    : (timeLeft / (notification.duration - 500)) * 100;
   const borderOpacity = Math.max(0.1, progressPercent / 100);
 
   const formatMessage = (message) => {
@@ -147,21 +179,57 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
         <div className="whitespace-pre-line text-sm leading-5">
           {formatMessage(notification.message)}
         </div>
+        {notification.action && (
+          <button
+            type="button"
+            className="mt-2 px-3 py-1 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+            onClick={() => {
+              notification.action.onClick();
+              dismiss();
+            }}
+          >
+            {notification.action.label}
+          </button>
+        )}
       </div>
-      <div className="flex flex-col items-center border-l border-gray-400 pl-4 pr-2 relative z-10">
-        <svg
-          className="w-5 h-5 text-gray-500 mb-1"
-          fill="currentColor"
-          viewBox="0 0 20 20"
+      {notification.persistent ? (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          className="relative z-10 p-1 rounded text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          onClick={dismiss}
         >
-          <path
-            fillRule="evenodd"
-            d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <span className="text-sm font-mono text-gray-600">{secondsLeft}s</span>
-      </div>
+          <svg
+            className="w-4 h-4"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+      ) : (
+        <div className="flex flex-col items-center border-l border-gray-400 pl-4 pr-2 relative z-10">
+          <svg
+            className="w-5 h-5 text-gray-500 mb-1"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              fillRule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+              clipRule="evenodd"
+            />
+          </svg>
+          <span className="text-sm font-mono text-gray-600">
+            {secondsLeft}s
+          </span>
+        </div>
+      )}
     </div>
   );
 };

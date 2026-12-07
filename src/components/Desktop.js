@@ -93,6 +93,10 @@ const appComponents = {
     loading: AppLoading,
     ssr: false,
   }),
+  terminal: dynamic(() => import('@/pages/apps/terminal'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
   'tab-manager': dynamic(() => import('./TabManager'), {
     loading: AppLoading,
     ssr: false,
