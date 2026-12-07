@@ -157,5 +157,14 @@
       "gone": "That item was deleted somewhere else.",
       "listChanged": "This list changed somewhere else, so it was reloaded."
     }
+  },
+  "pwa": {
+    "offlineTitle": "You're offline",
+    "offlineBody": "OrbitOS needs a connection to load your desktop. It will try again as soon as you're back online.",
+    "retry": "Try again",
+    "offlineToast": "You're offline. Open apps keep working; changes that need the server will fail until you reconnect.",
+    "onlineToast": "Back online",
+    "updateAvailable": "A new version of OrbitOS is available.",
+    "reload": "Reload"
   }
 }

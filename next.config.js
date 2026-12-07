@@ -1,8 +1,32 @@
 /** @type {import('next').NextConfig} */
 const path = require('path');
+const { execSync } = require('child_process');
+
+// Changes on every deploy so the browser installs the new service worker
+// (public/sw.js is registered as /sw.js?v=<id>, #112). Docker builds have no
+// .git, so they fall back to the build time.
+function resolveBuildId() {
+  const fromEnv =
+    process.env.ORBIT_BUILD_ID ||
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.GITHUB_SHA;
+  if (fromEnv) return fromEnv.slice(0, 12);
+  try {
+    return execSync('git rev-parse --short=12 HEAD', {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString()
+      .trim();
+  } catch {
+    return String(Date.now());
+  }
+}
 
 const nextConfig = {
   reactStrictMode: true,
+  env: {
+    NEXT_PUBLIC_BUILD_ID: resolveBuildId(),
+  },
   // Docker image: emit .next/standalone with a traced, minimal node_modules
   // so the production image stays small. `next dev` is unaffected; a local
   // `next start` still works but prints a harmless warning that standalone

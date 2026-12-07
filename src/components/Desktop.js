@@ -38,6 +38,7 @@ import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
 import PaintApp from '@/pages/apps/paint';
 import GamesApp from '@/pages/apps/games';
+import Terminal from '@/pages/apps/terminal';
 import TodoApp from '@/pages/apps/todo';
 import TaskReminders from './TaskReminders';
 
@@ -58,6 +59,7 @@ const appComponents = {
   photos: PhotosApp,
   paint: PaintApp,
   games: GamesApp,
+  terminal: Terminal,
   todo: TodoApp,
 
   'tab-manager': TabManager,

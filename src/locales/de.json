@@ -157,5 +157,14 @@
       "gone": "Das wurde an anderer Stelle gelöscht.",
       "listChanged": "Diese Liste wurde an anderer Stelle geändert und neu geladen."
     }
+  },
+  "pwa": {
+    "offlineTitle": "Du bist offline",
+    "offlineBody": "OrbitOS braucht eine Verbindung, um deinen Desktop zu laden. Sobald du wieder online bist, wird es erneut versucht.",
+    "retry": "Erneut versuchen",
+    "offlineToast": "Du bist offline. Geöffnete Apps funktionieren weiter; Änderungen, die den Server brauchen, schlagen fehl, bis die Verbindung zurück ist.",
+    "onlineToast": "Wieder online",
+    "updateAvailable": "Eine neue Version von OrbitOS ist verfügbar.",
+    "reload": "Neu laden"
   }
 }
