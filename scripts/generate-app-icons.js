@@ -30,6 +30,7 @@ const PALETTE = {
   paint: ['#ef6f6f', '#d2414a'],
   games: ['#a78bfa', '#6d28d9'],
   texteditor: ['#14b8a6', '#0d9488'],
+  terminal: ['#1e293b', '#0f172a'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -132,6 +133,14 @@ const GLYPHS = {
     <rect x="18" y="36" width="24" height="2" rx="1" fill="${c}"/>
     <rect x="18" y="42" width="14" height="2" rx="1" fill="${c}"/>
     <rect x="34" y="41" width="2" height="4" fill="#3b82f6"/>`,
+  // Terminal window with prompt symbol (>) and cursor.
+  terminal: () => `
+    <rect x="12" y="14" width="40" height="32" rx="3" fill="#0f172a"/>
+    <path d="M18 24 L24 28 L18 32" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="28" y="26" width="2" height="4" fill="#22c55e"/>
+    <rect x="32" y="27" width="12" height="1.5" rx="0.5" fill="#64748b"/>
+    <rect x="32" y="35" width="8" height="1.5" rx="0.5" fill="#64748b"/>
+    <rect x="32" y="39" width="14" height="1.5" rx="0.5" fill="#64748b"/>`,
 };
 
 const NAMES = {
@@ -148,6 +157,7 @@ const NAMES = {
   paint: 'Paint',
   games: 'Games',
   texteditor: 'Text Editor',
+  terminal: 'Terminal',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {

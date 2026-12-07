@@ -13,6 +13,7 @@ import PhotosApp from '../apps/PhotosApp';
 import PaintApp from '../apps/PaintApp';
 import GamesApp from '../apps/GamesApp';
 import TextEditorApp from '../apps/TextEditorApp';
+import TerminalApp from '../apps/TerminalApp';
 
 /**
  * A central registry for all available applications.
@@ -35,6 +36,7 @@ class AppRegistry {
       PaintApp,
       GamesApp,
       TextEditorApp,
+      TerminalApp,
     ];
   }
 
