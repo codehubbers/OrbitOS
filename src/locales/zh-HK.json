@@ -144,5 +144,14 @@
       "teal": "青色",
       "gray": "灰色"
     }
+  },
+  "pwa": {
+    "offlineTitle": "你已離線",
+    "offlineBody": "OrbitOS 需要網絡連線才能載入你的桌面。恢復連線後會自動重試。",
+    "retry": "重試",
+    "offlineToast": "你已離線。已開啟的應用程式仍可使用；需要伺服器的更改在重新連線前會失敗。",
+    "onlineToast": "已恢復連線",
+    "updateAvailable": "OrbitOS 有新版本可用。",
+    "reload": "重新載入"
   }
 }

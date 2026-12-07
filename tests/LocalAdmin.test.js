@@ -46,8 +46,14 @@ function localRequest(method = 'POST') {
 }
 
 const originalNodeEnv = process.env.NODE_ENV;
+const originalJwtSecret = process.env.JWT_SECRET;
 
 describe('local admin authentication', () => {
+  beforeAll(() => {
+    // Some cases switch to production, which refuses the dev fallback secret.
+    process.env.JWT_SECRET = 'local-admin-test-secret';
+  });
+
   beforeEach(() => {
     process.env.NODE_ENV = 'development';
     process.env.NEXT_PUBLIC_ENABLE_LOCAL_ADMIN = 'true';
@@ -56,6 +62,8 @@ describe('local admin authentication', () => {
 
   afterAll(() => {
     process.env.NODE_ENV = originalNodeEnv;
+    if (originalJwtSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalJwtSecret;
   });
 
   it('logs in a virtual admin without querying for a database account', async () => {

@@ -3,16 +3,17 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { useAuth } from '@/context/AuthContext';
 import Desktop from '@/components/Desktop';
+import OfflineScreen from '@/components/OfflineScreen';
 
 export default function Home() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, isOffline, retryAuth } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isLoading && !isAuthenticated && !isOffline) {
       router.push('/auth');
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, isOffline, router]);
 
   if (isLoading) {
     return (
@@ -20,6 +21,10 @@ export default function Home() {
         <div className="text-white text-xl">Loading OrbitOS...</div>
       </div>
     );
+  }
+
+  if (!isAuthenticated && isOffline) {
+    return <OfflineScreen onRetry={retryAuth} />;
   }
 
   if (!isAuthenticated) {
