@@ -1,5 +1,6 @@
 import { useState, useEffect, useId } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { getThemePresentation } from '@/themes/themePresentation';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -20,6 +21,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const { register } = useAuth();
+  const { form } = getThemePresentation(theme.id).auth;
 
   const checkPasswordStrength = (password) => {
     let strength = 0;
@@ -125,16 +127,43 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     }
   };
 
-  const getStrengthColor = () => {
-    if (passwordStrength <= 2) return 'bg-red-500';
-    if (passwordStrength <= 3) return 'bg-yellow-500';
-    return 'bg-green-500';
-  };
+  const strengthVar =
+    passwordStrength <= 2
+      ? 'var(--auth-error)'
+      : passwordStrength <= 3
+        ? 'var(--auth-warning)'
+        : 'var(--auth-success)';
 
   const getStrengthText = () => {
     if (passwordStrength <= 2) return 'Weak';
     if (passwordStrength <= 3) return 'Medium';
     return 'Strong';
+  };
+
+  const inputClass = (hasError) =>
+    `w-full rounded-xl border px-4 py-3 backdrop-blur-sm transition-all placeholder:text-[color:var(--auth-placeholder)] focus:border-transparent focus:outline-none focus:ring-2 ${
+      hasError
+        ? 'border-[color:var(--auth-error)]'
+        : 'border-[color:var(--auth-field-border)]'
+    }`;
+
+  // One place publishes every token the card paints with, so hover, focus and
+  // ::placeholder states reach the same values the inline styles do.
+  const surface = {
+    background: form.cardBackground,
+    borderColor: form.cardBorder,
+    color: form.fieldText,
+    '--auth-card-border': form.cardBorder,
+    '--auth-field-border': form.fieldBorder,
+    '--auth-heading': form.headingText,
+    '--auth-label': form.labelText,
+    '--auth-muted': form.mutedText,
+    '--auth-placeholder': form.placeholderText,
+    '--auth-link': form.linkText,
+    '--auth-error': form.errorText,
+    '--auth-warning': form.warningText,
+    '--auth-success': form.successText,
+    '--tw-ring-color': form.fieldBorder,
   };
 
   return (
@@ -144,16 +173,23 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
       exit={{ opacity: 0, x: -100 }}
       className="w-full max-w-md"
     >
-      <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl overflow-y-auto max-h-[90vh] scrollbar-hide">
-        <div className="text-center mb-8">
+      <div
+        className="max-h-[90vh] overflow-y-auto rounded-3xl border p-8 shadow-2xl backdrop-blur-xl scrollbar-hide"
+        style={surface}
+      >
+        <div className="mb-8 text-center">
           <button
             onClick={onBack}
-            className="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+            className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-[color:var(--auth-heading)] transition hover:brightness-125"
           >
             ←
           </button>
-          <h2 className="text-3xl font-bold text-white mb-2">Join OrbitOS</h2>
-          <p className="text-white/70">Create your digital workspace</p>
+          <h2 className="mb-2 text-3xl font-bold text-[color:var(--auth-heading)]">
+            Join OrbitOS
+          </h2>
+          <p className="text-[color:var(--auth-muted)]">
+            Create your digital workspace
+          </p>
         </div>
 
         {/** Registration form */}
@@ -162,7 +198,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           <div>
             <label
               htmlFor={`${formId}-username`}
-              className="block text-sm font-medium text-white/90 mb-2"
+              className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
               Username
             </label>
@@ -172,22 +208,22 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               name="username"
               value={formData.username}
               onChange={handleChange}
-              className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${
-                errors.username
-                  ? 'border-red-400'
-                  : usernameAvailable === true
-                    ? 'border-green-400'
-                    : usernameAvailable === false
-                      ? 'border-red-400'
-                      : 'border-white/20'
-              } text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm`}
+              style={{
+                background: form.fieldBackground,
+                color: form.fieldText,
+              }}
+              className={`${inputClass(errors.username)} ${
+                usernameAvailable === true
+                  ? 'border-[color:var(--auth-success)]'
+                  : ''
+              }`}
               placeholder="Choose a username"
             />
             {errors.username && (
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-1 text-sm text-red-400"
+                className="mt-1 text-sm text-[color:var(--auth-error)]"
               >
                 {errors.username}
               </motion.p>
@@ -196,7 +232,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-1 text-sm text-green-400"
+                className="mt-1 text-sm text-[color:var(--auth-success)]"
               >
                 ✓ Username is available
               </motion.p>
@@ -206,7 +242,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           <div>
             <label
               htmlFor={`${formId}-email`}
-              className="block text-sm font-medium text-white/90 mb-2"
+              className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
               Email Address
             </label>
@@ -216,16 +252,18 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${
-                errors.email ? 'border-red-400' : 'border-white/20'
-              } text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm`}
+              style={{
+                background: form.fieldBackground,
+                color: form.fieldText,
+              }}
+              className={inputClass(errors.email)}
               placeholder="Enter your email"
             />
             {errors.email && (
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-1 text-sm text-red-400"
+                className="mt-1 text-sm text-[color:var(--auth-error)]"
               >
                 {errors.email}
               </motion.p>
@@ -235,7 +273,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           <div>
             <label
               htmlFor={`${formId}-display-name`}
-              className="block text-sm font-medium text-white/90 mb-2"
+              className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
               Display Name (Optional)
             </label>
@@ -245,7 +283,11 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               name="displayName"
               value={formData.displayName}
               onChange={handleChange}
-              className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm"
+              style={{
+                background: form.fieldBackground,
+                color: form.fieldText,
+              }}
+              className={inputClass(false)}
               placeholder="How should we display your name?"
             />
           </div>
@@ -253,7 +295,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           <div>
             <label
               htmlFor={`${formId}-password`}
-              className="block text-sm font-medium text-white/90 mb-2"
+              className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
               Password
             </label>
@@ -265,15 +307,17 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 pr-10 rounded-xl bg-white/5 border ${
-                  errors.password ? 'border-red-400' : 'border-white/20'
-                } text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm`}
+                style={{
+                  background: form.fieldBackground,
+                  color: form.fieldText,
+                }}
+                className={`${inputClass(errors.password)} pr-10`}
                 placeholder="Create a strong password"
               />
 
               <span
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 cursor-pointer hover:text-white transition"
+                className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
               >
                 {showPassword ? (
                   <Eye size={18} strokeWidth={2} />
@@ -285,25 +329,23 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
 
             {formData.password && (
               <div className="mt-2">
-                <div className="flex items-center justify-between text-sm mb-1">
-                  <span className="text-white/70">Password strength:</span>
-                  <span
-                    className={`font-medium ${
-                      passwordStrength <= 2
-                        ? 'text-red-400'
-                        : passwordStrength <= 3
-                          ? 'text-yellow-400'
-                          : 'text-green-400'
-                    }`}
-                  >
+                <div className="mb-1 flex items-center justify-between text-sm">
+                  <span className="text-[color:var(--auth-muted)]">
+                    Password strength:
+                  </span>
+                  <span className="font-medium" style={{ color: strengthVar }}>
                     {getStrengthText()}
                   </span>
                 </div>
-                <div className="w-full bg-white/10 rounded-full h-2">
+                <div
+                  className="h-2 w-full rounded-full border border-[color:var(--auth-field-border)]"
+                  style={{ background: form.fieldBackground }}
+                >
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(passwordStrength / 5) * 100}%` }}
-                    className={`h-2 rounded-full transition-all ${getStrengthColor()}`}
+                    className="h-2 rounded-full transition-all"
+                    style={{ background: strengthVar }}
                   />
                 </div>
               </div>
@@ -313,7 +355,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-1 text-sm text-red-400"
+                className="mt-1 text-sm text-[color:var(--auth-error)]"
               >
                 {errors.password}
               </motion.p>
@@ -323,7 +365,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           <div>
             <label
               htmlFor={`${formId}-confirm-password`}
-              className="block text-sm font-medium text-white/90 mb-2"
+              className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
               Confirm Password
             </label>
@@ -333,16 +375,18 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               name="confirmPassword"
               value={formData.confirmPassword}
               onChange={handleChange}
-              className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${
-                errors.confirmPassword ? 'border-red-400' : 'border-white/20'
-              } text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm`}
+              style={{
+                background: form.fieldBackground,
+                color: form.fieldText,
+              }}
+              className={inputClass(errors.confirmPassword)}
               placeholder="Confirm your password"
             />
             {errors.confirmPassword && (
               <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-1 text-sm text-red-400"
+                className="mt-1 text-sm text-[color:var(--auth-error)]"
               >
                 {errors.confirmPassword}
               </motion.p>
@@ -356,23 +400,24 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               name="acceptTerms"
               checked={formData.acceptTerms}
               onChange={handleChange}
-              className="w-4 h-4 text-blue-600 bg-white/10 border-white/30 rounded focus:ring-blue-500 focus:ring-2 mt-1"
+              className="mt-1 h-4 w-4 rounded border-[color:var(--auth-field-border)] accent-[color:var(--auth-heading)] focus:ring-2 focus:ring-[color:var(--auth-field-border)]"
+              style={{ background: form.fieldBackground }}
             />
             <label
               htmlFor={`${formId}-accept-terms`}
-              className="ml-2 text-sm text-white/80"
+              className="ml-2 text-sm text-[color:var(--auth-muted)]"
             >
               I agree to the{' '}
               <button
                 type="button"
-                className="text-blue-400 hover:text-blue-300 underline"
+                className="text-[color:var(--auth-link)] underline hover:text-[color:var(--auth-heading)]"
               >
                 Terms of Service
               </button>{' '}
               and{' '}
               <button
                 type="button"
-                className="text-blue-400 hover:text-blue-300 underline"
+                className="text-[color:var(--auth-link)] underline hover:text-[color:var(--auth-heading)]"
               >
                 Privacy Policy
               </button>
@@ -383,7 +428,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             <motion.p
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-sm text-red-400"
+              className="text-sm text-[color:var(--auth-error)]"
             >
               {errors.acceptTerms}
             </motion.p>
@@ -393,9 +438,12 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-4 rounded-xl bg-red-500/20 border border-red-500/30 backdrop-blur-sm"
+              className="rounded-xl border border-[color:var(--auth-error)] p-4"
+              style={{ background: form.fieldBackground }}
             >
-              <p className="text-sm text-red-300">{errors.submit}</p>
+              <p className="text-sm text-[color:var(--auth-error)]">
+                {errors.submit}
+              </p>
             </motion.div>
           )}
 
@@ -404,11 +452,15 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             disabled={isLoading}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg disabled:cursor-not-allowed"
+            className="w-full rounded-xl px-4 py-3 font-semibold shadow-lg transition-all duration-300 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            style={{
+              background: form.submitBackground,
+              color: form.submitForeground,
+            }}
           >
             {isLoading ? (
               <div className="flex items-center justify-center">
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Creating Account...
               </div>
             ) : (

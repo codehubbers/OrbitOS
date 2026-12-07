@@ -5,6 +5,12 @@
  *
  * Keeping these values separate preserves the exact nested theme structure
  * used by ThemeRegistry's key-parity regression test.
+ *
+ * `auth.form` carries every colour the sign-in and registration cards paint
+ * with. Those two components used to hard-code a white-on-glass look, which
+ * made them unreadable on light themes (#219), so each pairing here is held
+ * to WCAG 2.2 AA by tests/themePresentation.test.js: 4.5:1 for text and 3:1
+ * for field and card boundaries.
  */
 export const THEME_PRESENTATION = {
   light: {
@@ -22,6 +28,23 @@ export const THEME_PRESENTATION = {
       secondaryButtonBackground: 'rgba(37, 99, 235, 0.92)',
       secondaryButtonBorder: 'rgba(96, 165, 250, 0.5)',
       secondaryButtonForeground: '#ffffff',
+      form: {
+        cardBackground: 'rgba(0, 0, 0, 0.3)',
+        cardBorder: 'rgba(255, 255, 255, 0.58)',
+        fieldBackground: 'rgba(0, 0, 0, 0.22)',
+        fieldBorder: 'rgba(255, 255, 255, 0.5)',
+        headingText: '#ffffff',
+        labelText: '#ffffff',
+        fieldText: '#ffffff',
+        mutedText: 'rgba(255, 255, 255, 0.82)',
+        placeholderText: 'rgba(255, 255, 255, 0.72)',
+        linkText: '#bfdbfe',
+        errorText: '#fecaca',
+        warningText: '#fde68a',
+        successText: '#86efac',
+        submitBackground: '#9333ea',
+        submitForeground: '#ffffff',
+      },
     },
     monitor: {
       rowHover: 'hover:bg-gray-50',
@@ -43,6 +66,23 @@ export const THEME_PRESENTATION = {
       secondaryButtonBackground: 'rgba(37, 99, 235, 0.9)',
       secondaryButtonBorder: 'rgba(59, 130, 246, 0.45)',
       secondaryButtonForeground: '#ffffff',
+      form: {
+        cardBackground: 'rgba(255, 255, 255, 0.1)',
+        cardBorder: 'rgba(255, 255, 255, 0.38)',
+        fieldBackground: 'rgba(255, 255, 255, 0.07)',
+        fieldBorder: 'rgba(255, 255, 255, 0.4)',
+        headingText: '#ffffff',
+        labelText: '#ffffff',
+        fieldText: '#ffffff',
+        mutedText: 'rgba(255, 255, 255, 0.78)',
+        placeholderText: 'rgba(255, 255, 255, 0.68)',
+        linkText: '#93c5fd',
+        errorText: '#f87171',
+        warningText: '#fbbf24',
+        successText: '#4ade80',
+        submitBackground: '#9333ea',
+        submitForeground: '#ffffff',
+      },
     },
     monitor: {
       rowHover: 'hover:bg-gray-600',
@@ -64,6 +104,23 @@ export const THEME_PRESENTATION = {
       secondaryButtonBackground: '#facc15',
       secondaryButtonBorder: '#ffffff',
       secondaryButtonForeground: '#000000',
+      form: {
+        cardBackground: 'rgba(0, 0, 0, 0.72)',
+        cardBorder: '#ffffff',
+        fieldBackground: '#000000',
+        fieldBorder: '#ffffff',
+        headingText: '#ffffff',
+        labelText: '#ffffff',
+        fieldText: '#ffffff',
+        mutedText: 'rgba(255, 255, 255, 0.9)',
+        placeholderText: 'rgba(255, 255, 255, 0.9)',
+        linkText: '#facc15',
+        errorText: '#fecaca',
+        warningText: '#fde68a',
+        successText: '#86efac',
+        submitBackground: '#facc15',
+        submitForeground: '#000000',
+      },
     },
     monitor: {
       rowHover: 'hover:bg-white/10',
@@ -85,6 +142,23 @@ export const THEME_PRESENTATION = {
       secondaryButtonBackground: '#5e81ac',
       secondaryButtonBorder: '#81a1c1',
       secondaryButtonForeground: '#eceff4',
+      form: {
+        cardBackground: 'rgba(46, 52, 64, 0.48)',
+        cardBorder: 'rgba(216, 222, 233, 0.62)',
+        fieldBackground: 'rgba(59, 66, 82, 0.6)',
+        fieldBorder: 'rgba(216, 222, 233, 0.6)',
+        headingText: '#eceff4',
+        labelText: '#eceff4',
+        fieldText: '#eceff4',
+        mutedText: 'rgba(236, 239, 244, 0.82)',
+        placeholderText: 'rgba(216, 222, 233, 0.82)',
+        linkText: '#88c0d0',
+        errorText: '#fca5a5',
+        warningText: '#ebcb8b',
+        successText: '#a3be8c',
+        submitBackground: '#46668f',
+        submitForeground: '#eceff4',
+      },
     },
     monitor: {
       rowHover: 'hover:bg-[#434c5e]',
@@ -106,6 +180,23 @@ export const THEME_PRESENTATION = {
       secondaryButtonBackground: '#268bd2',
       secondaryButtonBorder: '#1e78b8',
       secondaryButtonForeground: '#ffffff',
+      form: {
+        cardBackground: 'rgba(238, 232, 213, 0.72)',
+        cardBorder: '#586e75',
+        fieldBackground: '#fdf6e3',
+        fieldBorder: '#586e75',
+        headingText: '#073642',
+        labelText: '#073642',
+        fieldText: '#073642',
+        mutedText: 'rgba(7, 54, 66, 0.82)',
+        placeholderText: '#536a72',
+        linkText: '#17679e',
+        errorText: '#b91c1c',
+        warningText: '#854d0e',
+        successText: '#166534',
+        submitBackground: '#1e78b8',
+        submitForeground: '#ffffff',
+      },
     },
     monitor: {
       rowHover: 'hover:bg-[#eee8d5]',
@@ -127,6 +218,23 @@ export const THEME_PRESENTATION = {
       secondaryButtonBackground: '#bd93f9',
       secondaryButtonBorder: '#a879e8',
       secondaryButtonForeground: '#282a36',
+      form: {
+        cardBackground: 'rgba(40, 42, 54, 0.46)',
+        cardBorder: 'rgba(248, 248, 242, 0.42)',
+        fieldBackground: 'rgba(68, 71, 90, 0.55)',
+        fieldBorder: 'rgba(248, 248, 242, 0.45)',
+        headingText: '#f8f8f2',
+        labelText: '#f8f8f2',
+        fieldText: '#f8f8f2',
+        mutedText: 'rgba(248, 248, 242, 0.82)',
+        placeholderText: 'rgba(248, 248, 242, 0.68)',
+        linkText: '#bd93f9',
+        errorText: '#ff6b6b',
+        warningText: '#f1fa8c',
+        successText: '#50fa7b',
+        submitBackground: '#bd93f9',
+        submitForeground: '#282a36',
+      },
     },
     monitor: {
       rowHover: 'hover:bg-[#44475a]',
