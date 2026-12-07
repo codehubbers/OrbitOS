@@ -1,12 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User';
 import { AuthError } from './authErrors';
+import { getJwtSecret } from './jwtSecret';
 
-const getJwtSecret = () => {
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
-  if (process.env.NODE_ENV !== 'production') return 'orbitos-secret-key';
-  throw new Error('JWT_SECRET must be configured in production');
-};
 const LOCAL_ADMIN_ID = '000000000000000000000000';
 const LOCAL_ADMIN_ISSUER = 'orbitos-local-admin';
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);

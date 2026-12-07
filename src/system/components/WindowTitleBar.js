@@ -4,6 +4,12 @@
 
 import React, { memo } from 'react';
 
+// Visible keyboard focus for the title-bar controls (#81). `outline-current`
+// follows the active theme's title-bar text colour, so the ring stays
+// visible in every theme (including High Contrast).
+const focusRing =
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
+
 const WindowTitleBar = ({
   app,
   theme,
@@ -18,6 +24,7 @@ const WindowTitleBar = ({
   return (
     <div
       className={`${theme.window.header} px-3 py-2 flex justify-between items-center window-drag border-b select-none`}
+      data-testid="window-title-bar"
       style={{ height: '32px', userSelect: 'none' }}
       onMouseDown={onMouseDown}
       onDoubleClick={onDoubleClick}
@@ -34,7 +41,7 @@ const WindowTitleBar = ({
             e.stopPropagation();
             onToggleAlwaysOnTop();
           }}
-          className={`w-3 h-3 rounded-full transition-colors ${
+          className={`w-3 h-3 rounded-full transition-colors ${focusRing} ${
             app.alwaysOnTop === true
               ? 'bg-green-500 hover:bg-green-600'
               : 'bg-gray-400 hover:bg-gray-500'
@@ -51,7 +58,7 @@ const WindowTitleBar = ({
             e.stopPropagation();
             onMinimize();
           }}
-          className="w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors"
+          className={`w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors ${focusRing}`}
           title="Minimize"
           aria-label="Minimize window"
         />
@@ -60,7 +67,7 @@ const WindowTitleBar = ({
             e.stopPropagation();
             onMaximize();
           }}
-          className="w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600"
+          className={`w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600 ${focusRing}`}
           title={isMaximized ? 'Restore' : 'Maximize'}
           aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
         />
@@ -69,7 +76,7 @@ const WindowTitleBar = ({
             e.stopPropagation();
             onClose();
           }}
-          className="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600"
+          className={`w-3 h-3 bg-red-500 rounded-full hover:bg-red-600 ${focusRing}`}
           title="Close"
           aria-label="Close window"
         />

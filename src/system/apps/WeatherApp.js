@@ -1,8 +1,10 @@
 import App from './App';
 
-export default new App({
+const weatherApp = new App({
   id: 'weather',
   name: 'Weather',
   icon: '/icons/apps/weather.svg',
   component: 'weather',
 });
+
+export default weatherApp;

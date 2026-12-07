@@ -365,6 +365,35 @@ describe('LockScreen', () => {
       expect.objectContaining({ body: JSON.stringify({}) }),
     );
   });
+
+  it('recognises the local dev admin after a reload when /api/auth/me returns user.id without _id', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200 });
+    const onUnlock = jest.fn();
+    const { rerender } = render(<LockScreen user={null} onUnlock={onUnlock} />);
+
+    // Hydrates asynchronously from GET /api/auth/me, which returns `id` (no `_id`).
+    rerender(
+      <LockScreen
+        user={{
+          id: '000000000000000000000000',
+          username: 'local-admin',
+          displayName: 'Local Admin',
+        }}
+        onUnlock={onUnlock}
+      />,
+    );
+
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'Unlock' });
+    expect(button).toHaveFocus();
+    fireEvent.click(button);
+
+    await waitFor(() => expect(onUnlock).toHaveBeenCalled());
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/auth/verify-password',
+      expect.objectContaining({ body: JSON.stringify({}) }),
+    );
+  });
 });
 
 describe('useLockScreen', () => {
@@ -495,9 +524,13 @@ describe('LockProvider', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  const withProvider =
-    (props) =>
-    ({ children }) => <LockProvider {...props}>{children}</LockProvider>;
+  const withProvider = (props) => {
+    const Wrapper = ({ children }) => (
+      <LockProvider {...props}>{children}</LockProvider>
+    );
+    Wrapper.displayName = 'LockProviderWrapper';
+    return Wrapper;
+  };
 
   it('passes the Settings → Security idle time to the lock', () => {
     const { result } = renderHook(() => useLock(), {

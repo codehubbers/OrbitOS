@@ -10,6 +10,9 @@ import { LockProvider } from '@/context/LockContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DriveProvider } from '@/context/DriveContext';
 import { MusicProvider } from '@/context/MusicContext';
+import { I18nProvider } from '@/context/I18nContext';
+import { ContextMenuProvider } from '@/context/ContextMenuContext';
+import PwaManager from '@/components/PwaManager';
 
 function LockContent({ children }) {
   const { user } = useAuth();
@@ -31,21 +34,26 @@ export default function MyApp({ Component, pageProps }) {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <AppProvider>
-          <LockContent>
-            <NotificationProvider>
-              <CollaborationProvider>
-                <SettingsProvider>
-                  <DriveProvider>
-                    <MusicProvider>
-                      <Component {...pageProps} />
-                    </MusicProvider>
-                  </DriveProvider>
-                </SettingsProvider>
-              </CollaborationProvider>
-            </NotificationProvider>
-          </LockContent>
-        </AppProvider>
+        <I18nProvider>
+          <AppProvider>
+            <LockContent>
+              <NotificationProvider>
+                <PwaManager />
+                <CollaborationProvider>
+                  <SettingsProvider>
+                    <DriveProvider>
+                      <MusicProvider>
+                        <ContextMenuProvider>
+                          <Component {...pageProps} />
+                        </ContextMenuProvider>
+                      </MusicProvider>
+                    </DriveProvider>
+                  </SettingsProvider>
+                </CollaborationProvider>
+              </NotificationProvider>
+            </LockContent>
+          </AppProvider>
+        </I18nProvider>
       </AuthProvider>
     </ThemeProvider>
   );
