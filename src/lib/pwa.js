@@ -19,7 +19,8 @@ export function shouldRegister(
 /**
  * Register the worker and call onUpdate(applyUpdate) once a new version has
  * installed while an older one still controls the page. applyUpdate() tells
- * the waiting worker to take over; the page reloads when it does.
+ * the waiting worker to take over; every tab it already controlled then
+ * reloads once, including the tabs where the user did not click.
  *
  * @param {Object} options
  * @param {string} options.buildId - changes on every deploy, so the browser
@@ -40,14 +41,28 @@ export async function registerServiceWorker({
   const url = `${SW_URL}?v=${encodeURIComponent(buildId || 'dev')}`;
   const registration = await container.register(url, { scope: '/' });
 
-  // Reload once, and only when the new worker has taken control after the
-  // user accepted the update. The first worker also changes the controller
-  // (clients.claim()), and reloading then would reset the page the visitor
-  // is using. The reloading guard stops DevTools "update on reload" loops.
-  let updateAccepted = false;
+  // Reload once when a new worker replaces the one controlling this tab.
+  //
+  // A worker only replaces an active one after a user accepted the update,
+  // in this tab or in any other: its activate step then deletes the old
+  // build's caches and claims every open tab. So every tab that was already
+  // controlled must reload, or it keeps running old code whose chunks are
+  // gone. Reacting to controllerchange itself, rather than broadcasting the
+  // acceptance to the other tabs, leaves no race between a message and the
+  // takeover.
+  //
+  // The first worker also fires controllerchange (clients.claim()) in a tab
+  // that had no controller; reloading then would reset the page the visitor
+  // is using, so that change only marks the tab as controlled. The
+  // reloading guard stops DevTools "update on reload" loops.
+  let controlled = Boolean(container.controller);
   let reloading = false;
   container.addEventListener('controllerchange', () => {
-    if (!updateAccepted || reloading) return;
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
+    if (reloading) return;
     reloading = true;
     location.reload();
   });
@@ -56,7 +71,6 @@ export async function registerServiceWorker({
     // No controller means this is the first install, not an update.
     if (!worker || !container.controller) return;
     onUpdate(() => {
-      updateAccepted = true;
       worker.postMessage({ type: 'SKIP_WAITING' });
     });
   };

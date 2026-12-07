@@ -172,6 +172,37 @@ describe('registerServiceWorker', () => {
     expect(location.reload).not.toHaveBeenCalled();
   });
 
+  it('reloads a tab when an update accepted in another tab takes over', async () => {
+    // The new worker's activate step deletes the old build's caches, so a
+    // tab left on the old code would fail to load its code-split chunks.
+    const { container, location, onUpdate } = setup();
+    await registerServiceWorker({
+      buildId: '2',
+      onUpdate,
+      container,
+      location,
+    });
+    container.emit('controllerchange');
+    container.emit('controllerchange');
+    expect(location.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads on the next update once the first worker has taken control', async () => {
+    const { container, location, onUpdate } = setup({ controller: null });
+    await registerServiceWorker({
+      buildId: '1',
+      onUpdate,
+      container,
+      location,
+    });
+    container.controller = {};
+    container.emit('controllerchange');
+    expect(location.reload).not.toHaveBeenCalled();
+
+    container.emit('controllerchange');
+    expect(location.reload).toHaveBeenCalledTimes(1);
+  });
+
   it('offers the update, activates it on demand and reloads once', async () => {
     const { registration, container, location, onUpdate } = setup();
     await registerServiceWorker({
