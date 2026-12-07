@@ -38,6 +38,7 @@ import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
 import PaintApp from '@/pages/apps/paint';
 import GamesApp from '@/pages/apps/games';
+import Terminal from '@/pages/apps/terminal';
 import CodeEditor from '@/pages/apps/code-editor';
 
 import TabManager from './TabManager';
@@ -57,6 +58,7 @@ const appComponents = {
   photos: PhotosApp,
   paint: PaintApp,
   games: GamesApp,
+  terminal: Terminal,
   'code-editor': CodeEditor,
 
   'tab-manager': TabManager,

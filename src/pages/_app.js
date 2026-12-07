@@ -12,6 +12,7 @@ import { DriveProvider } from '@/context/DriveContext';
 import { MusicProvider } from '@/context/MusicContext';
 import { I18nProvider } from '@/context/I18nContext';
 import { ContextMenuProvider } from '@/context/ContextMenuContext';
+import PwaManager from '@/components/PwaManager';
 import { CodeEditorProvider } from '@/components/code-editor/CodeEditorProvider';
 
 function LockContent({ children }) {
@@ -38,6 +39,7 @@ export default function MyApp({ Component, pageProps }) {
           <AppProvider>
             <LockContent>
               <NotificationProvider>
+                <PwaManager />
                 <CollaborationProvider>
                   <SettingsProvider>
                     <DriveProvider>

@@ -1,6 +1,7 @@
 // #142: changing the password signs out every session issued before it.
 import jwt from 'jsonwebtoken';
 import { generateToken, isTokenRevoked, verifyToken } from '@/lib/auth';
+import { getJwtSecret } from '@/lib/jwtSecret';
 
 jest.mock('@/models/User', () => ({
   __esModule: true,
@@ -8,7 +9,7 @@ jest.mock('@/models/User', () => ({
 }));
 
 const User = jest.requireMock('@/models/User').default;
-const SECRET = process.env.JWT_SECRET || 'orbitos-secret-key';
+const SECRET = getJwtSecret();
 
 const signedAt = (seconds) =>
   jwt.sign({ userId: 'user-1', iat: seconds }, SECRET, { expiresIn: '7d' });

@@ -1,0 +1,404 @@
+// src/pages/apps/terminal.js
+
+import { useState, useRef, useEffect } from 'react';
+import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
+
+const COMMANDS = new Map([
+  [
+    'help',
+    {
+      description: 'Display available commands',
+      execute: () => {
+        return `Available commands:
+  help       - Display this help message
+  clear      - Clear the terminal screen
+  echo       - Print text to the terminal
+  date       - Display current date and time
+  whoami     - Display current user
+  pwd        - Print working directory
+  ls         - List files and directories
+  cd         - Change directory
+  about      - About OrbitOS Terminal
+  history    - Show command history
+
+Type 'help' for more information.
+
+Note: This is a simulated terminal environment.
+File operations are demonstrations only.`;
+      },
+    },
+  ],
+  [
+    'clear',
+    {
+      description: 'Clear the terminal screen',
+      execute: () => null, // Special handling in component
+    },
+  ],
+  [
+    'echo',
+    {
+      description: 'Print text to the terminal',
+      execute: (args) => args.join(' '),
+    },
+  ],
+  [
+    'date',
+    {
+      description: 'Display current date and time',
+      execute: () => new Date().toString(),
+    },
+  ],
+  [
+    'whoami',
+    {
+      description: 'Display current user',
+      execute: (args, user) => user || 'guest',
+    },
+  ],
+  [
+    'pwd',
+    {
+      description: 'Print working directory',
+      execute: (args, user, cwd) => cwd,
+    },
+  ],
+  [
+    'ls',
+    {
+      description: 'List files and directories',
+      execute: (args, user, cwd) => {
+        const directories = {
+          '/': ['home'],
+          '/home': ['documents', 'downloads', 'pictures', 'music', 'videos'],
+          '/home/documents': ['notes.txt', 'readme.md', 'project.js'],
+          '/home/downloads': ['file1.zip', 'image.png'],
+          '/home/pictures': ['photo1.jpg', 'photo2.png'],
+          '/home/music': ['song1.mp3', 'song2.mp3'],
+          '/home/videos': ['video1.mp4', 'video2.mp4'],
+        };
+
+        const files = directories[cwd];
+        if (!files) {
+          return `ls: cannot access '${cwd}': No such file or directory`;
+        }
+        return files.join('  ');
+      },
+    },
+  ],
+  [
+    'cd',
+    {
+      description: 'Change directory',
+      execute: (args, user, cwd) => {
+        if (!args[0]) return 'cd: missing operand';
+
+        const target = args[0];
+
+        // Normalize path
+        const normalizePath = (current, target) => {
+          if (target === '/') return '/';
+          if (target === '.') return current;
+
+          let parts =
+            current === '/' ? [] : current.split('/').filter((p) => p);
+
+          if (target.startsWith('/')) {
+            // For absolute paths, start from root and normalize all segments
+            parts = [];
+            target.split('/').forEach((part) => {
+              if (part === '' || part === '.') {
+                // Skip empty segments and current directory
+              } else if (part === '..') {
+                parts.pop();
+              } else {
+                parts.push(part);
+              }
+            });
+          } else {
+            // For relative paths, normalize from current directory
+            target.split('/').forEach((part) => {
+              if (part === '' || part === '.') {
+                // Skip empty segments and current directory
+              } else if (part === '..') {
+                parts.pop();
+              } else {
+                parts.push(part);
+              }
+            });
+          }
+
+          return parts.length === 0 ? '/' : '/' + parts.join('/');
+        };
+
+        const newPath = normalizePath(cwd, target);
+
+        // Validate path exists
+        const validPaths = [
+          '/',
+          '/home',
+          '/home/documents',
+          '/home/downloads',
+          '/home/pictures',
+          '/home/music',
+          '/home/videos',
+        ];
+        if (!validPaths.includes(newPath)) {
+          return `cd: ${target}: No such file or directory`;
+        }
+
+        return { type: 'cd', path: newPath };
+      },
+    },
+  ],
+  [
+    'about',
+    {
+      description: 'About OrbitOS Terminal',
+      execute: (args, user, cwd, history, theme) => {
+        return `OrbitOS Terminal v1.0.0
+
+A simulated terminal environment for OrbitOS.
+Built with React and Next.js.
+
+Current theme: ${theme}
+Type 'help' to see available commands.
+
+Note: This is a demonstration environment.
+Commands simulate a filesystem but do not perform real operations.`;
+      },
+    },
+  ],
+  [
+    'history',
+    {
+      description: 'Show command history',
+      execute: (args, user, cwd, history) => {
+        if (history.length === 0) {
+          return 'No commands in history.';
+        }
+        return history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n');
+      },
+    },
+  ],
+]);
+
+export default function Terminal() {
+  const { theme } = useTheme();
+  const { user } = useAuth();
+  const appTheme = theme.app;
+
+  const [currentDir, setCurrentDir] = useState('/home');
+  const [commandHistory, setCommandHistory] = useState([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [output, setOutput] = useState([
+    {
+      type: 'system',
+      content: 'Welcome to OrbitOS Terminal v1.0.0',
+    },
+    {
+      type: 'system',
+      content: "Type 'help' for available commands.",
+    },
+  ]);
+  const [input, setInput] = useState('');
+
+  const inputRef = useRef(null);
+  const outputRef = useRef(null);
+
+  // Auto-scroll to bottom when output changes
+  useEffect(() => {
+    if (outputRef.current) {
+      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    }
+  }, [output]);
+
+  // Focus input on mount and when clicked
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const getPrompt = () => {
+    const username = user?.username || 'guest';
+    return `${username}@orbitos:${currentDir}$`;
+  };
+
+  const executeCommand = (commandLine) => {
+    const trimmed = commandLine.trim();
+    if (!trimmed) return;
+
+    // Add command to output
+    setOutput((prev) => [
+      ...prev,
+      {
+        type: 'command',
+        prompt: getPrompt(),
+        content: trimmed,
+      },
+    ]);
+
+    // Update history with current command
+    const updatedHistory = [...commandHistory, trimmed];
+    setCommandHistory(updatedHistory);
+    setHistoryIndex(-1);
+
+    // Parse command and arguments
+    const [cmd, ...args] = trimmed.split(/\s+/);
+    const commandName = cmd.toLowerCase();
+
+    if (commandName === 'clear') {
+      setOutput([]);
+      return;
+    }
+
+    // Use Map.has to avoid prototype pollution
+    if (!COMMANDS.has(commandName)) {
+      setOutput((prev) => [
+        ...prev,
+        {
+          type: 'error',
+          content: `${cmd}: command not found. Type 'help' for available commands.`,
+        },
+      ]);
+      return;
+    }
+
+    const command = COMMANDS.get(commandName);
+
+    // Execute command with updated history
+    const result = command.execute(
+      args,
+      user?.username,
+      currentDir,
+      updatedHistory,
+      theme.id,
+    );
+
+    // Handle special command results
+    if (result && typeof result === 'object' && result.type === 'cd') {
+      setCurrentDir(result.path);
+      return;
+    }
+
+    if (result) {
+      setOutput((prev) => [
+        ...prev,
+        {
+          type: 'output',
+          content: result,
+        },
+      ]);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    executeCommand(input);
+    setInput('');
+  };
+
+  const handleKeyDown = (e) => {
+    // Arrow up - previous command
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (commandHistory.length === 0) return;
+
+      const newIndex =
+        historyIndex === -1
+          ? commandHistory.length - 1
+          : Math.max(0, historyIndex - 1);
+
+      setHistoryIndex(newIndex);
+      setInput(commandHistory[newIndex]);
+    }
+
+    // Arrow down - next command
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIndex === -1) return;
+
+      const newIndex = historyIndex + 1;
+
+      if (newIndex >= commandHistory.length) {
+        setHistoryIndex(-1);
+        setInput('');
+      } else {
+        setHistoryIndex(newIndex);
+        setInput(commandHistory[newIndex]);
+      }
+    }
+  };
+
+  const handleTerminalClick = () => {
+    inputRef.current?.focus();
+  };
+
+  // Theme-aware colors
+  const promptColor = theme.id === 'dark' ? 'text-green-400' : 'text-green-600';
+  const errorColor = theme.id === 'dark' ? 'text-red-400' : 'text-red-600';
+  const systemColor = theme.id === 'dark' ? 'text-blue-400' : 'text-blue-600';
+
+  return (
+    <div
+      className={`flex h-full flex-col ${appTheme.bg} font-mono text-sm`}
+      onClick={handleTerminalClick}
+    >
+      {/* Terminal Output */}
+      <div
+        ref={outputRef}
+        className="flex-1 overflow-y-auto p-4 pb-2"
+        style={{ scrollbarWidth: 'thin' }}
+      >
+        {output.map((line, index) => (
+          <div key={index} className="mb-1">
+            {line.type === 'command' && (
+              <div className="flex gap-2">
+                <span className={promptColor}>{line.prompt}</span>
+                <span className={appTheme.text}>{line.content}</span>
+              </div>
+            )}
+
+            {line.type === 'output' && (
+              <pre className={`whitespace-pre-wrap ${appTheme.text}`}>
+                {line.content}
+              </pre>
+            )}
+
+            {line.type === 'error' && (
+              <div className={errorColor}>{line.content}</div>
+            )}
+
+            {line.type === 'system' && (
+              <div className={systemColor}>{line.content}</div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Command Input */}
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 border-t px-4 py-2"
+        style={{
+          borderColor:
+            theme.id === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+        }}
+      >
+        <span className={`${promptColor} whitespace-nowrap`}>
+          {getPrompt()}
+        </span>
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className={`flex-1 border-0 bg-transparent outline-none ${appTheme.text}`}
+          autoComplete="off"
+          spellCheck="false"
+        />
+      </form>
+    </div>
+  );
+}

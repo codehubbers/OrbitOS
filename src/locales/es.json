@@ -129,5 +129,14 @@
       "logOut": "Cerrar sesión",
       "useTheme": "Cambiar a {{name}}"
     }
+  },
+  "pwa": {
+    "offlineTitle": "Estás sin conexión",
+    "offlineBody": "OrbitOS necesita conexión para cargar tu escritorio. Lo intentará de nuevo en cuanto vuelvas a estar en línea.",
+    "retry": "Reintentar",
+    "offlineToast": "Estás sin conexión. Las apps abiertas siguen funcionando; los cambios que necesitan el servidor fallarán hasta que vuelvas a conectarte.",
+    "onlineToast": "Conexión restablecida",
+    "updateAvailable": "Hay una nueva versión de OrbitOS disponible.",
+    "reload": "Recargar"
   }
 }

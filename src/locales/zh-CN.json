@@ -129,5 +129,14 @@
       "logOut": "退出登录",
       "useTheme": "切换到{{name}}"
     }
+  },
+  "pwa": {
+    "offlineTitle": "你已离线",
+    "offlineBody": "OrbitOS 需要网络连接才能加载你的桌面。恢复联网后会自动重试。",
+    "retry": "重试",
+    "offlineToast": "你已离线。已打开的应用仍可使用；需要服务器的更改在重新连接前会失败。",
+    "onlineToast": "已恢复联网",
+    "updateAvailable": "OrbitOS 有新版本可用。",
+    "reload": "重新加载"
   }
 }
