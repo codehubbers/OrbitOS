@@ -5,7 +5,10 @@
     "signedInAs": "Sesión iniciada como {{name}}",
     "avatarAlt": "Avatar",
     "selectYear": "Seleccionar año",
-    "selectMonthYear": "Seleccionar mes - {{year}}"
+    "selectMonthYear": "Seleccionar mes - {{year}}",
+    "label": "Barra de tareas",
+    "startMenu": "Menú de inicio",
+    "calendar": "Abrir calendario"
   },
   "settings": {
     "title": "Configuración del sistema",
@@ -39,10 +42,63 @@
     "browser": "Navegador",
     "calculator": "Calculadora",
     "filemanager": "Administrador de archivos",
+    "games": "Juegos",
     "monitor": "Monitor del sistema",
     "music-player": "Reproductor de música",
     "notes": "Notas",
+    "photos": "Fotos",
+    "paint": "Paint",
     "settings": "Configuración",
     "weather": "Clima"
+  },
+  "desktop": {
+    "menu": "Escritorio",
+    "sortByName": "Ordenar por nombre",
+    "autoArrange": "Organizar iconos automáticamente",
+    "nextWallpaper": "Siguiente fondo de pantalla",
+    "settings": "Configuración",
+    "openApp": "Abrir",
+    "closeApp": "Cerrar"
+  },
+  "fileManager": {
+    "open": "Abrir",
+    "download": "Descargar",
+    "share": "Compartir",
+    "delete": "Eliminar",
+    "unshare": "Dejar de compartir",
+    "noActions": "Sin acciones"
+  },
+  "launcher": {
+    "title": "Buscar",
+    "placeholder": "Buscar apps, archivos y comandos…",
+    "results": "Resultados",
+    "noResults": "Sin resultados",
+    "hint": "Escribe para buscar apps, archivos y comandos",
+    "groups": {
+      "apps": "Apps",
+      "files": "Archivos",
+      "commands": "Comandos"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "Archivo",
+      "command": "Comando"
+    },
+    "commands": {
+      "toggleDarkMode": "Alternar modo oscuro",
+      "nextWallpaper": "Cambiar fondo de pantalla",
+      "lock": "Bloquear pantalla",
+      "logOut": "Cerrar sesión",
+      "useTheme": "Cambiar a {{name}}"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "Estás sin conexión",
+    "offlineBody": "OrbitOS necesita conexión para cargar tu escritorio. Lo intentará de nuevo en cuanto vuelvas a estar en línea.",
+    "retry": "Reintentar",
+    "offlineToast": "Estás sin conexión. Las apps abiertas siguen funcionando; los cambios que necesitan el servidor fallarán hasta que vuelvas a conectarte.",
+    "onlineToast": "Conexión restablecida",
+    "updateAvailable": "Hay una nueva versión de OrbitOS disponible.",
+    "reload": "Recargar"
   }
 }

@@ -50,6 +50,7 @@ export const draculaTheme = {
     dropdown_bg: 'bg-[#282a36]/95 backdrop-blur-md border border-[#44475a]',
 
     dropdown_item_hover: 'hover:bg-[#bd93f9] hover:text-[#282a36]',
+    dropdown_item_focus: 'focus:bg-[#bd93f9] focus:text-[#282a36]',
 
     toolbar_button_active: 'bg-[#44475a] text-[#8be9fd]',
   },

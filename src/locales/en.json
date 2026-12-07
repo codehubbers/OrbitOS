@@ -5,7 +5,10 @@
     "signedInAs": "Signed in as {{name}}",
     "avatarAlt": "Avatar",
     "selectYear": "Select Year",
-    "selectMonthYear": "Select Month - {{year}}"
+    "selectMonthYear": "Select Month - {{year}}",
+    "label": "Taskbar",
+    "startMenu": "Start menu",
+    "calendar": "Open calendar"
   },
   "settings": {
     "title": "System Settings",
@@ -39,10 +42,63 @@
     "browser": "Browser",
     "calculator": "Calculator",
     "filemanager": "File Manager",
+    "games": "Games",
     "monitor": "System Monitor",
     "music-player": "Music Player",
     "notes": "Notes",
+    "photos": "Photos",
+    "paint": "Paint",
     "settings": "Settings",
     "weather": "Weather"
+  },
+  "desktop": {
+    "menu": "Desktop",
+    "sortByName": "Sort by name",
+    "autoArrange": "Auto-arrange icons",
+    "nextWallpaper": "Next wallpaper",
+    "settings": "Settings",
+    "openApp": "Open",
+    "closeApp": "Close"
+  },
+  "fileManager": {
+    "open": "Open",
+    "download": "Download",
+    "share": "Share",
+    "delete": "Delete",
+    "unshare": "Unshare",
+    "noActions": "No actions"
+  },
+  "launcher": {
+    "title": "Search",
+    "placeholder": "Search apps, files and commands…",
+    "results": "Results",
+    "noResults": "No results",
+    "hint": "Type to search apps, files and commands",
+    "groups": {
+      "apps": "Apps",
+      "files": "Files",
+      "commands": "Commands"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "File",
+      "command": "Command"
+    },
+    "commands": {
+      "toggleDarkMode": "Toggle dark mode",
+      "nextWallpaper": "Change wallpaper",
+      "lock": "Lock screen",
+      "logOut": "Log out",
+      "useTheme": "Switch to {{name}}"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "You're offline",
+    "offlineBody": "OrbitOS needs a connection to load your desktop. It will try again as soon as you're back online.",
+    "retry": "Try again",
+    "offlineToast": "You're offline. Open apps keep working; changes that need the server will fail until you reconnect.",
+    "onlineToast": "Back online",
+    "updateAvailable": "A new version of OrbitOS is available.",
+    "reload": "Reload"
   }
 }

@@ -13,6 +13,7 @@ jest.mock('@/lib/auth', () => ({
 jest.mock('@/models/File', () => {
   const File = jest.fn();
   File.findOne = jest.fn();
+  File.findOneAndUpdate = jest.fn();
   return { __esModule: true, default: File };
 });
 
@@ -270,5 +271,36 @@ describe('POST /api/files id validation', () => {
     );
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ error: 'Invalid file id' });
+  });
+});
+
+describe('POST /api/files update permission', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('requires the edit permission on the same collaborator entry', async () => {
+    File.findOneAndUpdate.mockResolvedValueOnce(null);
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'changed' },
+        headers: {},
+      },
+      res,
+    );
+
+    const [filter] = File.findOneAndUpdate.mock.calls[0];
+    expect(filter).toEqual({
+      _id: FILE_ID,
+      $or: [
+        { owner: 'user-1' },
+        {
+          collaborators: {
+            $elemMatch: { user: 'user-1', permission: 'edit' },
+          },
+        },
+      ],
+    });
+    expect(res.status).toHaveBeenCalledWith(404);
   });
 });

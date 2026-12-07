@@ -27,7 +27,7 @@ export default function LockScreen({ user, wallpaper, onUnlock }) {
   const inputRef = useRef(null);
   const buttonRef = useRef(null);
 
-  const isLocalAdmin = user?._id === LOCAL_ADMIN_ID;
+  const isLocalAdmin = (user?.id || user?._id) === LOCAL_ADMIN_ID;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -36,8 +36,7 @@ export default function LockScreen({ user, wallpaper, onUnlock }) {
 
   useEffect(() => {
     (isLocalAdmin ? buttonRef : inputRef).current?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isLocalAdmin]);
 
   const name = user?.displayName || user?.username || 'User';
 

@@ -13,42 +13,66 @@ export const useNotification = () => {
 };
 
 export const NotificationProvider = ({ children }) => {
-  const [notifications, setNotifications] = useState([]);
-  const [queue, setQueue] = useState([]);
+  const [toastState, setToastState] = useState({
+    notifications: [],
+    queue: [],
+  });
+  const nextFallbackId = useRef(0);
 
-  const showNotification = (message, type = 'info', duration = 5000) => {
-    const id = Date.now();
-    const notification = { id, message, type, duration };
-    
-    setNotifications(prev => {
-      if (prev.length < 5) {
-        return [...prev, notification];
-      } else {
-        setQueue(q => [...q, notification]);
-        return prev;
+  // options.action = { label, onClick } adds a button to the toast;
+  // options.persistent keeps it on screen until the button or close is used.
+  const showNotification = (
+    message,
+    type = 'info',
+    duration = 5000,
+    options = {},
+  ) => {
+    // Self-hosted HTTP deployments may not have crypto.randomUUID.
+    const id =
+      globalThis.crypto?.randomUUID?.() ??
+      `notification-${++nextFallbackId.current}`;
+    const notification = {
+      id,
+      message,
+      type,
+      duration,
+      action: options.action || null,
+      persistent: Boolean(options.persistent),
+    };
+
+    setToastState(({ notifications, queue }) => {
+      if (notifications.length < 5) {
+        return { notifications: [...notifications, notification], queue };
       }
+      return { notifications, queue: [...queue, notification] };
     });
   };
-  
+
   const removeNotification = (id) => {
-    setNotifications(prev => {
-      const filtered = prev.filter(n => n.id !== id);
-      
-      // If there's space and items in queue, move one from queue to notifications
-      if (filtered.length < 5 && queue.length > 0) {
-        const nextNotification = { ...queue[0], id: Date.now() };
-        setQueue(q => q.slice(1));
-        return [...filtered, nextNotification];
+    setToastState((state) => {
+      const { notifications, queue } = state;
+      const remaining = notifications.filter(
+        (notification) => notification.id !== id,
+      );
+      if (remaining.length === notifications.length) {
+        return state;
       }
-      
-      return filtered;
+
+      const [next, ...pending] = queue;
+      return {
+        notifications: next ? [...remaining, next] : remaining,
+        queue: pending,
+      };
     });
   };
 
   return (
     <NotificationContext.Provider value={{ showNotification }}>
       {children}
-      <NotificationToaster notifications={notifications} onRemove={removeNotification} />
+      <NotificationToaster
+        notifications={toastState.notifications}
+        onRemove={removeNotification}
+      />
     </NotificationContext.Provider>
   );
 };
@@ -59,21 +83,22 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
   const [isExiting, setIsExiting] = useState(false);
   const timerRef = useRef(null);
   const startTimeRef = useRef(Date.now() + 500);
-  
+
   useEffect(() => {
     setTimeLeft(notification.duration - 500);
     startTimeRef.current = Date.now() + 500;
     setIsExiting(false);
     setIsPaused(false);
   }, [notification.id, notification.duration]);
-  
+
   useEffect(() => {
+    if (notification.persistent) return undefined;
     const updateTimer = () => {
       if (!isPaused && !isExiting) {
         const elapsed = Date.now() - startTimeRef.current;
         const remaining = Math.max(0, notification.duration - 500 - elapsed);
         setTimeLeft(remaining);
-        
+
         if (remaining <= 0) {
           setIsExiting(true);
           setTimeout(() => onRemove(notification.id), 300);
@@ -82,77 +107,138 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
       }
       timerRef.current = requestAnimationFrame(updateTimer);
     };
-    
+
     const timer = setTimeout(() => {
       timerRef.current = requestAnimationFrame(updateTimer);
     }, 500);
-    
+
     return () => {
       clearTimeout(timer);
       if (timerRef.current) {
         cancelAnimationFrame(timerRef.current);
       }
     };
-  }, [isPaused, isExiting, notification.id, notification.duration, onRemove]);
-  
+  }, [
+    isPaused,
+    isExiting,
+    notification.id,
+    notification.duration,
+    notification.persistent,
+    onRemove,
+  ]);
+
+  const dismiss = () => {
+    setIsExiting(true);
+    setTimeout(() => onRemove(notification.id), 300);
+  };
+
   const secondsLeft = Math.ceil(timeLeft / 1000);
-  const progressPercent = (timeLeft / (notification.duration - 500)) * 100;
+  const progressPercent = notification.persistent
+    ? 100
+    : (timeLeft / (notification.duration - 500)) * 100;
   const borderOpacity = Math.max(0.1, progressPercent / 100);
-  
+
   const formatMessage = (message) => {
     if (message.length <= 50) return message;
-    
+
     const firstLine = message.substring(0, 50);
     const remaining = message.substring(50);
-    
+
     if (remaining.length <= 47) {
       return `${firstLine}\n${remaining}`;
     }
-    
+
     const secondLine = remaining.substring(0, 47) + '...';
     return `${firstLine}\n${secondLine}`;
   };
-  
+
   return (
     <div
       className={`relative px-8 py-4 rounded-lg ${theme.notification} shadow-lg flex items-center gap-4 overflow-hidden`}
       style={{
-        animation: isExiting ? 'slideOutToRight 0.3s ease-in' : 'slideInFromRight 0.5s ease-out',
+        animation: isExiting
+          ? 'slideOutToRight 0.3s ease-in'
+          : 'slideInFromRight 0.5s ease-out',
         minWidth: '300px',
-        border: `2px solid rgba(59, 130, 246, ${borderOpacity})`
+        border: `2px solid rgba(59, 130, 246, ${borderOpacity})`,
       }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => {
         setIsPaused(false);
-        startTimeRef.current = Date.now() - (notification.duration - 500 - timeLeft);
+        startTimeRef.current =
+          Date.now() - (notification.duration - 500 - timeLeft);
       }}
     >
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `linear-gradient(90deg, rgba(59, 130, 246, 0.5) ${100 - progressPercent}%, transparent ${100 - progressPercent}%)`
+          background: `linear-gradient(90deg, rgba(59, 130, 246, 0.5) ${100 - progressPercent}%, transparent ${100 - progressPercent}%)`,
         }}
       />
       <div className="flex-1 relative z-10 ml-2">
         <div className="whitespace-pre-line text-sm leading-5">
           {formatMessage(notification.message)}
         </div>
+        {notification.action && (
+          <button
+            type="button"
+            className="mt-2 px-3 py-1 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+            onClick={() => {
+              notification.action.onClick();
+              dismiss();
+            }}
+          >
+            {notification.action.label}
+          </button>
+        )}
       </div>
-      <div className="flex flex-col items-center border-l border-gray-400 pl-4 pr-2 relative z-10">
-        <svg className="w-5 h-5 text-gray-500 mb-1" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-        </svg>
-        <span className="text-sm font-mono text-gray-600">{secondsLeft}s</span>
-      </div>
+      {notification.persistent ? (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          className="relative z-10 p-1 rounded text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          onClick={dismiss}
+        >
+          <svg
+            className="w-4 h-4"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </button>
+      ) : (
+        <div className="flex flex-col items-center border-l border-gray-400 pl-4 pr-2 relative z-10">
+          <svg
+            className="w-5 h-5 text-gray-500 mb-1"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path
+              fillRule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+              clipRule="evenodd"
+            />
+          </svg>
+          <span className="text-sm font-mono text-gray-600">
+            {secondsLeft}s
+          </span>
+        </div>
+      )}
     </div>
   );
 };
 
 const NotificationToaster = ({ notifications, onRemove }) => {
   const { theme } = useTheme();
-  
+
   return (
-    <div 
+    <div
       style={{
         position: 'fixed',
         top: '24px',
@@ -160,7 +246,7 @@ const NotificationToaster = ({ notifications, onRemove }) => {
         zIndex: 999999,
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px'
+        gap: '12px',
       }}
     >
       {notifications.map((notification) => (

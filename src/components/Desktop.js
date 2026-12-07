@@ -6,18 +6,24 @@ import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import useStartupSound from '@/hooks/useStartupSound';
+import useDesktopLayout from '@/hooks/useDesktopLayout';
+import { useI18n } from '@/context/I18nContext';
+import { useContextMenu } from '@/context/ContextMenuContext';
 
 import AppIcon from './AppIcon';
 import Window from './Window';
 import EnhancedWindow from './EnhancedWindow';
+import useAppServices from '@/hooks/useAppServices';
 import Taskbar from './Taskbar';
 import AvatarEditor from './AvatarEditor';
 import LockScreen from './LockScreen';
+import Launcher from './Launcher';
 import TopBarService from '@/system/services/TopBarService';
 import TopBarDropdownService from '@/system/services/TopBarDropdownService';
 import TopBarInfoAboutService from '@/system/services/TopBarInfoAboutService';
 import WindowTopBarKeyShortcutRegistrationService from '@/system/services/WindowTopBarKeyShortcutRegistrationService';
 import AppRegistry from '@/system/services/AppRegistry';
+import SettingsAppDefinition from '@/system/apps/SettingsApp';
 
 // App component imports for the mapping
 import NotesApp from '@/pages/apps/notes';
@@ -29,6 +35,11 @@ import Calculator from '@/pages/apps/calculator';
 import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
+import PhotosApp from '@/pages/apps/photos';
+import PaintApp from '@/pages/apps/paint';
+import GamesApp from '@/pages/apps/games';
+import Terminal from '@/pages/apps/terminal';
+
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
@@ -43,6 +54,11 @@ const appComponents = {
   appstore: AppStoreApp,
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,
+  photos: PhotosApp,
+  paint: PaintApp,
+  games: GamesApp,
+  terminal: Terminal,
+
   'tab-manager': TabManager,
 };
 
@@ -105,9 +121,10 @@ const DynamicApp = ({ appId }) => {
 };
 
 export default function Desktop() {
-  const { state } = useApp();
+  const { state, dispatch } = useApp();
   const { theme } = useTheme();
-  const { wallpaper } = useSettings();
+  const { wallpaper, availableWallpapers, changeWallpaper } = useSettings();
+  const { openMenu } = useContextMenu();
   const { user, refreshUser } = useAuth();
   // Plays the startup sound once per session when enabled in Settings.
   useStartupSound();
@@ -116,25 +133,40 @@ export default function Desktop() {
   // LockContext so the user menu can lock too; the idle timeout comes from
   // Settings → Security (see LockContent in _app.js).
   const { locked, unlock } = useLock();
-  const [appPositions, setAppPositions] = useState({});
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
+  const { t } = useI18n();
 
   const desktopApps = AppRegistry.getAllApps();
+  // Icon positions (#93): snapped to a grid, saved per user, re-flowed when
+  // the window is too small. null until measured on the client.
+  const { layout, grid, move, sortByName, autoArrange } =
+    useDesktopLayout(desktopApps);
 
-  const getAppPosition = (app, index) => {
-    if (appPositions[app.id]) {
-      return appPositions[app.id];
-    }
-    const col = index % 3;
-    const row = Math.floor(index / 3);
-    return {
-      x: 30 + col * 150,
-      y: 30 + row * 150,
-    };
+  const nextWallpaper = () => {
+    if (!availableWallpapers?.length) return;
+    const i = availableWallpapers.indexOf(wallpaper);
+    changeWallpaper(availableWallpapers[(i + 1) % availableWallpapers.length]);
   };
 
-  const handlePositionChange = (appId, newPosition) => {
-    setAppPositions((prev) => ({ ...prev, [appId]: newPosition }));
+  const openSettings = () => {
+    dispatch({ type: 'OPEN_APP', payload: SettingsAppDefinition });
+    dispatch({ type: 'SET_ACTIVE_APP', payload: SettingsAppDefinition.id });
+  };
+
+  const handleDesktopContextMenu = (e) => {
+    // Only the empty desktop: windows, icons and the taskbar keep their own.
+    if (e.target !== e.currentTarget) return;
+    openMenu(
+      e,
+      [
+        { label: t('desktop.sortByName'), onClick: sortByName },
+        { label: t('desktop.autoArrange'), onClick: autoArrange },
+        { separator: true },
+        { label: t('desktop.nextWallpaper'), onClick: nextWallpaper },
+        { label: t('desktop.settings'), onClick: openSettings },
+      ],
+      { label: t('desktop.menu') },
+    );
   };
 
   const createAppServices = (app) => {
@@ -391,8 +423,11 @@ export default function Desktop() {
     return null;
   };
 
+  // The same services for an app on every render, until its window closes.
+  const getAppServices = useAppServices(state.openApps, createAppServices);
+
   const renderWindow = (app) => {
-    const services = createAppServices(app);
+    const services = getAppServices(app);
     const AppComponent = appComponents[app.component];
 
     // Handle dynamic installed apps
@@ -447,20 +482,19 @@ export default function Desktop() {
           backgroundPosition: 'center', // Centers the image
           backgroundRepeat: 'no-repeat', // Prevents the image from tiling
         }}
+        onContextMenu={handleDesktopContextMenu}
       >
         {/* Desktop App Icons */}
-        {desktopApps.map((app, index) => (
-          <AppIcon
-            key={app.id}
-            app={app}
-            position={getAppPosition(app, index)}
-            onPositionChange={handlePositionChange}
-            allApps={desktopApps.map((a, i) => ({
-              ...a,
-              position: getAppPosition(a, i),
-            }))}
-          />
-        ))}
+        {layout &&
+          desktopApps.map((app) => (
+            <AppIcon
+              key={app.id}
+              app={app}
+              cell={layout[app.id]}
+              grid={grid}
+              onMove={move}
+            />
+          ))}
 
         {/* Desktop Widgets */}
         <WeatherWidget />
@@ -502,6 +536,8 @@ export default function Desktop() {
           />
         )}
       </div>
+      {/* Ctrl+Space launcher (#96); off while the screen is locked. */}
+      <Launcher disabled={locked} />
       {locked && (
         <LockScreen user={user} wallpaper={wallpaper} onUnlock={unlock} />
       )}

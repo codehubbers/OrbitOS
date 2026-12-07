@@ -5,7 +5,10 @@
     "signedInAs": "Angemeldet als {{name}}",
     "avatarAlt": "Profilbild",
     "selectYear": "Jahr auswählen",
-    "selectMonthYear": "Monat auswählen - {{year}}"
+    "selectMonthYear": "Monat auswählen - {{year}}",
+    "label": "Taskleiste",
+    "startMenu": "Startmenü",
+    "calendar": "Kalender öffnen"
   },
   "settings": {
     "title": "Systemeinstellungen",
@@ -39,10 +42,63 @@
     "browser": "Browser",
     "calculator": "Rechner",
     "filemanager": "Dateimanager",
+    "games": "Spiele",
     "monitor": "Systemmonitor",
     "music-player": "Musikplayer",
     "notes": "Notizen",
+    "photos": "Fotos",
+    "paint": "Paint",
     "settings": "Einstellungen",
     "weather": "Wetter"
+  },
+  "desktop": {
+    "menu": "Schreibtisch",
+    "sortByName": "Nach Name sortieren",
+    "autoArrange": "Symbole automatisch anordnen",
+    "nextWallpaper": "Nächstes Hintergrundbild",
+    "settings": "Einstellungen",
+    "openApp": "Öffnen",
+    "closeApp": "Schließen"
+  },
+  "fileManager": {
+    "open": "Öffnen",
+    "download": "Herunterladen",
+    "share": "Teilen",
+    "delete": "Löschen",
+    "unshare": "Freigabe aufheben",
+    "noActions": "Keine Aktionen"
+  },
+  "launcher": {
+    "title": "Suche",
+    "placeholder": "Apps, Dateien und Befehle suchen…",
+    "results": "Ergebnisse",
+    "noResults": "Keine Ergebnisse",
+    "hint": "Tippen, um Apps, Dateien und Befehle zu suchen",
+    "groups": {
+      "apps": "Apps",
+      "files": "Dateien",
+      "commands": "Befehle"
+    },
+    "kinds": {
+      "app": "App",
+      "file": "Datei",
+      "command": "Befehl"
+    },
+    "commands": {
+      "toggleDarkMode": "Dunkelmodus umschalten",
+      "nextWallpaper": "Hintergrundbild wechseln",
+      "lock": "Bildschirm sperren",
+      "logOut": "Abmelden",
+      "useTheme": "Zu {{name}} wechseln"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "Du bist offline",
+    "offlineBody": "OrbitOS braucht eine Verbindung, um deinen Desktop zu laden. Sobald du wieder online bist, wird es erneut versucht.",
+    "retry": "Erneut versuchen",
+    "offlineToast": "Du bist offline. Geöffnete Apps funktionieren weiter; Änderungen, die den Server brauchen, schlagen fehl, bis die Verbindung zurück ist.",
+    "onlineToast": "Wieder online",
+    "updateAvailable": "Eine neue Version von OrbitOS ist verfügbar.",
+    "reload": "Neu laden"
   }
 }

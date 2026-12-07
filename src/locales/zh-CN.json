@@ -5,7 +5,10 @@
     "signedInAs": "已登录：{{name}}",
     "avatarAlt": "头像",
     "selectYear": "选择年份",
-    "selectMonthYear": "选择月份 - {{year}}"
+    "selectMonthYear": "选择月份 - {{year}}",
+    "label": "任务栏",
+    "startMenu": "开始菜单",
+    "calendar": "打开日历"
   },
   "settings": {
     "title": "系统设置",
@@ -39,10 +42,63 @@
     "browser": "浏览器",
     "calculator": "计算器",
     "filemanager": "文件管理器",
+    "games": "游戏",
     "monitor": "系统监视器",
     "music-player": "音乐播放器",
     "notes": "便签",
+    "photos": "照片",
+    "paint": "画图",
     "settings": "设置",
     "weather": "天气"
+  },
+  "desktop": {
+    "menu": "桌面",
+    "sortByName": "按名称排序",
+    "autoArrange": "自动排列图标",
+    "nextWallpaper": "下一张壁纸",
+    "settings": "设置",
+    "openApp": "打开",
+    "closeApp": "关闭"
+  },
+  "fileManager": {
+    "open": "打开",
+    "download": "下载",
+    "share": "共享",
+    "delete": "删除",
+    "unshare": "取消共享",
+    "noActions": "无可用操作"
+  },
+  "launcher": {
+    "title": "搜索",
+    "placeholder": "搜索应用、文件和命令…",
+    "results": "结果",
+    "noResults": "没有结果",
+    "hint": "输入以搜索应用、文件和命令",
+    "groups": {
+      "apps": "应用",
+      "files": "文件",
+      "commands": "命令"
+    },
+    "kinds": {
+      "app": "应用",
+      "file": "文件",
+      "command": "命令"
+    },
+    "commands": {
+      "toggleDarkMode": "切换深色模式",
+      "nextWallpaper": "更换壁纸",
+      "lock": "锁定屏幕",
+      "logOut": "退出登录",
+      "useTheme": "切换到{{name}}"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "你已离线",
+    "offlineBody": "OrbitOS 需要网络连接才能加载你的桌面。恢复联网后会自动重试。",
+    "retry": "重试",
+    "offlineToast": "你已离线。已打开的应用仍可使用；需要服务器的更改在重新连接前会失败。",
+    "onlineToast": "已恢复联网",
+    "updateAvailable": "OrbitOS 有新版本可用。",
+    "reload": "重新加载"
   }
 }

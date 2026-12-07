@@ -1,20 +1,30 @@
 // src/pages/api/packages/approved.js
 
+const DEFAULT_PACKAGES_REPO = 'codehubbers/OrbitOSPackages';
+
+// GITHUB_TOKEN is optional (.env.example): without it the public repo is read
+// unauthenticated. Sending "token undefined" makes GitHub answer 401.
+function githubHeaders() {
+  const headers = { Accept: 'application/vnd.github.v3+json' };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `token ${process.env.GITHUB_TOKEN}`;
+  }
+  return headers;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const repo = process.env.ORBIT_PACKAGES_REPO || DEFAULT_PACKAGES_REPO;
+  const headers = githubHeaders();
+
   try {
-    console.log('Fetching from repo:', process.env.ORBIT_PACKAGES_REPO);
+    console.log('Fetching from repo:', repo);
     const response = await fetch(
-      `https://api.github.com/repos/${process.env.ORBIT_PACKAGES_REPO}/contents`,
-      {
-        headers: {
-          Authorization: `token ${process.env.GITHUB_TOKEN}`,
-          Accept: 'application/vnd.github.v3+json',
-        },
-      },
+      `https://api.github.com/repos/${repo}/contents`,
+      { headers },
     );
 
     if (!response.ok) {
@@ -38,13 +48,8 @@ export default async function handler(req, res) {
         console.log(`Processing folder: ${folder.name}`);
         // Get orbit.lock.json
         const lockResponse = await fetch(
-          `https://api.github.com/repos/${process.env.ORBIT_PACKAGES_REPO}/contents/${folder.name}/orbit.lock.json`,
-          {
-            headers: {
-              Authorization: `token ${process.env.GITHUB_TOKEN}`,
-              Accept: 'application/vnd.github.v3+json',
-            },
-          },
+          `https://api.github.com/repos/${repo}/contents/${folder.name}/orbit.lock.json`,
+          { headers },
         );
 
         if (lockResponse.ok) {
@@ -56,7 +61,7 @@ export default async function handler(req, res) {
 
           if (lockData.signature === 'orbit-signed') {
             packages.push({
-              id: folder.name,
+              id: lockData.manifest?.id || folder.name,
               manifest: lockData.manifest,
               signature: lockData.signature,
               downloadUrl: lockData.downloadUrl,

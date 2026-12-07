@@ -28,7 +28,7 @@ own container, and the app hot-reloads when you edit files. See
 
 - 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
 - 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
-- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player and App Store
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Games and App Store
 - 👥 Real-time collaborative Notes over Socket.io, with document sharing
 - 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
 - ☁️ Optional Google sign-in and Google Drive sync
@@ -40,14 +40,14 @@ own container, and the app hot-reloads when you edit files. See
 
 | Area         | What we use                                                                                                                |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Frontend     | Next.js 15 (Pages Router), React 18, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
+| Frontend     | Next.js 15 (Pages Router), React 19, Tailwind CSS 3, Framer Motion, Heroicons, Lucide icons                                |
 | Backend      | Next.js API routes in `src/pages/api/` (there is no separate Express server)                                               |
 | Data         | MongoDB with Mongoose (`src/lib/mongodb.js`, `src/models/`)                                                                |
 | Real-time    | Socket.io (`src/pages/api/socket/io.js`, `CollaborationContext`), Quill Delta for document changes                         |
 | Auth         | JWT (`jsonwebtoken`), bcrypt password hashing, request validation with `express-validator`                                 |
 | Integrations | Google OAuth and Drive (`google-auth-library`, `@googleapis/drive`), Open-Meteo weather API, GitHub for App Store packages |
 | Tooling      | Jest + Testing Library, ESLint, Prettier, Husky + lint-staged, Commitlint (Conventional Commits)                           |
-| Runtime      | Node.js 20+, Docker (dev and production images)                                                                            |
+| Runtime      | Node.js 22+, Docker (dev and production images)                                                                            |
 | Language     | JavaScript                                                                                                                 |
 
 ## How it fits together
@@ -147,7 +147,7 @@ itself when publishing ports.
 
 ### Without Docker
 
-You need Node.js 20 or newer and a MongoDB server. If you don't have
+You need Node.js 22 or newer and a MongoDB server. If you don't have
 MongoDB installed, `docker compose up mongo` starts just the database on
 `localhost:27017`.
 
@@ -170,7 +170,7 @@ app; everything else is optional or has a development default.
 | Variable                         | Required                      | What it does                                                                                                                                                                                                                                                                                                  |
 | -------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MONGODB_URI`                    | Yes                           | MongoDB connection string, e.g. `mongodb://localhost:27017/orbitos`. The API fails with "MONGODB_URI is not set" without it. Docker Compose sets it for you.                                                                                                                                                  |
-| `JWT_SECRET`                     | Yes, outside local dev        | Secret used to sign session tokens. Falls back to a fixed, insecure default if unset, so always set a long random value on any shared or public server.                                                                                                                                                       |
+| `JWT_SECRET`                     | Yes, outside local dev        | Secret used to sign session tokens. Outside `development`/`test` the server refuses to start if it is unset or a known default; generate one with `openssl rand -hex 48`.                                                                                                                                     |
 | `NODE_ENV`                       | No                            | `development` or `production`. Anything other than `development` sets the `Secure` flag on session cookies and turns off the local admin login. `next dev` and `next build` set this themselves.                                                                                                              |
 | `NEXT_PUBLIC_ENABLE_LOCAL_ADMIN` | No                            | `true` shows "Continue as Local Admin" on the login screen. Only works when `NODE_ENV=development` and the request comes from your own machine. Never enable it on a server.                                                                                                                                  |
 | `PORT`                           | No                            | Left over from the old standalone Express server. The app code doesn't read it; Docker Compose overrides it.                                                                                                                                                                                                  |
@@ -230,6 +230,8 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Monitor      | `MonitorApp.js`                 | `monitor.js`           |
 | Weather      | `WeatherApp.js`                 | `weather.js`           |
 | Music Player | `MusicPlayerApp.js`             | `musicplayer.js`       |
+| Photos       | `PhotosApp.js`                  | `photos.js`            |
+| Games        | `GamesApp.js`                   | `games.js`             |
 | App Store    | `AppStoreApp.js`                | `appstore.js`          |
 
 The Notes app is a rich text editor with find and replace, word count,
@@ -317,6 +319,10 @@ Third-party apps can also be published through the App Store package repo
 
 ## Contributing
 
+The full guide, including the review rules, is in [CONTRIBUTING.md](CONTRIBUTING.md).
+To report a security problem, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
+Accessibility goals, known gaps and how to report a barrier are in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
 1. Find an issue (look for `good first issue`) and comment that you'd like to take it, so a maintainer can assign you.
 2. Fork the repo and create a branch, e.g. `feat/short-name` or `fix/short-name`.
 3. Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `fix(calculator): keep history after reload`. Commitlint enforces this.
@@ -370,6 +376,19 @@ Need access to the server or the logs? Ask in Discord.
 - 💬 Discord: https://discord.gg/NW2YZACf4k — ask questions, share progress and pair up with other contributors
 - 🐛 Bugs and ideas: [GitHub issues](https://github.com/codehubbers/OrbitOS/issues)
 - ⭐ If you like OrbitOS, star the repo and tell a friend
+
+## Snyk scans
+
+Run `snyk test` after installing dependencies. To scan the production image, build it first:
+
+```bash
+docker build -t orbitos:snyk .
+snyk container test orbitos:snyk --file=Dockerfile
+```
+
+This repository uses Docker Compose. Its Compose files are outside the supported
+formats for `snyk iac test`. To use `snyk secrets test`, enable Snyk Secrets
+in the organization settings or select an organization with the feature enabled.
 
 ## License
 

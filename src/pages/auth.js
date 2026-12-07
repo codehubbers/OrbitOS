@@ -108,7 +108,7 @@ export default function Auth() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
-                className="space-y-4"
+                className="flex flex-wrap justify-center gap-4"
               >
                 <motion.button
                   type="button"

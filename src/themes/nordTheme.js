@@ -50,6 +50,7 @@ export const nordTheme = {
     dropdown_bg: 'bg-[#2e3440]/95 backdrop-blur-md border border-[#4c566a]',
 
     dropdown_item_hover: 'hover:bg-[#5e81ac] hover:text-[#eceff4]',
+    dropdown_item_focus: 'focus:bg-[#5e81ac] focus:text-[#eceff4]',
 
     toolbar_button_active: 'bg-[#5e81ac] text-[#eceff4]',
   },

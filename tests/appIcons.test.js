@@ -8,10 +8,14 @@ import AppStoreApp from '@/system/apps/AppStoreApp';
 import BrowserApp from '@/system/apps/BrowserApp';
 import Calculator from '@/system/apps/Calculator';
 import FilemanagerApp from '@/system/apps/FilemanagerApp';
+import GamesApp from '@/system/apps/GamesApp';
 import MonitorApp from '@/system/apps/MonitorApp';
 import MusicPlayerApp from '@/system/apps/MusicPlayerApp';
 import NotesApp from '@/system/apps/NotesApp';
+import PhotosApp from '@/system/apps/PhotosApp';
+import PaintApp from '@/system/apps/PaintApp';
 import SettingsApp from '@/system/apps/SettingsApp';
+import TerminalApp from '@/system/apps/TerminalApp';
 import WeatherApp from '@/system/apps/WeatherApp';
 
 const apps = [
@@ -19,10 +23,14 @@ const apps = [
   BrowserApp,
   Calculator,
   FilemanagerApp,
+  GamesApp,
   MonitorApp,
   MusicPlayerApp,
   NotesApp,
+  PhotosApp,
+  PaintApp,
   SettingsApp,
+  TerminalApp,
   WeatherApp,
 ];
 const publicDir = path.join(__dirname, '..', 'public');

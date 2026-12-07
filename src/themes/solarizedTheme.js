@@ -51,6 +51,7 @@ export const solarizedTheme = {
     dropdown_bg: 'bg-[#fdf6e3]/95 backdrop-blur-md border border-[#93a1a1]/50',
 
     dropdown_item_hover: 'hover:bg-[#268bd2] hover:text-[#fdf6e3]',
+    dropdown_item_focus: 'focus:bg-[#268bd2] focus:text-[#fdf6e3]',
 
     toolbar_button_active: 'bg-[#b3dce8] text-[#075985]',
   },
