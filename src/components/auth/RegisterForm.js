@@ -168,6 +168,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     borderColor: form.cardBorder,
     color: form.fieldText,
     '--auth-card-border': form.cardBorder,
+    '--auth-card-surface': form.fieldBackground,
     '--auth-field-border': form.fieldBorder,
     '--auth-heading': form.headingText,
     '--auth-label': form.labelText,
@@ -193,7 +194,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
         <div className="mb-8 text-center">
           <button
             onClick={onBack}
-            className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-[color:var(--auth-heading)] transition hover:brightness-125"
+            className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--auth-field-border)] bg-[color:var(--auth-card-surface)] text-[color:var(--auth-heading)] transition hover:brightness-125"
           >
             ←
           </button>

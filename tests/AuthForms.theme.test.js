@@ -134,6 +134,26 @@ describe('auth forms follow the active theme', () => {
     delete global.fetch;
   });
 
+  it('gives both cards the same back button', () => {
+    renderLogin('nord');
+    renderRegister('nord');
+
+    const backs = Array.from(document.querySelectorAll('button')).filter(
+      (button) => button.textContent.trim() === '←',
+    );
+
+    expect(backs).toHaveLength(2);
+    expect(backs[0].className).toBe(backs[1].className);
+    expect(backs[0].className).toContain('bg-[color:var(--auth-card-surface)]');
+
+    // Registration used to leave the token the button reads undefined.
+    Array.from(document.querySelectorAll('h2')).forEach((heading) =>
+      expect(tokenOf(heading, '--auth-card-surface')).toBe(
+        'rgba(59, 66, 82, 0.6)',
+      ),
+    );
+  });
+
   it('falls back to the Light tokens when no theme id is given', () => {
     renderRegister('');
 
