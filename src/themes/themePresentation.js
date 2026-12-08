@@ -9,10 +9,11 @@
  * `auth.form` carries every colour the sign-in and registration cards paint
  * with. Those two components used to hard-code a white-on-glass look, which
  * made them unreadable on light themes (#219), so each pairing here is held
- * to WCAG 2.2 AA by tests/themePresentation.test.js: 4.5:1 for text and 3:1
- * for field and card boundaries. The card is translucent over the theme
- * gradient, so the tests check the worst point along that gradient instead of
- * the midpoint the card happens to sit on.
+ * to WCAG 2.2 AA by tests/themePresentation.test.js: 4.5:1 for text, 3:1 for
+ * field and card boundaries and for the focus ring on both of its edges, and
+ * the card is translucent over a theme gradient, so every pair is checked at
+ * the worst point along that gradient instead of the midpoint the card happens
+ * to sit on.
  */
 export const THEME_PRESENTATION = {
   light: {
@@ -34,7 +35,7 @@ export const THEME_PRESENTATION = {
         cardBackground: 'rgba(0, 0, 0, 0.3)',
         cardBorder: 'rgba(255, 255, 255, 0.58)',
         fieldBackground: 'rgba(0, 0, 0, 0.22)',
-        fieldBorder: 'rgba(255, 255, 255, 0.5)',
+        fieldBorder: 'rgba(255, 255, 255, 0.55)',
         headingText: '#ffffff',
         labelText: '#ffffff',
         fieldText: '#ffffff',
@@ -72,7 +73,7 @@ export const THEME_PRESENTATION = {
         cardBackground: 'rgba(255, 255, 255, 0.1)',
         cardBorder: 'rgba(255, 255, 255, 0.38)',
         fieldBackground: 'rgba(255, 255, 255, 0.07)',
-        fieldBorder: 'rgba(255, 255, 255, 0.4)',
+        fieldBorder: 'rgba(255, 255, 255, 0.45)',
         headingText: '#ffffff',
         labelText: '#ffffff',
         fieldText: '#ffffff',

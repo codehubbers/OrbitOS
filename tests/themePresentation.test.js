@@ -120,7 +120,8 @@ describe('#219 authentication form colours', () => {
   ];
   const boundaryPairs = [
     ['cardBorder', 'card', 3],
-    // fieldBorder doubles as the focus ring colour, which needs 3:1 too.
+    // The unfocused field boundary. The focus ring reuses the same colour but
+    // is painted over the card, so it is checked on its own below.
     ['fieldBorder', 'field', 3],
   ];
 
@@ -151,6 +152,9 @@ describe('#219 authentication form colours', () => {
           card,
           field: opaque(auth.form.fieldBackground, card),
           submitBackground: opaque(auth.form.submitBackground, card),
+          // The ring is a box-shadow outside the field box, so its own pixels
+          // land on the card rather than on the field.
+          ring: opaque(auth.form.fieldBorder, card),
         };
       };
 
@@ -173,6 +177,23 @@ describe('#219 authentication form colours', () => {
           });
         },
       );
+
+      // Both edges of the ring are adjacent colours, so it is checked against
+      // the field it surrounds and the card it sits on.
+      ['field', 'card'].forEach((surface) => {
+        const worst = Math.min(
+          ...samples.map((t) => {
+            const s = surfacesAt(t);
+            return contrast(s.ring, s[surface]);
+          }),
+        );
+
+        it(`focus ring reaches 3:1 against the ${surface} it touches (worst ${worst.toFixed(
+          2,
+        )})`, () => {
+          expect(worst).toBeGreaterThanOrEqual(3);
+        });
+      });
     });
   });
 });
