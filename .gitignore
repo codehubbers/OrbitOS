@@ -46,6 +46,3 @@ out*.txt
 .vercel
 
 /test-results/
-
-# local UI decision previews, not part of the app
-.preview/
