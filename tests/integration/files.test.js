@@ -79,3 +79,30 @@ describe('a file belongs to the user who created it', () => {
     expect(names(await alice.get('/api/files'))).not.toContain('draft.txt');
   });
 });
+
+describe('a malformed file id', () => {
+  it('is simply not found, for reading and for deleting', async () => {
+    expect((await alice.get('/api/files/not-an-id')).status).toBe(404);
+    expect((await alice.delete('/api/files/not-an-id')).status).toBe(404);
+  });
+});
+
+describe('without a session', () => {
+  let fileId;
+
+  beforeAll(async () => {
+    fileId = await createFile(alice, 'private.txt', 'secret');
+  });
+
+  it('answers 401 to every file route', async () => {
+    const anonymous = createClient(api.url);
+    expect((await anonymous.get('/api/files')).status).toBe(401);
+    expect((await anonymous.get(`/api/files/${fileId}`)).status).toBe(401);
+    expect(
+      (await anonymous.post('/api/files', { name: 'x.txt', content: '' }))
+        .status,
+    ).toBe(401);
+    expect((await anonymous.delete(`/api/files/${fileId}`)).status).toBe(401);
+    expect((await alice.get(`/api/files/${fileId}`)).text).toBe('secret');
+  });
+});

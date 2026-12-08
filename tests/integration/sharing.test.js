@@ -151,3 +151,19 @@ describe('sharing a document', () => {
     expect(stored.collaborators).toHaveLength(1);
   });
 });
+
+describe('sharing without a session', () => {
+  it('answers 401', async () => {
+    const id = await createFile(owner, 'locked.txt', '');
+    const anonymous = createClient(api.url);
+    expect(
+      (await share(anonymous, id, 'friend@example.com', 'view')).status,
+    ).toBe(401);
+    const document = await anonymous.post('/api/documents/share', {
+      documentId: id,
+      userEmail: 'friend@example.com',
+      permission: 'view',
+    });
+    expect(document.status).toBe(401);
+  });
+});
