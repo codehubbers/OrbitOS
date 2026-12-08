@@ -16,7 +16,9 @@ import NotesApp from '@/system/apps/NotesApp';
 import PhotosApp from '@/system/apps/PhotosApp';
 import PaintApp from '@/system/apps/PaintApp';
 import SettingsApp from '@/system/apps/SettingsApp';
+import TextEditorApp from '@/system/apps/TextEditorApp';
 import TerminalApp from '@/system/apps/TerminalApp';
+import TodoApp from '@/system/apps/TodoApp';
 import WeatherApp from '@/system/apps/WeatherApp';
 
 const apps = [
@@ -32,7 +34,9 @@ const apps = [
   PhotosApp,
   PaintApp,
   SettingsApp,
+  TextEditorApp,
   TerminalApp,
+  TodoApp,
   WeatherApp,
 ];
 const publicDir = path.join(__dirname, '..', 'public');
