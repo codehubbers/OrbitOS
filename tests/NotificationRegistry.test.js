@@ -100,3 +100,124 @@ test('promotes queued notifications once and in order in Strict Mode', () => {
     jest.useRealTimers();
   }
 });
+
+function HistoryControls() {
+  const {
+    showNotification,
+    history,
+    unreadCount,
+    markAsRead,
+    dismissHistory,
+    clearHistory,
+  } = useNotification();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => showNotification('History message', 'info', 5000)}
+      >
+        Record notification
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          for (let i = 0; i < 105; i += 1) {
+            showNotification(`Message ${i}`);
+          }
+        }}
+      >
+        Fill history
+      </button>
+      <output data-testid="history-count">{history.length}</output>
+      <output data-testid="unread-count">{unreadCount}</output>
+      <button type="button" onClick={() => markAsRead(history[0]?.id)}>
+        Mark read
+      </button>
+      <button type="button" onClick={() => dismissHistory(history[0]?.id)}>
+        Dismiss history
+      </button>
+      <button type="button" onClick={clearHistory}>
+        Clear history
+      </button>
+    </>
+  );
+}
+
+describe('notification history', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => window.localStorage.clear());
+
+  test('persists history and read state for the same account', () => {
+    const { unmount } = render(
+      <StrictMode>
+        <NotificationProvider accountId="alice">
+          <HistoryControls />
+        </NotificationProvider>
+      </StrictMode>,
+    );
+
+    fireEvent.click(screen.getByText('Record notification'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('unread-count')).toHaveTextContent('1');
+    fireEvent.click(screen.getByText('Mark read'));
+    expect(screen.getByTestId('unread-count')).toHaveTextContent('0');
+    unmount();
+
+    render(
+      <NotificationProvider accountId="alice">
+        <HistoryControls />
+      </NotificationProvider>,
+    );
+    expect(screen.getByTestId('history-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('unread-count')).toHaveTextContent('0');
+    fireEvent.click(screen.getByText('Dismiss history'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('0');
+  });
+
+  test('isolates history on account switches and ignores anonymous toasts', () => {
+    const view = (accountId) => (
+      <NotificationProvider accountId={accountId}>
+        <HistoryControls />
+      </NotificationProvider>
+    );
+    const { rerender } = render(view('alice'));
+    fireEvent.click(screen.getByText('Record notification'));
+    rerender(view('bob'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('0');
+    rerender(view(undefined));
+    fireEvent.click(screen.getByText('Record notification'));
+    rerender(view('alice'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('1');
+  });
+
+  test('caps history at 100 including queued notifications and clears it', () => {
+    render(
+      <NotificationProvider accountId="alice">
+        <HistoryControls />
+      </NotificationProvider>,
+    );
+    fireEvent.click(screen.getByText('Fill history'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('100');
+    const entries = JSON.parse(
+      window.localStorage.getItem('orbitos:notification-history:alice'),
+    );
+    expect(entries[0].message).toBe('Message 104');
+    expect(entries[99].message).toBe('Message 5');
+    fireEvent.click(screen.getByText('Clear history'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('unread-count')).toHaveTextContent('0');
+  });
+
+  test('recovers from malformed stored history', () => {
+    window.localStorage.setItem('orbitos:notification-history:alice', '{');
+    render(
+      <NotificationProvider accountId="alice">
+        <HistoryControls />
+      </NotificationProvider>,
+    );
+    expect(screen.getByTestId('history-count')).toHaveTextContent('0');
+    fireEvent.click(screen.getByText('Record notification'));
+    expect(screen.getByTestId('history-count')).toHaveTextContent('1');
+  });
+});
