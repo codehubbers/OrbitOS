@@ -70,6 +70,21 @@ Run these locally. CI runs the same checks on every pull request:
 
 Then pull in the latest `main` and fix any conflicts.
 
+### API integration tests
+
+`npm test` also runs `tests/integration/`, which calls the real API routes over
+HTTP against an in-memory MongoDB 7 (`mongodb-memory-server`). There is no
+database to start. The first run downloads the MongoDB binary (about 85 MB) into
+`~/.cache/mongodb-binaries`, so it needs network access once. To run only these tests:
+
+```sh
+npm run test:integration
+```
+
+Put a test there when it depends on real queries: who owns a file, who it is
+shared with, whether a session is still valid. Tests of a handler's own logic
+(validation, rate limits) can keep mocking the database in `tests/`.
+
 ### Chromium smoke test
 
 Use Node 22 and a dedicated MongoDB 7 instance on loopback port 27018. With
