@@ -82,6 +82,28 @@ describe('auth forms follow the active theme', () => {
     expectNoHardCodedWhite();
   });
 
+  it('gives every themed input its own focus ring colour', () => {
+    // Tailwind's base layer declares --tw-ring-color on every element, so a
+    // ring colour published on the card root is never inherited by the inputs.
+    // The ring has to be set where the ring is drawn.
+    renderLogin('nord');
+    renderRegister('nord');
+
+    const inputs = Array.from(document.querySelectorAll('input')).filter(
+      (input) => input.type !== 'checkbox',
+    );
+    expect(inputs.length).toBeGreaterThan(0);
+    inputs.forEach((input) =>
+      expect(input.className).toContain(
+        'focus:ring-[color:var(--auth-field-border)]',
+      ),
+    );
+
+    Array.from(document.querySelectorAll('[style]')).forEach((node) =>
+      expect(node.style.getPropertyValue('--tw-ring-color')).toBe(''),
+    );
+  });
+
   it('falls back to the Light tokens when no theme id is given', () => {
     renderRegister('');
 

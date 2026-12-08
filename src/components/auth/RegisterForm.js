@@ -141,7 +141,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
   };
 
   const inputClass = (hasError) =>
-    `w-full rounded-xl border px-4 py-3 backdrop-blur-sm transition-all placeholder:text-[color:var(--auth-placeholder)] focus:border-transparent focus:outline-none focus:ring-2 ${
+    `w-full rounded-xl border px-4 py-3 backdrop-blur-sm transition-all placeholder:text-[color:var(--auth-placeholder)] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[color:var(--auth-field-border)] ${
       hasError
         ? 'border-[color:var(--auth-error)]'
         : 'border-[color:var(--auth-field-border)]'
@@ -163,7 +163,6 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     '--auth-error': form.errorText,
     '--auth-warning': form.warningText,
     '--auth-success': form.successText,
-    '--tw-ring-color': form.fieldBorder,
   };
 
   return (
