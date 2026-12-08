@@ -31,7 +31,9 @@ const PALETTE = {
   photos: ['#ef7a6b', '#d24b3e'],
   paint: ['#ef6f6f', '#d2414a'],
   games: ['#a78bfa', '#6d28d9'],
+  texteditor: ['#14b8a6', '#0d9488'],
   terminal: ['#1e293b', '#0f172a'],
+  todo: ['#6f7cf2', '#4a52d4'],
   calendar: ['#f26d6d', '#d0434a'],
 };
 
@@ -126,6 +128,15 @@ const GLYPHS = {
     <path d="M45 15l1.8 4.2L51 21l-4.2 1.8L45 27l-1.8-4.2L39 21l4.2-1.8z" fill="#ffe08a"/>
     <circle cx="24" cy="40" r="5.5" fill="${W}"/>
     <path d="M14 47q5-8 12-9" stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.85"/>`,
+  // Text editor: document with text lines and a blinking cursor.
+  texteditor: (c) => `
+    <rect x="14" y="12" width="36" height="40" rx="2" fill="${W}"/>
+    <rect x="18" y="18" width="12" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="24" width="20" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="30" width="16" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="36" width="24" height="2" rx="1" fill="${c}"/>
+    <rect x="18" y="42" width="14" height="2" rx="1" fill="${c}"/>
+    <rect x="34" y="41" width="2" height="4" fill="#3b82f6"/>`,
   // Terminal window with prompt symbol (>) and cursor.
   terminal: () => `
     <rect x="12" y="14" width="40" height="32" rx="3" fill="#0f172a"/>
@@ -134,6 +145,15 @@ const GLYPHS = {
     <rect x="32" y="27" width="12" height="1.5" rx="0.5" fill="#64748b"/>
     <rect x="32" y="35" width="8" height="1.5" rx="0.5" fill="#64748b"/>
     <rect x="32" y="39" width="14" height="1.5" rx="0.5" fill="#64748b"/>`,
+  // A checklist: one ticked item, two open ones.
+  todo: (c) => `
+    <circle cx="21" cy="21" r="5.5" fill="${W}"/>
+    <path d="M18.4 21.2l1.9 1.9 3.4-3.7" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 21h15" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="32" r="4.5" fill="none" stroke="${W}" stroke-width="2.5"/>
+    <path d="M31 32h15" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="43" r="4.5" fill="none" stroke="${W}" stroke-width="2.5"/>
+    <path d="M31 43h10" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`,
   // A desk calendar page: binding rings, a header band and a grid of days.
   calendar: (c) => {
     let days = '';
@@ -161,7 +181,9 @@ const NAMES = {
   photos: 'Photos',
   paint: 'Paint',
   games: 'Games',
+  texteditor: 'Text Editor',
   terminal: 'Terminal',
+  todo: 'To-Do',
   calendar: 'Calendar',
 };
 
