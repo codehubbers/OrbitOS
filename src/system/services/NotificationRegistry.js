@@ -83,6 +83,9 @@ export const useNotification = () => {
 export const NotificationProvider = ({ children, accountId }) => {
   const { history, record, markAsRead, dismissHistory, clearHistory } =
     useNotificationHistory(accountId);
+  const [dndState, setDndState] = useState({ accountId: null, enabled: false });
+  const doNotDisturb = dndState.accountId === accountId && dndState.enabled;
+  const setDoNotDisturb = (enabled) => setDndState({ accountId, enabled });
   const [toastState, setToastState] = useState({
     notifications: [],
     queue: [],
@@ -124,6 +127,8 @@ export const NotificationProvider = ({ children, accountId }) => {
       title: typeof options.title === 'string' ? options.title : null,
     });
 
+    if (doNotDisturb) return;
+
     setToastState(({ notifications, queue }) => {
       if (notifications.length < 5) {
         return { notifications: [...notifications, notification], queue };
@@ -159,6 +164,8 @@ export const NotificationProvider = ({ children, accountId }) => {
         markAsRead,
         dismissHistory,
         clearHistory,
+        doNotDisturb,
+        setDoNotDisturb,
       }}
     >
       {children}
