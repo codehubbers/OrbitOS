@@ -32,6 +32,7 @@ import {
 } from '@/lib/sandboxedApp';
 import SettingsAppDefinition from '@/system/apps/SettingsApp';
 
+import TaskReminders from './TaskReminders';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
 
@@ -94,6 +95,14 @@ const appComponents = {
     ssr: false,
   }),
   terminal: dynamic(() => import('@/pages/apps/terminal'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  texteditor: dynamic(() => import('@/pages/apps/texteditor'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  todo: dynamic(() => import('@/pages/apps/todo'), {
     loading: AppLoading,
     ssr: false,
   }),
@@ -562,6 +571,9 @@ export default function Desktop() {
 
         {/* Desktop Widgets */}
         <WeatherWidget />
+
+        {/* To-Do reminders run here so they fire with the app closed. */}
+        <TaskReminders />
 
         {/* Open Application Windows */}
         {state.openApps.map((app) => renderWindow(app))}
