@@ -38,7 +38,10 @@ import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
 import PaintApp from '@/pages/apps/paint';
 import GamesApp from '@/pages/apps/games';
+import TextEditor from '@/pages/apps/texteditor';
 import Terminal from '@/pages/apps/terminal';
+import TodoApp from '@/pages/apps/todo';
+import TaskReminders from './TaskReminders';
 
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
@@ -57,7 +60,9 @@ const appComponents = {
   photos: PhotosApp,
   paint: PaintApp,
   games: GamesApp,
+  texteditor: TextEditor,
   terminal: Terminal,
+  todo: TodoApp,
 
   'tab-manager': TabManager,
 };
@@ -498,6 +503,9 @@ export default function Desktop() {
 
         {/* Desktop Widgets */}
         <WeatherWidget />
+
+        {/* To-Do reminders run here so they fire with the app closed. */}
+        <TaskReminders />
 
         {/* Open Application Windows */}
         {state.openApps.map((app) => renderWindow(app))}

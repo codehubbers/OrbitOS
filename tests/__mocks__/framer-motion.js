@@ -24,6 +24,27 @@ const INTEROP_KEYS = new Set([
   'prototype',
 ]);
 
+// Reorder renders plain elements; dragging itself isn't simulated in jsdom.
+const createReorderComponent = (defaultTag, name) => {
+  const Component = React.forwardRef((props, ref) => {
+    const {
+      as = defaultTag,
+      axis,
+      values,
+      value,
+      onReorder,
+      dragListener,
+      dragControls,
+      onDragEnd,
+      layout,
+      ...rest
+    } = props;
+    return React.createElement(as, { ...rest, ref });
+  });
+  Component.displayName = `Reorder.${name}`;
+  return Component;
+};
+
 module.exports = {
   // Real framer-motion provides a component for every HTML tag. Listing them
   // by hand silently rendered any unlisted tag as `undefined`, which only
@@ -38,4 +59,10 @@ module.exports = {
     },
   ),
   AnimatePresence: ({ children }) => children,
+  MotionConfig: ({ children }) => children,
+  Reorder: {
+    Group: createReorderComponent('ul', 'Group'),
+    Item: createReorderComponent('li', 'Item'),
+  },
+  useDragControls: () => ({ start: () => {} }),
 };
