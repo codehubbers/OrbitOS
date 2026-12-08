@@ -91,6 +91,8 @@ const Notes = ({
   } = useCollaboration();
 
   const { showNotification } = useNotification();
+  const notifyNotes = (message, type) =>
+    showNotification(message, type, 5000, { appId: 'notes' });
 
   // --- STATE MANAGEMENT ---
   const [content, setContent] = useState('');
@@ -438,9 +440,7 @@ const Notes = ({
     document.body.removeChild(link);
     URL.revokeObjectURL(href);
     setHasChanges(false);
-    showNotification('File saved locally', 'success', 5000, {
-      appId: 'notes',
-    });
+    notifyNotes('File saved locally', 'success');
   };
 
   const handleCreateNewLocal = () => {
@@ -453,12 +453,7 @@ const Notes = ({
       setContent('');
       setDriveFileId(null);
       setHasChanges(false);
-      showNotification(
-        `Created new local file: ${newFileName}`,
-        'success',
-        5000,
-        { appId: 'notes' },
-      );
+      notifyNotes(`Created new local file: ${newFileName}`, 'success');
     }
   };
 
@@ -637,18 +632,14 @@ const Notes = ({
         // Update fileName with the name from server (in case it was changed)
         setFileName(file.name);
 
-        showNotification('Note saved successfully!', 'success', 5000, {
-          appId: 'notes',
-        });
+        notifyNotes('Note saved successfully!', 'success');
         setHasChanges(false);
       } else {
         throw new Error('Save failed');
       }
     } catch (error) {
       console.error('Save failed:', error);
-      showNotification('Failed to save note', 'error', 5000, {
-        appId: 'notes',
-      });
+      notifyNotes('Failed to save note', 'error');
     }
   };
 
@@ -679,20 +670,13 @@ const Notes = ({
         setFileName(savedFile.name);
         setHasChanges(false);
 
-        showNotification(
-          `Note saved as "${savedFile.name}"`,
-          'success',
-          5000,
-          { appId: 'notes' },
-        );
+        notifyNotes(`Note saved as "${savedFile.name}"`, 'success');
       } else {
         throw new Error('Save As failed');
       }
     } catch (error) {
       console.error('Save As failed:', error);
-      showNotification('Failed to save note', 'error', 5000, {
-        appId: 'notes',
-      });
+      notifyNotes('Failed to save note', 'error');
     }
   };
 
@@ -740,9 +724,7 @@ const Notes = ({
       };
     } catch (error) {
       console.error('Print failed:', error);
-      showNotification('Failed to open print dialog', 'error', 5000, {
-        appId: 'notes',
-      });
+      notifyNotes('Failed to open print dialog', 'error');
     }
   };
 
