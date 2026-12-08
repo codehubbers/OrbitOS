@@ -65,6 +65,7 @@ test('groups history and updates unread count when read or dismissed', () => {
   expect(bell).toHaveAccessibleName('Notifications (0 unread)');
   fireEvent.click(within(panel).getByRole('button', { name: 'Dismiss' }));
   expect(within(panel).getByText('No notifications')).toBeInTheDocument();
+  expect(within(panel).getByRole('heading', { level: 2 })).toHaveFocus();
 });
 
 test('Do Not Disturb records history without displaying a toast', () => {
@@ -78,7 +79,9 @@ test('Do Not Disturb records history without displaying a toast', () => {
   });
   fireEvent.click(bell);
   fireEvent.click(screen.getByRole('checkbox', { name: 'Do Not Disturb' }));
-  fireEvent.keyDown(document, { key: 'Escape' });
+  fireEvent.keyDown(screen.getByRole('heading', { level: 2 }), {
+    key: 'Escape',
+  });
   expect(bell).toHaveFocus();
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   expect(screen.queryByText('Saved successfully')).not.toBeInTheDocument();
@@ -106,5 +109,23 @@ test('localizes accessible controls and empty state', () => {
   expect(screen.getByText('Keine Benachrichtigungen')).toBeInTheDocument();
   expect(
     screen.getByRole('checkbox', { name: 'Nicht stören' }),
+  ).toBeInTheDocument();
+});
+
+test('Escape outside the panel does not steal application focus', () => {
+  render(
+    <NotificationProvider accountId="alice">
+      <Fixture />
+    </NotificationProvider>,
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Notifications (0 unread)' }),
+  );
+  const send = screen.getByRole('button', { name: 'Send' });
+  send.focus();
+  fireEvent.keyDown(send, { key: 'Escape' });
+  expect(send).toHaveFocus();
+  expect(
+    screen.getByRole('region', { name: 'Notification Center' }),
   ).toBeInTheDocument();
 });
