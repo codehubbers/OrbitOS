@@ -118,8 +118,13 @@ export default function NotificationCenter() {
                 <h3 className="text-sm font-semibold">{name}</h3>
                 <ul>
                   {entries.map((entry) => (
-                    <li key={entry.id} className="my-1 border-b border-current/20 py-2">
-                      {entry.title && <p className="font-medium">{entry.title}</p>}
+                    <li
+                      key={entry.id}
+                      className="my-1 border-b border-current/20 py-2"
+                    >
+                      {entry.title && (
+                        <p className="font-medium">{entry.title}</p>
+                      )}
                       <p className="break-words text-sm">{entry.message}</p>
                       <p className="text-xs opacity-80">
                         {new Date(entry.timestamp).toLocaleString()}
