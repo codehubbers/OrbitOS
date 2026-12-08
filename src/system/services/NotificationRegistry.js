@@ -32,7 +32,8 @@ function useNotificationHistory(accountId) {
   const [store, setStore] = useState({ key: null, entries: [] });
 
   useEffect(() => {
-    setStore({ key, entries: readHistory(key) });
+    const entries = readHistory(key);
+    setStore((current) => (current.key === key ? current : { key, entries }));
   }, [key]);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ export const NotificationProvider = ({ children, accountId }) => {
     queue: [],
   });
   const nextFallbackId = useRef(0);
+  const fallbackPrefix = useRef(null);
 
   // options.action = { label, onClick } adds a button to the toast;
   // options.persistent keeps it on screen until the button or close is used.
@@ -97,9 +99,12 @@ export const NotificationProvider = ({ children, accountId }) => {
     options = {},
   ) => {
     // Self-hosted HTTP deployments may not have crypto.randomUUID.
+    if (!fallbackPrefix.current) {
+      fallbackPrefix.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
     const id =
       globalThis.crypto?.randomUUID?.() ??
-      `notification-${++nextFallbackId.current}`;
+      `notification-${fallbackPrefix.current}-${++nextFallbackId.current}`;
     const notification = {
       id,
       message,
