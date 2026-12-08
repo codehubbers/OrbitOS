@@ -34,6 +34,9 @@ module.exports = {
   motion: {
     button: createMotionComponent('button'),
     div: createMotionComponent('div'),
+    // The auth forms render their error copy as `motion.p`; unlisted tags
+    // resolve to `undefined` and blow up at render time.
+    p: createMotionComponent('p'),
   },
   AnimatePresence: ({ children }) => children,
   MotionConfig: ({ children }) => children,

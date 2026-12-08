@@ -1,0 +1,156 @@
+// #240: the auth forms painted their errors without announcing them, and the
+// password toggle was a <span onClick>, so neither was reachable by keyboard.
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import LoginForm from '@/components/auth/LoginForm';
+import RegisterForm from '@/components/auth/RegisterForm';
+
+const mockAuth = {
+  login: jest.fn(),
+  loginLocalAdmin: jest.fn(),
+  register: jest.fn(),
+};
+
+jest.mock('@/context/AuthContext', () => ({ useAuth: () => mockAuth }));
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+const renderLogin = () =>
+  render(<LoginForm onSuccess={jest.fn()} onBack={jest.fn()} />);
+
+const renderRegister = () =>
+  render(<RegisterForm onSuccess={jest.fn()} onBack={jest.fn()} />);
+
+const typeIn = (label, value) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+const click = (name) => fireEvent.click(screen.getByRole('button', { name }));
+
+beforeEach(() => {
+  mockAuth.login = jest.fn().mockResolvedValue({ ok: true });
+  mockAuth.register = jest.fn().mockResolvedValue({ ok: true });
+  global.fetch = jest.fn();
+});
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('LoginForm announcements', () => {
+  it('announces every validation error as an alert', async () => {
+    renderLogin();
+    click('Sign In');
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map((el) => el.textContent)).toEqual(
+      expect.arrayContaining(['Email is required', 'Password is required']),
+    );
+  });
+
+  it('announces a rejected sign-in', async () => {
+    mockAuth.login = jest
+      .fn()
+      .mockRejectedValue(new Error('Invalid email or password'));
+    renderLogin();
+    typeIn('Email Address', 'ada@example.com');
+    typeIn('Password', 'wrong-password');
+    click('Sign In');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Invalid email or password',
+    );
+  });
+});
+
+describe('LoginForm password toggle', () => {
+  it('is a button in the keyboard path, between the field and the next control', () => {
+    const { container } = renderLogin();
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+
+    const path = Array.from(container.querySelectorAll(FOCUSABLE));
+    expect(path).toContain(toggle);
+    expect(path.indexOf(toggle)).toBeGreaterThan(
+      path.indexOf(screen.getByLabelText('Password')),
+    );
+    expect(path.indexOf(toggle)).toBeLessThan(
+      path.indexOf(screen.getByLabelText('Remember me')),
+    );
+  });
+
+  it('exposes its state and reveals the password without submitting', async () => {
+    renderLogin();
+    typeIn('Email Address', 'ada@example.com');
+    typeIn('Password', 'hunter2');
+
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(toggle).toHaveAttribute('type', 'button');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    click('Show password');
+
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
+    expect(
+      screen.getByRole('button', { name: 'Hide password' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(mockAuth.login).not.toHaveBeenCalled();
+  });
+});
+
+describe('RegisterForm announcements', () => {
+  it('announces an available username as status, not as an error', async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ json: async () => ({ available: true }) });
+    renderRegister();
+    typeIn('Username', 'ada');
+
+    const status = await screen.findByRole('status', {}, { timeout: 2500 });
+    expect(status).toHaveTextContent('Username is available');
+    expect(status).not.toHaveAttribute('role', 'alert');
+  });
+
+  it('announces a taken username as an alert when the form is submitted', async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ json: async () => ({ available: false }) });
+    renderRegister();
+    typeIn('Username', 'ada');
+
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith('/api/auth/check-username/ada'),
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    click('Create Account');
+    const taken = screen.getByText('Username is already taken');
+    expect(taken).toHaveAttribute('role', 'alert');
+  });
+
+  it('announces the submit error and exposes its toggle as a button', async () => {
+    mockAuth.register = jest
+      .fn()
+      .mockRejectedValue(new Error('Username is already taken'));
+    renderRegister();
+    typeIn('Username', 'ada');
+    typeIn('Email Address', 'ada@example.com');
+    typeIn('Password', 'hunter22');
+    typeIn('Confirm Password', 'hunter22');
+    fireEvent.click(screen.getByRole('checkbox'));
+    click('Create Account');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Username is already taken',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Show password' }),
+    ).toHaveAttribute('type', 'button');
+  });
+});
