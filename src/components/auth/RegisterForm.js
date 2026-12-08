@@ -127,6 +127,16 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     }
   };
 
+  // Validation wins over availability; an unavailable name keeps the error
+  // border, matching main's four-way feedback.
+  const usernameState = errors.username
+    ? 'error'
+    : usernameAvailable === true
+      ? 'success'
+      : usernameAvailable === false
+        ? 'error'
+        : 'neutral';
+
   const strengthVar =
     passwordStrength <= 2
       ? 'var(--auth-error)'
@@ -140,11 +150,15 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     return 'Strong';
   };
 
-  const inputClass = (hasError) =>
+  // One border state per field, so two states can never compete in the
+  // compiled stylesheet: 'error' | 'success' | 'neutral'.
+  const inputClass = (state = 'neutral') =>
     `w-full rounded-xl border px-4 py-3 backdrop-blur-sm transition-all placeholder:text-[color:var(--auth-placeholder)] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[color:var(--auth-field-border)] ${
-      hasError
-        ? 'border-[color:var(--auth-error)]'
-        : 'border-[color:var(--auth-field-border)]'
+      state === 'success'
+        ? 'border-[color:var(--auth-success)]'
+        : state === 'error'
+          ? 'border-[color:var(--auth-error)]'
+          : 'border-[color:var(--auth-field-border)]'
     }`;
 
   // One place publishes every token the card paints with, so hover, focus and
@@ -211,11 +225,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 background: form.fieldBackground,
                 color: form.fieldText,
               }}
-              className={`${inputClass(errors.username)} ${
-                usernameAvailable === true
-                  ? 'border-[color:var(--auth-success)]'
-                  : ''
-              }`}
+              className={inputClass(usernameState)}
               placeholder="Choose a username"
             />
             {errors.username && (
@@ -255,7 +265,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 background: form.fieldBackground,
                 color: form.fieldText,
               }}
-              className={inputClass(errors.email)}
+              className={inputClass(errors.email && 'error')}
               placeholder="Enter your email"
             />
             {errors.email && (
@@ -286,7 +296,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 background: form.fieldBackground,
                 color: form.fieldText,
               }}
-              className={inputClass(false)}
+              className={inputClass()}
               placeholder="How should we display your name?"
             />
           </div>
@@ -310,7 +320,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                   background: form.fieldBackground,
                   color: form.fieldText,
                 }}
-                className={`${inputClass(errors.password)} pr-10`}
+                className={`${inputClass(errors.password && 'error')} pr-10`}
                 placeholder="Create a strong password"
               />
 
@@ -378,7 +388,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 background: form.fieldBackground,
                 color: form.fieldText,
               }}
-              className={inputClass(errors.confirmPassword)}
+              className={inputClass(errors.confirmPassword && 'error')}
               placeholder="Confirm your password"
             />
             {errors.confirmPassword && (

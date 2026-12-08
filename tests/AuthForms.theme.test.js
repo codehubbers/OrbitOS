@@ -1,7 +1,7 @@
 // #219: the auth cards painted white text regardless of the theme, which made
 // them unreadable on Solarized Light. The tokens can only help if the forms
 // actually read them, so this checks the rendered markup, not the table.
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LoginForm from '@/components/auth/LoginForm';
 import RegisterForm from '@/components/auth/RegisterForm';
 
@@ -102,6 +102,36 @@ describe('auth forms follow the active theme', () => {
     Array.from(document.querySelectorAll('[style]')).forEach((node) =>
       expect(node.style.getPropertyValue('--tw-ring-color')).toBe(''),
     );
+  });
+
+  it('drops the available border once the username is too short', async () => {
+    // Reviewer's repro: type "abc" (available), shorten it to "ab", submit.
+    // The success border used to be appended next to the error border and
+    // ranked above it in the compiled stylesheet, so the field stayed green
+    // under a red "at least 3 characters" message.
+    global.fetch = jest.fn(() =>
+      Promise.resolve({ json: () => Promise.resolve({ available: true }) }),
+    );
+    renderRegister('nord');
+
+    const username = screen.getByPlaceholderText('Choose a username');
+    fireEvent.change(username, { target: { value: 'abc' } });
+    await waitFor(() =>
+      expect(username.className).toContain(
+        'border-[color:var(--auth-success)]',
+      ),
+    );
+
+    fireEvent.change(username, { target: { value: 'ab' } });
+    fireEvent.click(document.querySelector('button[type="submit"]'));
+    await waitFor(() =>
+      expect(username.className).toContain('border-[color:var(--auth-error)]'),
+    );
+    expect(username.className).not.toContain(
+      'border-[color:var(--auth-success)]',
+    );
+
+    delete global.fetch;
   });
 
   it('falls back to the Light tokens when no theme id is given', () => {
