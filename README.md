@@ -326,7 +326,7 @@ Accessibility goals, known gaps and how to report a barrier are in [ACCESSIBILIT
 2. Fork the repo and create a branch, e.g. `feat/short-name` or `fix/short-name`.
 3. Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `fix(calculator): keep history after reload`. Commitlint enforces this.
 4. Before opening a PR, make sure `npm test` and `npm run lint` pass and changed files are formatted with Prettier (the pre-commit hook does this for you).
-5. Open a PR that references the issue (`Closes #123`) and fill in the PR template. Add screenshots for UI changes.
+5. Open a PR that references the issue — `Closes #123` only when it fully finishes the issue, otherwise `Refs #123` — and fill in the PR template. Add screenshots for UI changes.
 
 Code style:
 
