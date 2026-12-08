@@ -32,9 +32,7 @@ function LockContent({ children }) {
 function AccountNotifications({ children }) {
   const { user } = useAuth();
   return (
-    <NotificationProvider accountId={user?.id}>
-      {children}
-    </NotificationProvider>
+    <NotificationProvider accountId={user?.id}>{children}</NotificationProvider>
   );
 }
 
