@@ -3,6 +3,74 @@ import { createContext, useContext, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
 const NotificationContext = createContext();
+const HISTORY_LIMIT = 100;
+
+function readHistory(key) {
+  if (!key || typeof window === 'undefined') return [];
+  try {
+    const entries = JSON.parse(window.localStorage.getItem(key) || '[]');
+    return Array.isArray(entries)
+      ? entries
+          .filter(
+            (entry) =>
+              entry &&
+              typeof entry.id === 'string' &&
+              typeof entry.message === 'string' &&
+              typeof entry.timestamp === 'number' &&
+              typeof entry.read === 'boolean',
+          )
+          .slice(0, HISTORY_LIMIT)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+// Keep history isolated by account without remounting the app subtree.
+function useNotificationHistory(accountId) {
+  const key = accountId ? `orbitos:notification-history:${accountId}` : null;
+  const [store, setStore] = useState({ key: null, entries: [] });
+
+  useEffect(() => {
+    const entries = readHistory(key);
+    setStore((current) => (current.key === key ? current : { key, entries }));
+  }, [key]);
+
+  useEffect(() => {
+    if (!key || store.key !== key) return;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(store.entries));
+    } catch {
+      // Storage may be disabled or full; in-memory history still works.
+    }
+  }, [key, store]);
+
+  const update = (transform) => {
+    if (!key) return;
+    const initialEntries = readHistory(key);
+    setStore((current) => ({
+      key,
+      entries: transform(
+        current.key === key ? current.entries : initialEntries,
+      ),
+    }));
+  };
+
+  return {
+    history: store.key === key ? store.entries : [],
+    record: (entry) =>
+      update((entries) => [entry, ...entries].slice(0, HISTORY_LIMIT)),
+    markAsRead: (id) =>
+      update((entries) =>
+        entries.map((entry) =>
+          entry.id === id ? { ...entry, read: true } : entry,
+        ),
+      ),
+    dismissHistory: (id) =>
+      update((entries) => entries.filter((entry) => entry.id !== id)),
+    clearHistory: () => update(() => []),
+  };
+}
 
 export const useNotification = () => {
   const context = useContext(NotificationContext);
@@ -12,12 +80,15 @@ export const useNotification = () => {
   return context;
 };
 
-export const NotificationProvider = ({ children }) => {
+export const NotificationProvider = ({ children, accountId }) => {
+  const { history, record, markAsRead, dismissHistory, clearHistory } =
+    useNotificationHistory(accountId);
   const [toastState, setToastState] = useState({
     notifications: [],
     queue: [],
   });
   const nextFallbackId = useRef(0);
+  const fallbackPrefix = useRef(null);
 
   // options.action = { label, onClick } adds a button to the toast;
   // options.persistent keeps it on screen until the button or close is used.
@@ -28,9 +99,12 @@ export const NotificationProvider = ({ children }) => {
     options = {},
   ) => {
     // Self-hosted HTTP deployments may not have crypto.randomUUID.
+    if (!fallbackPrefix.current) {
+      fallbackPrefix.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
     const id =
       globalThis.crypto?.randomUUID?.() ??
-      `notification-${++nextFallbackId.current}`;
+      `notification-${fallbackPrefix.current}-${++nextFallbackId.current}`;
     const notification = {
       id,
       message,
@@ -39,6 +113,16 @@ export const NotificationProvider = ({ children }) => {
       action: options.action || null,
       persistent: Boolean(options.persistent),
     };
+
+    record({
+      id,
+      message,
+      type,
+      timestamp: Date.now(),
+      read: false,
+      appId: typeof options.appId === 'string' ? options.appId : null,
+      title: typeof options.title === 'string' ? options.title : null,
+    });
 
     setToastState(({ notifications, queue }) => {
       if (notifications.length < 5) {
@@ -67,7 +151,16 @@ export const NotificationProvider = ({ children }) => {
   };
 
   return (
-    <NotificationContext.Provider value={{ showNotification }}>
+    <NotificationContext.Provider
+      value={{
+        showNotification,
+        history,
+        unreadCount: history.filter((entry) => !entry.read).length,
+        markAsRead,
+        dismissHistory,
+        clearHistory,
+      }}
+    >
       {children}
       <NotificationToaster
         notifications={toastState.notifications}
