@@ -638,9 +638,7 @@ const Notes = ({
         setFileName(file.name);
 
         showNotification('Note saved successfully!', 'success', 5000, {
-
           appId: 'notes',
-
         });
         setHasChanges(false);
       } else {
@@ -682,15 +680,10 @@ const Notes = ({
         setHasChanges(false);
 
         showNotification(
-
           `Note saved as "${savedFile.name}"`,
-
           'success',
-
           5000,
-
           { appId: 'notes' },
-
         );
       } else {
         throw new Error('Save As failed');
