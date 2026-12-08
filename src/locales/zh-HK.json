@@ -166,5 +166,16 @@
     "onlineToast": "已恢復連線",
     "updateAvailable": "OrbitOS 有新版本可用。",
     "reload": "重新載入"
+  },
+  "notifications": {
+    "bell": "通知（{{count}} 個未讀）",
+    "title": "通知中心",
+    "dnd": "勿擾模式",
+    "clear": "全部清除",
+    "empty": "冇通知",
+    "markRead": "標記為已讀",
+    "dismiss": "關閉",
+    "unread": "未讀",
+    "system": "系統"
   }
 }
