@@ -41,12 +41,14 @@ function useNotificationHistory(accountId) {
   const [store, setStore] = useState({ key: null, entries: [] });
 
   const memory = useRef({ key: null, entries: [] });
+  const dirty = useRef(false);
   const activeKey = useRef(key);
   activeKey.current = key;
 
   useEffect(() => {
     const sync = () => {
       const entries = readHistory(key);
+      dirty.current = false;
       memory.current = { key, entries };
       setStore({ key, entries });
     };
@@ -64,10 +66,16 @@ function useNotificationHistory(accountId) {
     try {
       // Read at mutation time, not from an outdated render or another tab.
       window.localStorage.getItem(key);
-      entries = transform(readHistory(key));
-      window.localStorage.setItem(key, JSON.stringify(entries));
-    } catch {
       entries = transform(
+        dirty.current && memory.current.key === key
+          ? memory.current.entries
+          : readHistory(key),
+      );
+      window.localStorage.setItem(key, JSON.stringify(entries));
+      dirty.current = false;
+    } catch {
+      dirty.current = true;
+      entries ??= transform(
         memory.current.key === key ? memory.current.entries : [],
       );
     }
@@ -139,9 +147,17 @@ export const NotificationProvider = ({ children, accountId }) => {
     }
   };
   const [toastState, setToastState] = useState({
+    accountId,
     notifications: [],
     queue: [],
   });
+  useEffect(() => {
+    setToastState((current) =>
+      current.accountId === accountId
+        ? current
+        : { accountId, notifications: [], queue: [] },
+    );
+  }, [accountId]);
   const nextFallbackId = useRef(0);
   const fallbackPrefix = useRef(null);
 
@@ -185,11 +201,19 @@ export const NotificationProvider = ({ children, accountId }) => {
     if (dndRef.current && !notification.persistent && !notification.action)
       return;
 
-    setToastState(({ notifications, queue }) => {
+    setToastState((current) => {
+      const { notifications, queue } =
+        current.accountId === accountId
+          ? current
+          : { notifications: [], queue: [] };
       if (notifications.length < 5) {
-        return { notifications: [...notifications, notification], queue };
+        return {
+          accountId,
+          notifications: [...notifications, notification],
+          queue,
+        };
       }
-      return { notifications, queue: [...queue, notification] };
+      return { accountId, notifications, queue: [...queue, notification] };
     });
   };
 
@@ -205,6 +229,7 @@ export const NotificationProvider = ({ children, accountId }) => {
 
       const [next, ...pending] = queue;
       return {
+        accountId: state.accountId,
         notifications: next ? [...remaining, next] : remaining,
         queue: pending,
       };
@@ -226,7 +251,9 @@ export const NotificationProvider = ({ children, accountId }) => {
     >
       {children}
       <NotificationToaster
-        notifications={toastState.notifications}
+        notifications={
+          toastState.accountId === accountId ? toastState.notifications : []
+        }
         onRemove={removeNotification}
       />
     </NotificationContext.Provider>
