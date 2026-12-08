@@ -151,6 +151,15 @@ export function AuthProvider({ children }) {
       console.error('Logout error:', error);
     } finally {
       clearSessionCache();
+      try {
+        if (state.user?.id) {
+          localStorage.removeItem(
+            `orbitos:notification-history:${state.user.id}`,
+          );
+        }
+      } catch {
+        // Storage can be unavailable on restricted browser profiles.
+      }
       dispatch({ type: 'LOGOUT' });
     }
   };
