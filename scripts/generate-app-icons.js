@@ -30,6 +30,7 @@ const PALETTE = {
   paint: ['#ef6f6f', '#d2414a'],
   games: ['#a78bfa', '#6d28d9'],
   terminal: ['#1e293b', '#0f172a'],
+  todo: ['#6f7cf2', '#4a52d4'],
 };
 
 const gear = (cx, cy, rOut, rIn, teeth) => {
@@ -131,6 +132,15 @@ const GLYPHS = {
     <rect x="32" y="27" width="12" height="1.5" rx="0.5" fill="#64748b"/>
     <rect x="32" y="35" width="8" height="1.5" rx="0.5" fill="#64748b"/>
     <rect x="32" y="39" width="14" height="1.5" rx="0.5" fill="#64748b"/>`,
+  // A checklist: one ticked item, two open ones.
+  todo: (c) => `
+    <circle cx="21" cy="21" r="5.5" fill="${W}"/>
+    <path d="M18.4 21.2l1.9 1.9 3.4-3.7" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 21h15" stroke="${SOFT}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="32" r="4.5" fill="none" stroke="${W}" stroke-width="2.5"/>
+    <path d="M31 32h15" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="43" r="4.5" fill="none" stroke="${W}" stroke-width="2.5"/>
+    <path d="M31 43h10" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`,
 };
 
 const NAMES = {
@@ -147,6 +157,7 @@ const NAMES = {
   paint: 'Paint',
   games: 'Games',
   terminal: 'Terminal',
+  todo: 'To-Do',
 };
 
 for (const [id, [top, bottom]] of Object.entries(PALETTE)) {
