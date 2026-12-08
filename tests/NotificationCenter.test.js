@@ -9,6 +9,19 @@ jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: { startMenu: '', text: { startMenu: '' } } }),
 }));
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = require('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 function Fixture() {
   const { showNotification } = useNotification();
   return (
@@ -28,7 +41,10 @@ function Fixture() {
   );
 }
 
-beforeEach(() => window.localStorage.clear());
+beforeEach(() => {
+  mockLocale = 'en';
+  window.localStorage.clear();
+});
 afterEach(() => window.localStorage.clear());
 
 test('groups history and updates unread count when read or dismissed', () => {
@@ -72,4 +88,23 @@ test('Do Not Disturb records history without displaying a toast', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
   expect(bell).toHaveAccessibleName('Notifications (0 unread)');
   expect(screen.getByText('No notifications')).toBeInTheDocument();
+});
+
+test('localizes accessible controls and empty state', () => {
+  mockLocale = 'de';
+  render(
+    <NotificationProvider accountId="alice">
+      <Fixture />
+    </NotificationProvider>,
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Benachrichtigungen (0 ungelesen)' }),
+  );
+  expect(
+    screen.getByRole('region', { name: 'Benachrichtigungscenter' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Keine Benachrichtigungen')).toBeInTheDocument();
+  expect(
+    screen.getByRole('checkbox', { name: 'Nicht stören' }),
+  ).toBeInTheDocument();
 });
