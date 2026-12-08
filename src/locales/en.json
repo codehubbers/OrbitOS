@@ -166,5 +166,16 @@
     "onlineToast": "Back online",
     "updateAvailable": "A new version of OrbitOS is available.",
     "reload": "Reload"
+  },
+  "notifications": {
+    "bell": "Notifications ({{count}} unread)",
+    "title": "Notification Center",
+    "dnd": "Do Not Disturb",
+    "clear": "Clear all",
+    "empty": "No notifications",
+    "markRead": "Mark read",
+    "dismiss": "Dismiss",
+    "unread": "Unread",
+    "system": "System"
   }
 }
