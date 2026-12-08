@@ -109,6 +109,9 @@ describe('#219 authentication form colours', () => {
     ['mutedText', 'card', 4.5],
     ['linkText', 'card', 4.5],
     ['errorText', 'card', 4.5],
+    // The failed-submit message is painted on a field, not on the card, so it
+    // has to clear AA against both surfaces.
+    ['errorText', 'field', 4.5],
     ['warningText', 'card', 4.5],
     ['successText', 'card', 4.5],
     ['submitForeground', 'submitBackground', 4.5],
