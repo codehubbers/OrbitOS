@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useNotification } from '@/system/services/NotificationRegistry';
 
 const control =
-  'rounded px-2 py-1 hover:bg-current/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current';
+  'rounded px-2 py-1 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current';
 
 export default function NotificationCenter() {
   const { theme } = useTheme();
+  const { t, locale } = useI18n();
   const {
     history = [],
     unreadCount = 0,
@@ -44,7 +46,7 @@ export default function NotificationCenter() {
 
   const groups = new Map();
   for (const entry of history) {
-    const group = entry.appId || 'System';
+    const group = entry.appId || t('notifications.system');
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(entry);
   }
@@ -54,7 +56,7 @@ export default function NotificationCenter() {
       <button
         ref={trigger}
         type="button"
-        aria-label={`Notifications (${unreadCount} unread)`}
+        aria-label={t('notifications.bell', { count: unreadCount })}
         aria-expanded={open}
         aria-controls={open ? 'notification-center' : undefined}
         onClick={() => setOpen(!open)}
@@ -91,7 +93,7 @@ export default function NotificationCenter() {
             tabIndex={-1}
             className="font-semibold"
           >
-            Notification Center
+            {t('notifications.title')}
           </h2>
           <div className="my-2 flex flex-wrap items-center justify-between gap-2 text-sm">
             <label className="flex items-center gap-2">
@@ -100,7 +102,7 @@ export default function NotificationCenter() {
                 checked={Boolean(doNotDisturb)}
                 onChange={(event) => setDoNotDisturb(event.target.checked)}
               />
-              Do Not Disturb
+              {t('notifications.dnd')}
             </label>
             <button
               type="button"
@@ -108,11 +110,11 @@ export default function NotificationCenter() {
               disabled={!history.length}
               onClick={clearHistory}
             >
-              Clear all
+              {t('notifications.clear')}
             </button>
           </div>
           <div className="max-h-[55vh] overflow-y-auto">
-            {!history.length && <p>No notifications</p>}
+            {!history.length && <p>{t('notifications.empty')}</p>}
             {Array.from(groups, ([name, entries]) => (
               <section key={name} className="mb-3">
                 <h3 className="text-sm font-semibold">{name}</h3>
@@ -120,15 +122,15 @@ export default function NotificationCenter() {
                   {entries.map((entry) => (
                     <li
                       key={entry.id}
-                      className="my-1 border-b border-current/20 py-2"
+                      className="my-1 border-b border-current py-2"
                     >
                       {entry.title && (
                         <p className="font-medium">{entry.title}</p>
                       )}
                       <p className="break-words text-sm">{entry.message}</p>
                       <p className="text-xs opacity-80">
-                        {new Date(entry.timestamp).toLocaleString()}
-                        {!entry.read && ' · Unread'}
+                        {new Date(entry.timestamp).toLocaleString(locale)}
+                        {!entry.read && ` · ${t('notifications.unread')}`}
                       </p>
                       <div className="flex gap-2 text-xs">
                         {!entry.read && (
@@ -137,7 +139,7 @@ export default function NotificationCenter() {
                             className={control}
                             onClick={() => markAsRead(entry.id)}
                           >
-                            Mark read
+                            {t('notifications.markRead')}
                           </button>
                         )}
                         <button
@@ -145,7 +147,7 @@ export default function NotificationCenter() {
                           className={control}
                           onClick={() => dismissHistory(entry.id)}
                         >
-                          Dismiss
+                          {t('notifications.dismiss')}
                         </button>
                       </div>
                     </li>
