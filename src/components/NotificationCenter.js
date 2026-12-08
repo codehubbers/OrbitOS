@@ -5,7 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useNotification } from '@/system/services/NotificationRegistry';
 
 const control =
-  'rounded px-2 py-1 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current';
+  'rounded px-2 py-1 hover:bg-gray-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current';
 
 export default function NotificationCenter() {
   const { theme } = useTheme();
@@ -31,7 +31,11 @@ export default function NotificationCenter() {
       if (!root.current?.contains(event.target)) setOpen(false);
     };
     const escape = (event) => {
-      if (event.key === 'Escape') {
+      if (
+        event.key === 'Escape' &&
+        root.current?.contains(document.activeElement)
+      ) {
+        event.stopPropagation();
         setOpen(false);
         trigger.current?.focus();
       }
@@ -46,7 +50,13 @@ export default function NotificationCenter() {
 
   const groups = new Map();
   for (const entry of history) {
-    const group = entry.appId || t('notifications.system');
+    const key = `apps.${entry.appId}`;
+    const translated = t(key);
+    const group = entry.appId
+      ? translated === key
+        ? entry.appId
+        : translated
+      : t('notifications.system');
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(entry);
   }
@@ -75,7 +85,7 @@ export default function NotificationCenter() {
         </svg>
         {unreadCount > 0 && (
           <span className="absolute -right-1 -top-1 rounded-full bg-blue-600 px-1 text-xs text-white">
-            {unreadCount}
+            {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
       </button>
@@ -108,7 +118,10 @@ export default function NotificationCenter() {
               type="button"
               className={control}
               disabled={!history.length}
-              onClick={clearHistory}
+              onClick={() => {
+                clearHistory();
+                heading.current?.focus();
+              }}
             >
               {t('notifications.clear')}
             </button>
@@ -137,7 +150,10 @@ export default function NotificationCenter() {
                           <button
                             type="button"
                             className={control}
-                            onClick={() => markAsRead(entry.id)}
+                            onClick={() => {
+                              markAsRead(entry.id);
+                              heading.current?.focus();
+                            }}
                           >
                             {t('notifications.markRead')}
                           </button>
@@ -145,7 +161,10 @@ export default function NotificationCenter() {
                         <button
                           type="button"
                           className={control}
-                          onClick={() => dismissHistory(entry.id)}
+                          onClick={() => {
+                            dismissHistory(entry.id);
+                            heading.current?.focus();
+                          }}
                         >
                           {t('notifications.dismiss')}
                         </button>
