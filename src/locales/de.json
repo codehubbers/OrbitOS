@@ -166,5 +166,16 @@
     "onlineToast": "Wieder online",
     "updateAvailable": "Eine neue Version von OrbitOS ist verfügbar.",
     "reload": "Neu laden"
+  },
+  "notifications": {
+    "bell": "Benachrichtigungen ({{count}} ungelesen)",
+    "title": "Benachrichtigungscenter",
+    "dnd": "Nicht stören",
+    "clear": "Alle löschen",
+    "empty": "Keine Benachrichtigungen",
+    "markRead": "Als gelesen markieren",
+    "dismiss": "Verwerfen",
+    "unread": "Ungelesen",
+    "system": "System"
   }
 }
