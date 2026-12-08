@@ -16,10 +16,19 @@ function readHistory(key) {
               entry &&
               typeof entry.id === 'string' &&
               typeof entry.message === 'string' &&
-              typeof entry.timestamp === 'number' &&
+              Number.isFinite(entry.timestamp) &&
               typeof entry.read === 'boolean',
           )
           .slice(0, HISTORY_LIMIT)
+          .map((entry) => ({
+            id: entry.id,
+            message: entry.message.slice(0, 2000),
+            timestamp: entry.timestamp,
+            read: entry.read,
+            type: typeof entry.type === 'string' ? entry.type : 'info',
+            appId: typeof entry.appId === 'string' ? entry.appId : null,
+            title: typeof entry.title === 'string' ? entry.title : null,
+          }))
       : [];
   } catch {
     return [];
@@ -31,29 +40,39 @@ function useNotificationHistory(accountId) {
   const key = accountId ? `orbitos:notification-history:${accountId}` : null;
   const [store, setStore] = useState({ key: null, entries: [] });
 
+  const memory = useRef({ key: null, entries: [] });
+  const activeKey = useRef(key);
+  activeKey.current = key;
+
   useEffect(() => {
-    const entries = readHistory(key);
-    setStore((current) => (current.key === key ? current : { key, entries }));
+    const sync = () => {
+      const entries = readHistory(key);
+      memory.current = { key, entries };
+      setStore({ key, entries });
+    };
+    sync();
+    const onStorage = (event) => {
+      if (event.key === key || event.key === null) sync();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, [key]);
 
-  useEffect(() => {
-    if (!key || store.key !== key) return;
-    try {
-      window.localStorage.setItem(key, JSON.stringify(store.entries));
-    } catch {
-      // Storage may be disabled or full; in-memory history still works.
-    }
-  }, [key, store]);
-
   const update = (transform) => {
-    if (!key) return;
-    const initialEntries = readHistory(key);
-    setStore((current) => ({
-      key,
-      entries: transform(
-        current.key === key ? current.entries : initialEntries,
-      ),
-    }));
+    if (!key || activeKey.current !== key) return;
+    let entries;
+    try {
+      // Read at mutation time, not from an outdated render or another tab.
+      window.localStorage.getItem(key);
+      entries = transform(readHistory(key));
+      window.localStorage.setItem(key, JSON.stringify(entries));
+    } catch {
+      entries = transform(
+        memory.current.key === key ? memory.current.entries : [],
+      );
+    }
+    memory.current = { key, entries };
+    setStore({ key, entries });
   };
 
   return {
@@ -84,8 +103,41 @@ export const NotificationProvider = ({ children, accountId }) => {
   const { history, record, markAsRead, dismissHistory, clearHistory } =
     useNotificationHistory(accountId);
   const [dndState, setDndState] = useState({ accountId: null, enabled: false });
+  const dndKey = accountId ? `orbitos:notification-dnd:${accountId}` : null;
+  const dndRef = useRef(false);
+  const activeAccount = useRef(accountId);
+  activeAccount.current = accountId;
   const doNotDisturb = dndState.accountId === accountId && dndState.enabled;
-  const setDoNotDisturb = (enabled) => setDndState({ accountId, enabled });
+
+  useEffect(() => {
+    const sync = () => {
+      let enabled = false;
+      try {
+        enabled = Boolean(dndKey && localStorage.getItem(dndKey) === 'true');
+      } catch {
+        // Storage may be unavailable.
+      }
+      dndRef.current = enabled;
+      setDndState({ accountId, enabled });
+    };
+    sync();
+    const onStorage = (event) => {
+      if (event.key === dndKey || event.key === null) sync();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [accountId, dndKey]);
+
+  const setDoNotDisturb = (enabled) => {
+    if (activeAccount.current !== accountId) return;
+    dndRef.current = enabled;
+    setDndState({ accountId, enabled });
+    try {
+      if (dndKey) localStorage.setItem(dndKey, String(enabled));
+    } catch {
+      // Keep the setting in memory when storage is unavailable.
+    }
+  };
   const [toastState, setToastState] = useState({
     notifications: [],
     queue: [],
@@ -101,6 +153,7 @@ export const NotificationProvider = ({ children, accountId }) => {
     duration = 5000,
     options = {},
   ) => {
+    if (activeAccount.current !== accountId) return;
     // Self-hosted HTTP deployments may not have crypto.randomUUID.
     if (!fallbackPrefix.current) {
       fallbackPrefix.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -117,17 +170,20 @@ export const NotificationProvider = ({ children, accountId }) => {
       persistent: Boolean(options.persistent),
     };
 
-    record({
-      id,
-      message,
-      type,
-      timestamp: Date.now(),
-      read: false,
-      appId: typeof options.appId === 'string' ? options.appId : null,
-      title: typeof options.title === 'string' ? options.title : null,
-    });
+    if (options.history !== false) {
+      record({
+        id,
+        message: String(message).slice(0, 2000),
+        type,
+        timestamp: Date.now(),
+        read: false,
+        appId: typeof options.appId === 'string' ? options.appId : null,
+        title: typeof options.title === 'string' ? options.title : null,
+      });
+    }
 
-    if (doNotDisturb) return;
+    if (dndRef.current && !notification.persistent && !notification.action)
+      return;
 
     setToastState(({ notifications, queue }) => {
       if (notifications.length < 5) {
