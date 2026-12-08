@@ -2,7 +2,7 @@ const React = require('react');
 
 const createMotionComponent = (tag) => {
   const Component = React.forwardRef((props, ref) => {
-    const { whileHover, whileTap, ...rest } = props;
+    const { whileHover, whileTap, initial, animate, ...rest } = props;
     return React.createElement(tag, { ...rest, ref });
   });
   Component.displayName = `motion.${tag}`;
@@ -34,6 +34,7 @@ module.exports = {
   motion: {
     button: createMotionComponent('button'),
     div: createMotionComponent('div'),
+    section: createMotionComponent('section'),
   },
   AnimatePresence: ({ children }) => children,
   MotionConfig: ({ children }) => children,
