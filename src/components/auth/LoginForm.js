@@ -123,6 +123,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
               />
               {errors.email && (
                 <motion.p
+                  role="alert"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-2 text-sm text-red-400"
@@ -155,21 +156,25 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 />
 
                 {/* Eye Icon */}
-                <span
+                <button
+                  type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
+                  aria-pressed={showPassword}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 cursor-pointer hover:text-white transition-colors"
                 >
                   {showPassword ? (
-                    <Eye size={18} strokeWidth={2} />
+                    <Eye size={18} strokeWidth={2} aria-hidden="true" />
                   ) : (
-                    <EyeOff size={18} strokeWidth={2} />
+                    <EyeOff size={18} strokeWidth={2} aria-hidden="true" />
                   )}
-                </span>
+                </button>
               </div>
 
               {/* Error Message */}
               {errors.password && (
                 <motion.p
+                  role="alert"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-2 text-sm text-red-400"
@@ -201,6 +206,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
 
           {errors.submit && (
             <motion.div
+              role="alert"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="p-4 rounded-xl bg-red-500/20 border border-red-500/30 backdrop-blur-sm"
