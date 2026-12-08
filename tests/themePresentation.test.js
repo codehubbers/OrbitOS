@@ -32,14 +32,13 @@ function opaque(color, backdrop) {
   );
 }
 
-/** Middle colour of a two-stop `linear-gradient`, where a card usually sits. */
-const gradientMid = (gradient) => {
-  const stops = gradient.match(/#[0-9a-f]{6}/gi);
-  const [a, b] = stops.map(toRgb);
+/** Colour of a two-stop `linear-gradient` at `t` along its axis. */
+const gradientAt = (gradient, t) => {
+  const [a, b] = gradient.match(/#[0-9a-f]{6}/gi).map(toRgb);
   return (
     '#' +
     a
-      .map((c, i) => Math.round((c + b[i]) / 2))
+      .map((c, i) => Math.round(c + (b[i] - c) * t))
       .map((c) => c.toString(16).padStart(2, '0'))
       .join('')
   );
@@ -114,10 +113,14 @@ describe('#219 authentication form colours', () => {
     ['errorText', 'field', 4.5],
     ['warningText', 'card', 4.5],
     ['successText', 'card', 4.5],
+    // Both state colours have to survive the field surface as well: validation
+    // copy renders inline, and the card is translucent over a gradient.
+    ['successText', 'field', 4.5],
     ['submitForeground', 'submitBackground', 4.5],
   ];
   const boundaryPairs = [
     ['cardBorder', 'card', 3],
+    // fieldBorder doubles as the focus ring colour, which needs 3:1 too.
     ['fieldBorder', 'field', 3],
   ];
 
@@ -131,27 +134,42 @@ describe('#219 authentication form colours', () => {
     });
   });
 
+  // The card is translucent over a gradient, so a pair has to hold at every
+  // point along it rather than only where the card usually sits.
+  const samples = Array.from({ length: 21 }, (_, i) => i / 20);
+
   expectedThemeIds.forEach((themeId) => {
     describe(`${themeId} meets WCAG 2.2 AA on the auth card`, () => {
       const { auth } = THEME_PRESENTATION[themeId];
-      const surfaces = {
-        card: opaque(auth.form.cardBackground, gradientMid(auth.background)),
-        field: opaque(
-          auth.form.fieldBackground,
-          opaque(auth.form.cardBackground, gradientMid(auth.background)),
-        ),
-        submitBackground: opaque(
-          auth.form.submitBackground,
-          opaque(auth.form.cardBackground, gradientMid(auth.background)),
-        ),
+
+      const surfacesAt = (t) => {
+        const card = opaque(
+          auth.form.cardBackground,
+          gradientAt(auth.background, t),
+        );
+        return {
+          card,
+          field: opaque(auth.form.fieldBackground, card),
+          submitBackground: opaque(auth.form.submitBackground, card),
+        };
       };
 
       [...textPairs, ...boundaryPairs].forEach(
         ([token, backdropToken, minimum]) => {
-          const ratio = contrast(auth.form[token], surfaces[backdropToken]);
+          const worst = Math.min(
+            ...samples.map((t) =>
+              contrast(auth.form[token], surfacesAt(t)[backdropToken]),
+            ),
+          );
+          const mid = contrast(
+            auth.form[token],
+            surfacesAt(0.5)[backdropToken],
+          );
 
-          it(`${token} reaches ${minimum}:1 (is ${ratio.toFixed(2)}:1)`, () => {
-            expect(ratio).toBeGreaterThanOrEqual(minimum);
+          it(`${token} reaches ${minimum}:1 (worst ${worst.toFixed(
+            2,
+          )}, midpoint ${mid.toFixed(2)})`, () => {
+            expect(worst).toBeGreaterThanOrEqual(minimum);
           });
         },
       );

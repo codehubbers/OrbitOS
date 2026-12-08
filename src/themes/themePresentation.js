@@ -10,7 +10,9 @@
  * with. Those two components used to hard-code a white-on-glass look, which
  * made them unreadable on light themes (#219), so each pairing here is held
  * to WCAG 2.2 AA by tests/themePresentation.test.js: 4.5:1 for text and 3:1
- * for field and card boundaries.
+ * for field and card boundaries. The card is translucent over the theme
+ * gradient, so the tests check the worst point along that gradient instead of
+ * the midpoint the card happens to sit on.
  */
 export const THEME_PRESENTATION = {
   light: {
@@ -143,7 +145,7 @@ export const THEME_PRESENTATION = {
       secondaryButtonBorder: '#81a1c1',
       secondaryButtonForeground: '#eceff4',
       form: {
-        cardBackground: 'rgba(46, 52, 64, 0.48)',
+        cardBackground: 'rgba(46, 52, 64, 0.75)',
         cardBorder: 'rgba(216, 222, 233, 0.62)',
         fieldBackground: 'rgba(59, 66, 82, 0.6)',
         fieldBorder: 'rgba(216, 222, 233, 0.6)',
