@@ -219,8 +219,7 @@
       "gone": "That item was deleted somewhere else.",
       "listChanged": "This list changed somewhere else, so it was reloaded."
     }
-  }
-,
+  },
   "notifications": {
     "bell": "Notifications ({{count}} unread)",
     "title": "Notification Center",
