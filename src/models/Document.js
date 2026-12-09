@@ -24,5 +24,9 @@ const documentSchema = new mongoose.Schema({
   lastModifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 });
 
+// Same access pattern as File: by owner or by collaborator, newest first.
+documentSchema.index({ owner: 1, lastModified: -1 });
+documentSchema.index({ 'collaborators.user': 1, lastModified: -1 });
+
 export default mongoose.models.Document ||
   mongoose.model('Document', documentSchema);
