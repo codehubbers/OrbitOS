@@ -63,12 +63,27 @@ Run these locally. CI runs the same checks on every pull request:
 
 | Check  | Command                                    | CI job                 |
 | ------ | ------------------------------------------ | ---------------------- |
-| Tests  | `npm test`                                 | Tests (Node 20 and 22) |
+| Tests  | `npm test`                                 | Tests (Node 22 and 24) |
 | Lint   | `npm run lint`                             | Lint                   |
 | Format | `npx prettier --check <files you changed>` | Format (changed files) |
 | Build  | `npm run build`                            | Build                  |
 
 Then pull in the latest `main` and fix any conflicts.
+
+### API integration tests
+
+`npm test` also runs `tests/integration/`, which calls the real API routes over
+HTTP against an in-memory MongoDB 7 (`mongodb-memory-server`). There is no
+database to start. The first run downloads the MongoDB binary (about 85 MB) into
+`~/.cache/mongodb-binaries`, so it needs network access once. To run only these tests:
+
+```sh
+npm run test:integration
+```
+
+Put a test there when it depends on real queries: who owns a file, who it is
+shared with, whether a session is still valid. Tests of a handler's own logic
+(validation, rate limits) can keep mocking the database in `tests/`.
 
 ### Chromium smoke test
 
@@ -92,8 +107,10 @@ The separate CI job uploads traces and screenshots on failure.
 
 ## 6. Open the pull request
 
-- Reference the issue (`Closes #123`) and fill in the
-  [PR template](.github/PULL_REQUEST_TEMPLATE.md).
+- Reference the issue and fill in the
+  [PR template](.github/PULL_REQUEST_TEMPLATE.md). Use `Closes #123` only
+  when the PR fully finishes the issue. For partial work use `Refs #123`: the
+  issue stays open and the PR still shows up in its timeline.
 - **Back every claim with evidence** so reviewers can check it quickly, for
   example:
   - "fixes a crash": a test that failed before and passes now;

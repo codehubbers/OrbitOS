@@ -18,14 +18,19 @@ const mockAuth = {
 
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => mockAuth }));
 
+// The forms read their colours from the active theme since #222.
+const THEME = { id: 'dark' };
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const renderLogin = () =>
-  render(<LoginForm onSuccess={jest.fn()} onBack={jest.fn()} />);
+  render(<LoginForm onSuccess={jest.fn()} onBack={jest.fn()} theme={THEME} />);
 
 const renderRegister = () =>
-  render(<RegisterForm onSuccess={jest.fn()} onBack={jest.fn()} />);
+  render(
+    <RegisterForm onSuccess={jest.fn()} onBack={jest.fn()} theme={THEME} />,
+  );
 
 const typeIn = (label, value) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });

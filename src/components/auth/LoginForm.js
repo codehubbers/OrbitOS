@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { getThemePresentation } from '@/themes/themePresentation';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const { login, loginLocalAdmin } = useAuth();
+  const { form } = getThemePresentation(theme.id).auth;
 
   const validateForm = () => {
     const newErrors = {};
@@ -79,6 +81,35 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
     }
   };
 
+  // One border state per field, so two states can never compete in the
+  // compiled stylesheet: 'error' | 'success' | 'neutral'.
+  const inputClass = (state = 'neutral') =>
+    `w-full rounded-xl border px-4 py-3 backdrop-blur-sm transition-all placeholder:text-[color:var(--auth-placeholder)] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[color:var(--auth-field-border)] ${
+      state === 'success'
+        ? 'border-[color:var(--auth-success)]'
+        : state === 'error'
+          ? 'border-[color:var(--auth-error)]'
+          : 'border-[color:var(--auth-field-border)]'
+    }`;
+
+  // One place publishes every token the card paints with, so hover, focus and
+  // ::placeholder states reach the same values the inline styles do.
+  const surface = {
+    background: form.cardBackground,
+    borderColor: form.cardBorder,
+    color: form.fieldText,
+    '--auth-card-border': form.cardBorder,
+    '--auth-card-surface': form.fieldBackground,
+    '--auth-field-border': form.fieldBorder,
+    '--auth-heading': form.headingText,
+    '--auth-label': form.labelText,
+    '--auth-muted': form.mutedText,
+    '--auth-placeholder': form.placeholderText,
+    '--auth-link': form.linkText,
+    '--auth-error': form.errorText,
+    '--auth-success': form.successText,
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, x: 100 }}
@@ -86,16 +117,23 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
       exit={{ opacity: 0, x: -100 }}
       className="w-full max-w-md"
     >
-      <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl">
-        <div className="text-center mb-8">
+      <div
+        className="rounded-3xl border p-8 shadow-2xl backdrop-blur-xl"
+        style={surface}
+      >
+        <div className="mb-8 text-center">
           <button
             onClick={onBack}
-            className="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+            className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--auth-field-border)] bg-[color:var(--auth-card-surface)] text-[color:var(--auth-heading)] transition hover:brightness-125"
           >
             ←
           </button>
-          <h2 className="text-3xl font-bold text-white mb-2">Welcome Back</h2>
-          <p className="text-white/70">Sign in to continue to OrbitOS</p>
+          <h2 className="mb-2 text-3xl font-bold text-[color:var(--auth-heading)]">
+            Welcome Back
+          </h2>
+          <p className="text-[color:var(--auth-muted)]">
+            Sign in to continue to OrbitOS
+          </p>
         </div>
 
         {/** Login Form */}
@@ -106,7 +144,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             <div>
               <label
                 htmlFor={emailId}
-                className="block text-sm font-medium text-white/90 mb-2"
+                className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
               >
                 Email Address
               </label>
@@ -116,9 +154,11 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-xl bg-white/5 border ${
-                  errors.email ? 'border-red-400' : 'border-white/20'
-                } text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm`}
+                style={{
+                  background: form.fieldBackground,
+                  color: form.fieldText,
+                }}
+                className={inputClass(errors.email && 'error')}
                 placeholder="Enter your email"
               />
               {errors.email && (
@@ -126,7 +166,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   role="alert"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-2 text-sm text-red-400"
+                  className="mt-2 text-sm text-[color:var(--auth-error)]"
                 >
                   {errors.email}
                 </motion.p>
@@ -136,7 +176,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             <div className="relative mb-4">
               <label
                 htmlFor={passwordId}
-                className="block text-sm font-medium text-white/90 mb-2"
+                className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
               >
                 Password
               </label>
@@ -149,9 +189,11 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 pr-10 rounded-xl bg-white/5 border ${
-                    errors.password ? 'border-red-400' : 'border-white/20'
-                  } text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all backdrop-blur-sm`}
+                  style={{
+                    background: form.fieldBackground,
+                    color: form.fieldText,
+                  }}
+                  className={`${inputClass(errors.password && 'error')} pr-10`}
                   placeholder="Enter your password"
                 />
 
@@ -161,7 +203,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
                   aria-pressed={showPassword}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 cursor-pointer hover:text-white transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
                 >
                   {showPassword ? (
                     <Eye size={18} strokeWidth={2} aria-hidden="true" />
@@ -177,7 +219,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   role="alert"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-2 text-sm text-red-400"
+                  className="mt-2 text-sm text-[color:var(--auth-error)]"
                 >
                   {errors.password}
                 </motion.p>
@@ -192,13 +234,16 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 name="rememberMe"
                 checked={formData.rememberMe}
                 onChange={handleChange}
-                className="w-4 h-4 text-blue-600 bg-white/10 border-white/30 rounded focus:ring-blue-500 focus:ring-2"
+                className="h-4 w-4 rounded border-[color:var(--auth-field-border)] accent-[color:var(--auth-heading)] focus:ring-2 focus:ring-[color:var(--auth-field-border)]"
+                style={{ background: form.fieldBackground }}
               />
-              <span className="ml-2 text-sm text-white/80">Remember me</span>
+              <span className="ml-2 text-sm text-[color:var(--auth-muted)]">
+                Remember me
+              </span>
             </label>
             <button
               type="button"
-              className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+              className="text-sm text-[color:var(--auth-link)] transition-colors hover:text-[color:var(--auth-heading)]"
             >
               Forgot password?
             </button>
@@ -209,9 +254,12 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
               role="alert"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-4 rounded-xl bg-red-500/20 border border-red-500/30 backdrop-blur-sm"
+              className="rounded-xl border border-[color:var(--auth-error)] p-4"
+              style={{ background: form.fieldBackground }}
             >
-              <p className="text-sm text-red-300">{errors.submit}</p>
+              <p className="text-sm text-[color:var(--auth-error)]">
+                {errors.submit}
+              </p>
             </motion.div>
           )}
 
@@ -220,11 +268,15 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             disabled={isLoading}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg disabled:cursor-not-allowed"
+            className="w-full rounded-xl px-4 py-3 font-semibold shadow-lg transition-all duration-300 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            style={{
+              background: form.submitBackground,
+              color: form.submitForeground,
+            }}
           >
             {isLoading ? (
               <div className="flex items-center justify-center">
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Signing in...
               </div>
             ) : (
@@ -235,18 +287,23 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
 
         {process.env.NODE_ENV === 'development' &&
           process.env.NEXT_PUBLIC_ENABLE_LOCAL_ADMIN === 'true' && (
-            <div className="mt-6 border-t border-white/20 pt-6 text-center">
+            <div className="mt-6 border-t border-[color:var(--auth-card-border)] pt-6 text-center">
               <motion.button
                 type="button"
                 disabled={isLoading}
                 onClick={handleLocalAdminLogin}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-4 py-3 font-semibold text-emerald-100 transition-colors hover:bg-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl border px-4 py-3 font-semibold transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                style={{
+                  background: form.fieldBackground,
+                  borderColor: form.successText,
+                  color: form.successText,
+                }}
               >
                 {isLoading ? 'Signing in...' : 'Continue as Local Admin'}
               </motion.button>
-              <p className="mt-2 text-xs text-white/60">
+              <p className="mt-2 text-xs text-[color:var(--auth-muted)]">
                 Local development only. No account or password required.
               </p>
             </div>
