@@ -1,7 +1,8 @@
 <!-- Thanks for contributing! Keep this short and delete anything that doesn't apply.
      New here? Read CONTRIBUTING.md, and ask anything on Discord: https://discord.gg/NW2YZACf4k -->
 
-Closes #
+Closes # <!-- only if this PR fully finishes the issue -->
+Refs # <!-- partial work: the issue stays open, the PR still shows in its timeline -->
 
 ## What and why
 

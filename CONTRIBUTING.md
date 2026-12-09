@@ -63,7 +63,7 @@ Run these locally. CI runs the same checks on every pull request:
 
 | Check  | Command                                    | CI job                 |
 | ------ | ------------------------------------------ | ---------------------- |
-| Tests  | `npm test`                                 | Tests (Node 20 and 22) |
+| Tests  | `npm test`                                 | Tests (Node 22 and 24) |
 | Lint   | `npm run lint`                             | Lint                   |
 | Format | `npx prettier --check <files you changed>` | Format (changed files) |
 | Build  | `npm run build`                            | Build                  |
@@ -92,8 +92,10 @@ The separate CI job uploads traces and screenshots on failure.
 
 ## 6. Open the pull request
 
-- Reference the issue (`Closes #123`) and fill in the
-  [PR template](.github/PULL_REQUEST_TEMPLATE.md).
+- Reference the issue and fill in the
+  [PR template](.github/PULL_REQUEST_TEMPLATE.md). Use `Closes #123` only
+  when the PR fully finishes the issue. For partial work use `Refs #123`: the
+  issue stays open and the PR still shows up in its timeline.
 - **Back every claim with evidence** so reviewers can check it quickly, for
   example:
   - "fixes a crash": a test that failed before and passes now;
