@@ -15,6 +15,7 @@ import GamesApp from '../apps/GamesApp';
 import TextEditorApp from '../apps/TextEditorApp';
 import TerminalApp from '../apps/TerminalApp';
 import TodoApp from '../apps/TodoApp';
+import CodeEditorApp from '../apps/CodeEditorApp';
 
 /**
  * A central registry for all available applications.
@@ -39,6 +40,7 @@ class AppRegistry {
       TextEditorApp,
       TerminalApp,
       TodoApp,
+      CodeEditorApp,
     ];
   }
 

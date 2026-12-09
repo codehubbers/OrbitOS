@@ -42,6 +42,7 @@ import TextEditor from '@/pages/apps/texteditor';
 import Terminal from '@/pages/apps/terminal';
 import TodoApp from '@/pages/apps/todo';
 import TaskReminders from './TaskReminders';
+import CodeEditor from '@/pages/apps/code-editor';
 
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
@@ -63,6 +64,7 @@ const appComponents = {
   texteditor: TextEditor,
   terminal: Terminal,
   todo: TodoApp,
+  'code-editor': CodeEditor,
 
   'tab-manager': TabManager,
 };
