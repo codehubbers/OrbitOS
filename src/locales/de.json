@@ -219,8 +219,7 @@
       "gone": "Das wurde an anderer Stelle gelöscht.",
       "listChanged": "Diese Liste wurde an anderer Stelle geändert und neu geladen."
     }
-  }
-,
+  },
   "notifications": {
     "bell": "Benachrichtigungen ({{count}} ungelesen)",
     "title": "Benachrichtigungscenter",
