@@ -1,6 +1,7 @@
 // src/pages/api/files/share.js
 import dbConnect from '../../../lib/mongodb';
 import { verifyToken } from '../../../lib/auth';
+import { isAuthError } from '../../../lib/authErrors';
 import File from '../../../models/File';
 import User from '../../../models/User';
 import { body } from 'express-validator';
@@ -91,6 +92,9 @@ async function handler(req, res) {
       },
     });
   } catch (error) {
+    if (isAuthError(error)) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
     console.error('Share API error:', error);
     res.status(500).json({ error: 'Internal server error during sharing' });
   }
