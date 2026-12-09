@@ -41,6 +41,7 @@
     "appstore": "應用程式商店",
     "browser": "瀏覽器",
     "calculator": "計數機",
+    "calendar": "日曆",
     "filemanager": "檔案管理員",
     "games": "遊戲",
     "monitor": "系統監察器",
@@ -49,8 +50,8 @@
     "photos": "相片",
     "paint": "小畫家",
     "settings": "設定",
-    "todo": "待辦事項",
-    "weather": "天氣"
+    "weather": "天氣",
+    "todo": "待辦事項"
   },
   "desktop": {
     "menu": "桌面",
@@ -92,6 +93,67 @@
       "logOut": "登出",
       "useTheme": "切換到{{name}}"
     }
+  },
+  "calendar": {
+    "title": "日曆",
+    "today": "今日",
+    "previous": "上一頁",
+    "next": "下一頁",
+    "previousMonth": "上個月",
+    "nextMonth": "下個月",
+    "views": "日曆檢視",
+    "month": "月",
+    "week": "週",
+    "day": "日",
+    "newEvent": "新增活動",
+    "editEvent": "編輯活動",
+    "eventTitle": "標題",
+    "allDay": "全日",
+    "start": "開始",
+    "end": "結束",
+    "color": "顏色",
+    "reminder": "提醒",
+    "reminderNone": "無",
+    "reminderAtStart": "開始時",
+    "reminderMinutesBefore": "提前 {{minutes}} 分鐘",
+    "reminderHoursBefore": "提前 {{hours}} 小時",
+    "reminderDayBefore": "提前 1 日",
+    "save": "儲存",
+    "cancel": "取消",
+    "delete": "刪除",
+    "confirmDelete": "刪除此活動？",
+    "noEvents": "沒有活動",
+    "more": "還有 {{count}} 個",
+    "loading": "正在載入活動…",
+    "loadError": "無法載入活動。",
+    "saveError": "無法儲存活動。",
+    "deleteError": "無法刪除活動。",
+    "signInRequired": "請登入以使用日曆。",
+    "titleRequired": "請輸入標題。",
+    "endBeforeStart": "結束時間不可早於開始時間。",
+    "invalidDate": "請輸入有效的開始及結束時間。",
+    "openCalendar": "開啟日曆",
+    "reminderNow": "「{{title}}」現在開始（{{time}}）",
+    "reminderSoon": "「{{title}}」將於 {{minutes}} 分鐘後開始（{{time}}）",
+    "reminderAllDay": "提醒：「{{title}}」（全日）",
+    "colors": {
+      "blue": "藍色",
+      "green": "綠色",
+      "red": "紅色",
+      "orange": "橙色",
+      "purple": "紫色",
+      "teal": "青色",
+      "gray": "灰色"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "你已離線",
+    "offlineBody": "OrbitOS 需要網絡連線才能載入你的桌面。恢復連線後會自動重試。",
+    "retry": "重試",
+    "offlineToast": "你已離線。已開啟的應用程式仍可使用；需要伺服器的更改在重新連線前會失敗。",
+    "onlineToast": "已恢復連線",
+    "updateAvailable": "OrbitOS 有新版本可用。",
+    "reload": "重新載入"
   },
   "todo": {
     "navLabel": "待辦清單",
@@ -157,14 +219,5 @@
       "gone": "該項目已在其他地方被刪除。",
       "listChanged": "此清單已在其他地方更改，已重新載入。"
     }
-  },
-  "pwa": {
-    "offlineTitle": "你已離線",
-    "offlineBody": "OrbitOS 需要網絡連線才能載入你的桌面。恢復連線後會自動重試。",
-    "retry": "重試",
-    "offlineToast": "你已離線。已開啟的應用程式仍可使用；需要伺服器的更改在重新連線前會失敗。",
-    "onlineToast": "已恢復連線",
-    "updateAvailable": "OrbitOS 有新版本可用。",
-    "reload": "重新載入"
   }
 }

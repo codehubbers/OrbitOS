@@ -41,6 +41,7 @@
     "appstore": "App Store",
     "browser": "Browser",
     "calculator": "Rechner",
+    "calendar": "Kalender",
     "filemanager": "Dateimanager",
     "games": "Spiele",
     "monitor": "Systemmonitor",
@@ -49,8 +50,8 @@
     "photos": "Fotos",
     "paint": "Paint",
     "settings": "Einstellungen",
-    "todo": "Aufgaben",
-    "weather": "Wetter"
+    "weather": "Wetter",
+    "todo": "Aufgaben"
   },
   "desktop": {
     "menu": "Schreibtisch",
@@ -92,6 +93,67 @@
       "logOut": "Abmelden",
       "useTheme": "Zu {{name}} wechseln"
     }
+  },
+  "calendar": {
+    "title": "Kalender",
+    "today": "Heute",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "views": "Kalenderansicht",
+    "month": "Monat",
+    "week": "Woche",
+    "day": "Tag",
+    "newEvent": "Neuer Termin",
+    "editEvent": "Termin bearbeiten",
+    "eventTitle": "Titel",
+    "allDay": "Ganztägig",
+    "start": "Beginn",
+    "end": "Ende",
+    "color": "Farbe",
+    "reminder": "Erinnerung",
+    "reminderNone": "Keine",
+    "reminderAtStart": "Zum Beginn",
+    "reminderMinutesBefore": "{{minutes}} Min. vorher",
+    "reminderHoursBefore": "{{hours}} Std. vorher",
+    "reminderDayBefore": "1 Tag vorher",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "confirmDelete": "Diesen Termin löschen?",
+    "noEvents": "Keine Termine",
+    "more": "+{{count}} weitere",
+    "loading": "Termine werden geladen…",
+    "loadError": "Termine konnten nicht geladen werden.",
+    "saveError": "Der Termin konnte nicht gespeichert werden.",
+    "deleteError": "Der Termin konnte nicht gelöscht werden.",
+    "signInRequired": "Melde dich an, um den Kalender zu nutzen.",
+    "titleRequired": "Gib einen Titel ein.",
+    "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen.",
+    "invalidDate": "Gib einen gültigen Beginn und ein gültiges Ende ein.",
+    "openCalendar": "Kalender öffnen",
+    "reminderNow": "„{{title}}“ beginnt jetzt ({{time}})",
+    "reminderSoon": "„{{title}}“ beginnt in {{minutes}} Min. ({{time}})",
+    "reminderAllDay": "Erinnerung: „{{title}}“ (ganztägig)",
+    "colors": {
+      "blue": "Blau",
+      "green": "Grün",
+      "red": "Rot",
+      "orange": "Orange",
+      "purple": "Lila",
+      "teal": "Türkis",
+      "gray": "Grau"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "Du bist offline",
+    "offlineBody": "OrbitOS braucht eine Verbindung, um deinen Desktop zu laden. Sobald du wieder online bist, wird es erneut versucht.",
+    "retry": "Erneut versuchen",
+    "offlineToast": "Du bist offline. Geöffnete Apps funktionieren weiter; Änderungen, die den Server brauchen, schlagen fehl, bis die Verbindung zurück ist.",
+    "onlineToast": "Wieder online",
+    "updateAvailable": "Eine neue Version von OrbitOS ist verfügbar.",
+    "reload": "Neu laden"
   },
   "todo": {
     "navLabel": "Aufgabenlisten",
@@ -157,14 +219,5 @@
       "gone": "Das wurde an anderer Stelle gelöscht.",
       "listChanged": "Diese Liste wurde an anderer Stelle geändert und neu geladen."
     }
-  },
-  "pwa": {
-    "offlineTitle": "Du bist offline",
-    "offlineBody": "OrbitOS braucht eine Verbindung, um deinen Desktop zu laden. Sobald du wieder online bist, wird es erneut versucht.",
-    "retry": "Erneut versuchen",
-    "offlineToast": "Du bist offline. Geöffnete Apps funktionieren weiter; Änderungen, die den Server brauchen, schlagen fehl, bis die Verbindung zurück ist.",
-    "onlineToast": "Wieder online",
-    "updateAvailable": "Eine neue Version von OrbitOS ist verfügbar.",
-    "reload": "Neu laden"
   }
 }

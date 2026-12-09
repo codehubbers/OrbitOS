@@ -41,6 +41,7 @@
     "appstore": "App Store",
     "browser": "Navegador",
     "calculator": "Calculadora",
+    "calendar": "Calendario",
     "filemanager": "Administrador de archivos",
     "games": "Juegos",
     "monitor": "Monitor del sistema",
@@ -49,8 +50,8 @@
     "photos": "Fotos",
     "paint": "Paint",
     "settings": "Configuración",
-    "todo": "Tareas",
-    "weather": "Clima"
+    "weather": "Clima",
+    "todo": "Tareas"
   },
   "desktop": {
     "menu": "Escritorio",
@@ -92,6 +93,67 @@
       "logOut": "Cerrar sesión",
       "useTheme": "Cambiar a {{name}}"
     }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "today": "Hoy",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "views": "Vista del calendario",
+    "month": "Mes",
+    "week": "Semana",
+    "day": "Día",
+    "newEvent": "Nuevo evento",
+    "editEvent": "Editar evento",
+    "eventTitle": "Título",
+    "allDay": "Todo el día",
+    "start": "Inicio",
+    "end": "Fin",
+    "color": "Color",
+    "reminder": "Recordatorio",
+    "reminderNone": "Ninguno",
+    "reminderAtStart": "A la hora de inicio",
+    "reminderMinutesBefore": "{{minutes}} min antes",
+    "reminderHoursBefore": "{{hours}} h antes",
+    "reminderDayBefore": "1 día antes",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar este evento?",
+    "noEvents": "No hay eventos",
+    "more": "+{{count}} más",
+    "loading": "Cargando eventos…",
+    "loadError": "No se pudieron cargar los eventos.",
+    "saveError": "No se pudo guardar el evento.",
+    "deleteError": "No se pudo eliminar el evento.",
+    "signInRequired": "Inicia sesión para usar el calendario.",
+    "titleRequired": "Escribe un título.",
+    "endBeforeStart": "El fin no puede ser anterior al inicio.",
+    "invalidDate": "Introduce un inicio y un fin válidos.",
+    "openCalendar": "Abrir Calendario",
+    "reminderNow": "«{{title}}» empieza ahora ({{time}})",
+    "reminderSoon": "«{{title}}» empieza en {{minutes}} min ({{time}})",
+    "reminderAllDay": "Recordatorio: «{{title}}» (todo el día)",
+    "colors": {
+      "blue": "Azul",
+      "green": "Verde",
+      "red": "Rojo",
+      "orange": "Naranja",
+      "purple": "Morado",
+      "teal": "Turquesa",
+      "gray": "Gris"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "Estás sin conexión",
+    "offlineBody": "OrbitOS necesita conexión para cargar tu escritorio. Lo intentará de nuevo en cuanto vuelvas a estar en línea.",
+    "retry": "Reintentar",
+    "offlineToast": "Estás sin conexión. Las apps abiertas siguen funcionando; los cambios que necesitan el servidor fallarán hasta que vuelvas a conectarte.",
+    "onlineToast": "Conexión restablecida",
+    "updateAvailable": "Hay una nueva versión de OrbitOS disponible.",
+    "reload": "Recargar"
   },
   "todo": {
     "navLabel": "Listas de tareas",
@@ -157,14 +219,5 @@
       "gone": "Se eliminó en otro lugar.",
       "listChanged": "Esta lista cambió en otro lugar, así que se volvió a cargar."
     }
-  },
-  "pwa": {
-    "offlineTitle": "Estás sin conexión",
-    "offlineBody": "OrbitOS necesita conexión para cargar tu escritorio. Lo intentará de nuevo en cuanto vuelvas a estar en línea.",
-    "retry": "Reintentar",
-    "offlineToast": "Estás sin conexión. Las apps abiertas siguen funcionando; los cambios que necesitan el servidor fallarán hasta que vuelvas a conectarte.",
-    "onlineToast": "Conexión restablecida",
-    "updateAvailable": "Hay una nueva versión de OrbitOS disponible.",
-    "reload": "Recargar"
   }
 }

@@ -41,6 +41,7 @@
     "appstore": "App Store",
     "browser": "Browser",
     "calculator": "Calculator",
+    "calendar": "Calendar",
     "filemanager": "File Manager",
     "games": "Games",
     "monitor": "System Monitor",
@@ -49,8 +50,8 @@
     "photos": "Photos",
     "paint": "Paint",
     "settings": "Settings",
-    "todo": "To-Do",
-    "weather": "Weather"
+    "weather": "Weather",
+    "todo": "To-Do"
   },
   "desktop": {
     "menu": "Desktop",
@@ -92,6 +93,67 @@
       "logOut": "Log out",
       "useTheme": "Switch to {{name}}"
     }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "views": "Calendar view",
+    "month": "Month",
+    "week": "Week",
+    "day": "Day",
+    "newEvent": "New event",
+    "editEvent": "Edit event",
+    "eventTitle": "Title",
+    "allDay": "All day",
+    "start": "Starts",
+    "end": "Ends",
+    "color": "Colour",
+    "reminder": "Reminder",
+    "reminderNone": "None",
+    "reminderAtStart": "At start time",
+    "reminderMinutesBefore": "{{minutes}} min before",
+    "reminderHoursBefore": "{{hours}} h before",
+    "reminderDayBefore": "1 day before",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Delete this event?",
+    "noEvents": "No events",
+    "more": "+{{count}} more",
+    "loading": "Loading events…",
+    "loadError": "Couldn't load events.",
+    "saveError": "Couldn't save the event.",
+    "deleteError": "Couldn't delete the event.",
+    "signInRequired": "Sign in to use the calendar.",
+    "titleRequired": "Enter a title.",
+    "endBeforeStart": "The end must not be before the start.",
+    "invalidDate": "Enter a valid start and end.",
+    "openCalendar": "Open Calendar",
+    "reminderNow": "\"{{title}}\" starts now ({{time}})",
+    "reminderSoon": "\"{{title}}\" starts in {{minutes}} min ({{time}})",
+    "reminderAllDay": "Reminder: \"{{title}}\" (all day)",
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "red": "Red",
+      "orange": "Orange",
+      "purple": "Purple",
+      "teal": "Teal",
+      "gray": "Grey"
+    }
+  },
+  "pwa": {
+    "offlineTitle": "You're offline",
+    "offlineBody": "OrbitOS needs a connection to load your desktop. It will try again as soon as you're back online.",
+    "retry": "Try again",
+    "offlineToast": "You're offline. Open apps keep working; changes that need the server will fail until you reconnect.",
+    "onlineToast": "Back online",
+    "updateAvailable": "A new version of OrbitOS is available.",
+    "reload": "Reload"
   },
   "todo": {
     "navLabel": "To-Do lists",
@@ -157,14 +219,5 @@
       "gone": "That item was deleted somewhere else.",
       "listChanged": "This list changed somewhere else, so it was reloaded."
     }
-  },
-  "pwa": {
-    "offlineTitle": "You're offline",
-    "offlineBody": "OrbitOS needs a connection to load your desktop. It will try again as soon as you're back online.",
-    "retry": "Try again",
-    "offlineToast": "You're offline. Open apps keep working; changes that need the server will fail until you reconnect.",
-    "onlineToast": "Back online",
-    "updateAvailable": "A new version of OrbitOS is available.",
-    "reload": "Reload"
   }
 }
