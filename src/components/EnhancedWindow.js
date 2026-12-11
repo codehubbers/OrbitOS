@@ -133,6 +133,7 @@ export default function EnhancedWindow({
           exit={{ scale: 0.8, opacity: 0, y: 50 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
           className={`absolute ${theme.window.bg} ${theme.window.border} border rounded-lg shadow-lg overflow-hidden`}
+          data-testid={`app-window-${app.id}`}
           style={{
             left: isMaximized ? 0 : position.x,
             top: isMaximized ? 0 : position.y,
