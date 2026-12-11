@@ -219,5 +219,14 @@
       "gone": "Das wurde an anderer Stelle gelöscht.",
       "listChanged": "Diese Liste wurde an anderer Stelle geändert und neu geladen."
     }
+  },
+  "windowLayouts": {
+    "snap": "Fenster anordnen",
+    "side": "Fensterposition",
+    "left": "Linke Hälfte",
+    "right": "Rechte Hälfte",
+    "other": "Weiteres Fenster",
+    "none": "Keines",
+    "apply": "Anordnung anwenden"
   }
 }

@@ -219,5 +219,14 @@
       "gone": "Se eliminó en otro lugar.",
       "listChanged": "Esta lista cambió en otro lugar, así que se volvió a cargar."
     }
+  },
+  "windowLayouts": {
+    "snap": "Ajustar ventana",
+    "side": "Posición de la ventana",
+    "left": "Mitad izquierda",
+    "right": "Mitad derecha",
+    "other": "Otra ventana",
+    "none": "Ninguna",
+    "apply": "Aplicar distribución"
   }
 }

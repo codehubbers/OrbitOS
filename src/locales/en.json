@@ -219,5 +219,14 @@
       "gone": "That item was deleted somewhere else.",
       "listChanged": "This list changed somewhere else, so it was reloaded."
     }
+  },
+  "windowLayouts": {
+    "snap": "Snap layout",
+    "side": "Window position",
+    "left": "Left half",
+    "right": "Right half",
+    "other": "Other window",
+    "none": "None",
+    "apply": "Apply layout"
   }
 }
