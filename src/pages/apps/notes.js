@@ -11,7 +11,12 @@ import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useCollaboration } from '@/context/CollaborationContext';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import * as Delta from 'quill-delta';
+import Delta from 'quill-delta';
+
+const deltaToText = (delta) =>
+  (delta?.ops || [])
+    .map((op) => (typeof op.insert === 'string' ? op.insert : ''))
+    .join('');
 import CollaborationToolbar from '@/components/collaboration/CollaborationToolbar';
 import { useNotification } from '@/system/services/NotificationRegistry';
 
@@ -213,7 +218,7 @@ const Notes = ({
     socket.on('document-update', ({ delta, version, userId }) => {
       const newDelta = documentState.content.compose(new Delta(delta));
       setDocumentState({ content: newDelta, version });
-      setContent(newDelta.toString());
+      setContent(deltaToText(newDelta));
     });
 
     return () => {
