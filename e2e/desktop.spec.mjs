@@ -195,3 +195,27 @@ test('snaps Calculator to the left half when dragged to the edge', async ({
     `${viewportHeight - TASKBAR_HEIGHT}px`,
   );
 });
+
+test('snaps two existing windows using the keyboard-accessible picker', async ({
+  desktop: page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  await page.getByTestId('desktop-icon-notes').dblclick();
+  const notes = page.getByTestId('app-window-notes');
+  const calculator = page.getByTestId('app-window-calculator');
+  const picker = notes.getByRole('button', { name: 'Snap layout' });
+  await picker.focus();
+  await picker.press('Enter');
+  await notes.getByLabel('Other window').selectOption('calculator');
+  await notes.getByRole('button', { name: 'Apply layout' }).press('Enter');
+
+  await expect(notes).toHaveCSS('left', '0px');
+  await expect(notes).toHaveCSS('width', '640px');
+  await expect(calculator).toHaveCSS('left', '640px');
+  await expect(calculator).toHaveCSS('width', '640px');
+  await expect(picker).toBeFocused();
+  await picker.press('Enter');
+  await picker.press('Escape');
+  await expect(picker).toHaveAttribute('aria-expanded', 'false');
+});
