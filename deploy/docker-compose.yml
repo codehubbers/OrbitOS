@@ -13,6 +13,7 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/orbitos
       NODE_ENV: production
+      ORBITOS_PUBLIC_URL: ${ORBITOS_PUBLIC_URL:-https://orbitos.codehubbers.com}
     ports:
       - '127.0.0.1:${ORBITOS_PORT:-4100}:3000'
     depends_on:

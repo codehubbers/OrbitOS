@@ -112,6 +112,8 @@ jobs:
           # so key the npm cache on package.json instead.
           cache-dependency-path: package.json
       - run: npm install --no-audit --no-fund --ignore-scripts
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
       - uses: actions/cache@v4
         with:
           path: .next/cache

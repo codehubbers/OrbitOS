@@ -75,3 +75,21 @@ describe('verifyToken after a password change', () => {
     ).resolves.toMatchObject({ _id: 'user-1' });
   });
 });
+
+describe('JWT secret configuration', () => {
+  const originalSecret = process.env.JWT_SECRET;
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  afterEach(() => {
+    if (originalSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalSecret;
+    process.env.NODE_ENV = originalNodeEnv;
+  });
+
+  it('does not use the development fallback in production', () => {
+    delete process.env.JWT_SECRET;
+    process.env.NODE_ENV = 'production';
+
+    expect(() => generateToken('user-1')).toThrow('JWT_SECRET is not set');
+  });
+});
