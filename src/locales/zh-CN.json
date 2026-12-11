@@ -219,5 +219,16 @@
       "gone": "该项目已在其他地方被删除。",
       "listChanged": "此清单已在其他地方更改，已重新加载。"
     }
+  },
+  "notifications": {
+    "bell": "通知（{{count}} 条未读）",
+    "title": "通知中心",
+    "dnd": "勿扰模式",
+    "clear": "全部清除",
+    "empty": "暂无通知",
+    "markRead": "标为已读",
+    "dismiss": "关闭",
+    "unread": "未读",
+    "system": "系统"
   }
 }

@@ -58,6 +58,8 @@ jest.mock('../src/context/MusicContext', () => ({
   }),
 }));
 
+jest.mock('../src/components/NotificationCenter', () => () => null);
+
 const Taskbar = require('../src/components/Taskbar').default;
 
 describe('Taskbar Hydration Error Fix', () => {

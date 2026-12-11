@@ -9,6 +9,7 @@ import UserProfile from './UserProfile';
 import AvatarEditor from './AvatarEditor';
 import WindowGroupManager from '@/system/components/WindowGroupManager';
 import MusicMiniPlayer from './MusicMiniPlayer';
+import NotificationCenter from './NotificationCenter';
 import TaskbarClock from './TaskbarClock';
 import { motion } from 'framer-motion';
 
@@ -287,6 +288,7 @@ export default function Taskbar({ onAvatarEdit }) {
         </motion.button>
 
         <div className={separatorStyle}></div>
+        <NotificationCenter />
         <TaskbarClock />
       </div>
 
