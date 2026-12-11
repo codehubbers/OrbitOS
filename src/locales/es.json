@@ -230,5 +230,14 @@
     "dismiss": "Descartar",
     "unread": "Sin leer",
     "system": "Sistema"
+  },
+  "windowLayouts": {
+    "snap": "Ajustar ventana",
+    "side": "Posición de la ventana",
+    "left": "Mitad izquierda",
+    "right": "Mitad derecha",
+    "other": "Otra ventana",
+    "none": "Ninguna",
+    "apply": "Aplicar distribución"
   }
 }

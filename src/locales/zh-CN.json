@@ -230,5 +230,14 @@
     "dismiss": "关闭",
     "unread": "未读",
     "system": "系统"
+  },
+  "windowLayouts": {
+    "snap": "贴靠布局",
+    "side": "窗口位置",
+    "left": "左半侧",
+    "right": "右半侧",
+    "other": "另一个窗口",
+    "none": "无",
+    "apply": "应用布局"
   }
 }

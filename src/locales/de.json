@@ -230,5 +230,14 @@
     "dismiss": "Verwerfen",
     "unread": "Ungelesen",
     "system": "System"
+  },
+  "windowLayouts": {
+    "snap": "Fenster anordnen",
+    "side": "Fensterposition",
+    "left": "Linke Hälfte",
+    "right": "Rechte Hälfte",
+    "other": "Weiteres Fenster",
+    "none": "Keines",
+    "apply": "Anordnung anwenden"
   }
 }

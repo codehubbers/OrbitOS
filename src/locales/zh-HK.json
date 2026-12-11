@@ -230,5 +230,14 @@
     "dismiss": "關閉",
     "unread": "未讀",
     "system": "系統"
+  },
+  "windowLayouts": {
+    "snap": "貼齊版面",
+    "side": "視窗位置",
+    "left": "左半邊",
+    "right": "右半邊",
+    "other": "另一個視窗",
+    "none": "無",
+    "apply": "套用版面"
   }
 }
