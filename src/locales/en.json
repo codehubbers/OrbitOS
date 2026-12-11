@@ -220,6 +220,17 @@
       "listChanged": "This list changed somewhere else, so it was reloaded."
     }
   },
+  "notifications": {
+    "bell": "Notifications ({{count}} unread)",
+    "title": "Notification Center",
+    "dnd": "Do Not Disturb",
+    "clear": "Clear all",
+    "empty": "No notifications",
+    "markRead": "Mark read",
+    "dismiss": "Dismiss",
+    "unread": "Unread",
+    "system": "System"
+  },
   "windowLayouts": {
     "snap": "Snap layout",
     "side": "Window position",

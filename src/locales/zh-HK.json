@@ -220,6 +220,17 @@
       "listChanged": "此清單已在其他地方更改，已重新載入。"
     }
   },
+  "notifications": {
+    "bell": "通知（{{count}} 個未讀）",
+    "title": "通知中心",
+    "dnd": "勿擾模式",
+    "clear": "全部清除",
+    "empty": "冇通知",
+    "markRead": "標記為已讀",
+    "dismiss": "關閉",
+    "unread": "未讀",
+    "system": "系統"
+  },
   "windowLayouts": {
     "snap": "貼齊版面",
     "side": "視窗位置",

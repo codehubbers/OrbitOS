@@ -5,7 +5,7 @@ const cache = new Map();
 const motionComponentFor = (tag) => {
   if (!cache.has(tag)) {
     const Component = React.forwardRef((props, ref) => {
-      const { whileHover, whileTap, ...rest } = props;
+      const { whileHover, whileTap, initial, animate, ...rest } = props;
       return React.createElement(tag, { ...rest, ref });
     });
     Component.displayName = `motion.${tag}`;

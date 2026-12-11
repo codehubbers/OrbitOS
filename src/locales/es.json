@@ -220,6 +220,17 @@
       "listChanged": "Esta lista cambió en otro lugar, así que se volvió a cargar."
     }
   },
+  "notifications": {
+    "bell": "Notificaciones ({{count}} sin leer)",
+    "title": "Centro de notificaciones",
+    "dnd": "No molestar",
+    "clear": "Borrar todo",
+    "empty": "No hay notificaciones",
+    "markRead": "Marcar como leída",
+    "dismiss": "Descartar",
+    "unread": "Sin leer",
+    "system": "Sistema"
+  },
   "windowLayouts": {
     "snap": "Ajustar ventana",
     "side": "Posición de la ventana",
