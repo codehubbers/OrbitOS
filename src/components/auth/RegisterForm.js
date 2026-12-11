@@ -231,6 +231,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             />
             {errors.username && (
               <motion.p
+                role="alert"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-1 text-sm text-[color:var(--auth-error)]"
@@ -240,6 +241,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             )}
             {usernameAvailable === true && (
               <motion.p
+                role="status"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-1 text-sm text-[color:var(--auth-success)]"
@@ -271,6 +273,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             />
             {errors.email && (
               <motion.p
+                role="alert"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-1 text-sm text-[color:var(--auth-error)]"
@@ -325,16 +328,19 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 placeholder="Create a strong password"
               />
 
-              <span
+              <button
+                type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
+                aria-pressed={showPassword}
                 className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
               >
                 {showPassword ? (
-                  <Eye size={18} strokeWidth={2} />
+                  <Eye size={18} strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <EyeOff size={18} strokeWidth={2} />
+                  <EyeOff size={18} strokeWidth={2} aria-hidden="true" />
                 )}
-              </span>
+              </button>
             </div>
 
             {formData.password && (
@@ -363,6 +369,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
 
             {errors.password && (
               <motion.p
+                role="alert"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-1 text-sm text-[color:var(--auth-error)]"
@@ -394,6 +401,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             />
             {errors.confirmPassword && (
               <motion.p
+                role="alert"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-1 text-sm text-[color:var(--auth-error)]"
@@ -436,6 +444,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
           {/** Create Account btn */}
           {errors.acceptTerms && (
             <motion.p
+              role="alert"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-sm text-[color:var(--auth-error)]"
@@ -446,6 +455,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
 
           {errors.submit && (
             <motion.div
+              role="alert"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="rounded-xl border border-[color:var(--auth-error)] p-4"
