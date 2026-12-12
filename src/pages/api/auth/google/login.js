@@ -1,30 +1,30 @@
 // src/pages/api/auth/google/login.js
 
-import { OAuth2Client } from 'google-auth-library';
-
-function getCallbackUrl(req) {
-  const protocol =
-    req.headers['x-forwarded-proto'] ||
-    (req.connection.encrypted ? 'https' : 'http');
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return `${protocol}://${host}/api/auth/google/callback`;
-}
+import {
+  createGoogleOAuthClient,
+  GoogleOAuthConfigError,
+} from '../../../../lib/googleOAuth';
 
 export default function handler(req, res) {
-  const oauth2Client = new OAuth2Client(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    getCallbackUrl(req),
-  );
-  const scopes = [
-    'https://www.googleapis.com/auth/drive.appdata',
-    'https://www.googleapis.com/auth/userinfo.email',
-  ];
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
-  const url = oauth2Client.generateAuthUrl({
-    access_type: 'offline',
-    scope: scopes,
-  });
+  try {
+    const oauth2Client = createGoogleOAuthClient();
+    const url = oauth2Client.generateAuthUrl({
+      access_type: 'offline',
+      scope: [
+        'https://www.googleapis.com/auth/drive.appdata',
+        'https://www.googleapis.com/auth/userinfo.email',
+      ],
+    });
 
-  res.redirect(url);
+    return res.redirect(url);
+  } catch (error) {
+    if (error instanceof GoogleOAuthConfigError) {
+      return res.redirect('/google-auth-error?reason=not-configured');
+    }
+    return res.status(500).json({ error: 'Could not start Google sign-in.' });
+  }
 }
