@@ -195,3 +195,45 @@ test('snaps Calculator to the left half when dragged to the edge', async ({
     `${viewportHeight - TASKBAR_HEIGHT}px`,
   );
 });
+
+test('finds and restores an existing minimized window from the launcher', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  const calculator = page.getByTestId('app-window-calculator');
+  await expect(calculator).toBeVisible();
+
+  await page.keyboard.press('Control+Space');
+  const search = page.getByRole('combobox');
+  await expect(search).toBeFocused();
+  await search.fill('Calculator');
+  await expect(
+    page.getByRole('option', { name: 'Calculator Open window' }),
+  ).toBeVisible();
+  await search.press('Escape');
+
+  await calculator.getByRole('button', { name: 'Minimize window' }).click();
+  await expect(calculator).toBeHidden();
+
+  await page.keyboard.press('Control+Space');
+  await search.fill('Calculator');
+  const minimized = page.getByRole('option', {
+    name: 'Calculator Minimized window',
+  });
+  await expect(minimized).toBeVisible();
+  await minimized.click();
+  await expect(calculator).toBeVisible();
+  await expect(calculator).toHaveCount(1);
+
+  await calculator.getByRole('button', { name: 'Close window' }).click();
+  await expect(calculator).toBeHidden();
+  await page.keyboard.press('Control+Space');
+  await search.fill('Calculator');
+  await expect(
+    page.getByRole('option', { name: 'Calculator App' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('option', { name: 'Calculator Open window' }),
+  ).toHaveCount(0);
+  await expect(minimized).toHaveCount(0);
+});
