@@ -25,18 +25,6 @@ const mockCollaboration = {
 const mockDrive = { isConnected: false, files: [], isLoading: false };
 const mockNotification = { showNotification: jest.fn() };
 
-// notes.js still uses `import * as Delta from 'quill-delta'`. Webpack lets
-// that namespace be constructed; Babel does not, so give Jest a class that
-// works for both import styles. Remove this mock once #175 switches notes.js
-// to the default import.
-jest.mock('quill-delta', () => {
-  const actual = jest.requireActual('quill-delta');
-  const Delta = actual.default || actual;
-  class TestDelta extends Delta {}
-  TestDelta.__esModule = true;
-  TestDelta.default = TestDelta;
-  return TestDelta;
-});
 jest.mock('@/context/AppContext', () => ({
   useApp: () => ({ dispatch: jest.fn() }),
 }));

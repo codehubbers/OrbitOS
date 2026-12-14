@@ -42,6 +42,8 @@ import TextEditor from '@/pages/apps/texteditor';
 import Terminal from '@/pages/apps/terminal';
 import TodoApp from '@/pages/apps/todo';
 import TaskReminders from './TaskReminders';
+import CalendarApp from '@/pages/apps/calendar';
+import CalendarReminders from './CalendarReminders';
 import CodeEditor from '@/pages/apps/code-editor';
 
 import TabManager from './TabManager';
@@ -64,6 +66,7 @@ const appComponents = {
   texteditor: TextEditor,
   terminal: Terminal,
   todo: TodoApp,
+  calendar: CalendarApp,
   'code-editor': CodeEditor,
 
   'tab-manager': TabManager,
@@ -508,6 +511,9 @@ export default function Desktop() {
 
         {/* To-Do reminders run here so they fire with the app closed. */}
         <TaskReminders />
+
+        {/* Calendar reminders run here so they fire with the app closed. */}
+        <CalendarReminders />
 
         {/* Open Application Windows */}
         {state.openApps.map((app) => renderWindow(app))}

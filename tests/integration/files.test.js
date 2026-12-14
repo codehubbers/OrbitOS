@@ -1,6 +1,8 @@
+import mongoose from 'mongoose';
 import registerHandler from '@/pages/api/auth/register';
 import filesHandler from '@/pages/api/files/index';
 import fileHandler from '@/pages/api/files/[id]';
+import File from '@/models/File';
 import { createClient, startApiServer } from './helpers/apiServer';
 
 let api;
@@ -104,5 +106,67 @@ describe('without a session', () => {
     ).toBe(401);
     expect((await anonymous.delete(`/api/files/${fileId}`)).status).toBe(401);
     expect((await alice.get(`/api/files/${fileId}`)).text).toBe('secret');
+  });
+});
+
+describe('?meta=1 (#236)', () => {
+  const song = `data:audio/mpeg;base64,${'A'.repeat(4096)}`;
+  let projections;
+  const recordFindProjection = (collection, method, filter, options) => {
+    if (collection === 'files' && method === 'find') {
+      projections.push(options?.projection);
+    }
+  };
+
+  beforeAll(async () => {
+    await alice.post('/api/files', {
+      name: 'song.mp3',
+      content: song,
+      mimeType: 'audio/mpeg',
+    });
+  });
+
+  beforeEach(() => {
+    projections = [];
+    mongoose.set('debug', recordFindProjection);
+  });
+
+  afterEach(() => mongoose.set('debug', false));
+
+  it('leaves content in the database instead of stripping it in Node', async () => {
+    const res = await alice.get('/api/files?meta=1');
+    expect(res.status).toBe(200);
+    expect(projections).toContainEqual({ content: 0 });
+    const file = res.body.files.find((f) => f.name === 'song.mp3');
+    expect(file).not.toHaveProperty('content');
+  });
+
+  it('keeps the response shape apps rely on', async () => {
+    const res = await alice.get('/api/files?meta=1');
+    const file = res.body.files.find((f) => f.name === 'song.mp3');
+    expect(file).toEqual(
+      expect.objectContaining({
+        _id: expect.any(String),
+        name: 'song.mp3',
+        mimeType: 'audio/mpeg',
+        lastModified: expect.any(String),
+        owner: { _id: expect.any(String), username: 'alice' },
+      }),
+    );
+  });
+
+  it('still returns content on the plain listing', async () => {
+    const res = await alice.get('/api/files');
+    const file = res.body.files.find((f) => f.name === 'song.mp3');
+    expect(file.content).toBe(song);
+  });
+});
+
+describe('file indexes (#236)', () => {
+  it('cover both branches of the owner-or-collaborator listing', async () => {
+    await File.syncIndexes();
+    const keys = (await File.listIndexes()).map((index) => index.key);
+    expect(keys).toContainEqual({ owner: 1, lastModified: -1 });
+    expect(keys).toContainEqual({ 'collaborators.user': 1, lastModified: -1 });
   });
 });

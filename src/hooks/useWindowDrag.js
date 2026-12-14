@@ -35,7 +35,18 @@ export default function useWindowDrag({
     [isResizing, isMaximized, position.x, position.y, dispatch, app.id],
   );
 
-  const handleMouseMove = useCallback(
+  // The position the drag last applied. mouseup commits this rather than the
+  // `position` prop, which can be a render behind the pointer.
+  const latestPositionRef = useRef(position);
+  latestPositionRef.current = isDragging ? latestPositionRef.current : position;
+
+  // mousemove fires far more often than the screen refreshes (several times
+  // per frame on high-rate mice). Only the newest event per animation frame
+  // is applied, so each frame costs one state update instead of many (#238).
+  const pendingEventRef = useRef(null);
+  const frameRef = useRef(null);
+
+  const applyMove = useCallback(
     (e) => {
       if (isDragging && !isResizing) {
         const newPosition = {
@@ -57,6 +68,7 @@ export default function useWindowDrag({
           ),
         };
 
+        latestPositionRef.current = constrainedPosition;
         updateWindow(size, constrainedPosition);
         if (updatePreviewFor) {
           updatePreviewFor(constrainedPosition, size);
@@ -77,12 +89,45 @@ export default function useWindowDrag({
     ],
   );
 
+  // The frame callback always runs the newest applyMove, never a stale one.
+  const applyMoveRef = useRef(applyMove);
+  applyMoveRef.current = applyMove;
+
+  const flushPendingMove = useCallback(() => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+    const pending = pendingEventRef.current;
+    pendingEventRef.current = null;
+    if (pending) applyMoveRef.current(pending);
+  }, []);
+
+  const handleMouseMove = useCallback((e) => {
+    pendingEventRef.current = e;
+    if (frameRef.current === null) {
+      frameRef.current = requestAnimationFrame(() => {
+        frameRef.current = null;
+        const pending = pendingEventRef.current;
+        pendingEventRef.current = null;
+        if (pending) applyMoveRef.current(pending);
+      });
+    }
+  }, []);
+
   const handleMouseUp = useCallback(() => {
+    // Apply the last move before committing, so a release right after a fast
+    // flick lands where the pointer was, not one frame behind.
+    flushPendingMove();
     if (isDragging) {
       setIsDragging(false);
-      const snapped = applySnapIfAny(position, size);
+      const finalPosition = latestPositionRef.current;
+      const snapped = applySnapIfAny(finalPosition, size);
       if (!snapped) {
-        dispatch({ type: 'MOVE_APP', payload: { id: app.id, position } });
+        dispatch({
+          type: 'MOVE_APP',
+          payload: { id: app.id, position: finalPosition },
+        });
       }
       clearPreview();
     }
@@ -90,9 +135,9 @@ export default function useWindowDrag({
       endResize();
     }
   }, [
+    flushPendingMove,
     isDragging,
     isResizing,
-    position,
     size,
     dispatch,
     app.id,
@@ -113,6 +158,14 @@ export default function useWindowDrag({
       document.removeEventListener('mouseup', onUp);
     };
   }, [isDragging, isResizing, handleMouseMove, handleMouseUp]);
+
+  // Never leave a frame scheduled against an unmounted window.
+  useEffect(
+    () => () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    },
+    [],
+  );
 
   return { isDragging, handleMouseDown, handleMouseMove, handleMouseUp };
 }

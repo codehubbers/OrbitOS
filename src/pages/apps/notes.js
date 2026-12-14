@@ -11,7 +11,12 @@ import { useTheme } from '@/context/ThemeContext';
 import { useDrive } from '@/context/DriveContext';
 import { useCollaboration } from '@/context/CollaborationContext';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import * as Delta from 'quill-delta';
+import Delta from 'quill-delta';
+
+const deltaToText = (delta) =>
+  (delta?.ops || [])
+    .map((op) => (typeof op.insert === 'string' ? op.insert : ''))
+    .join('');
 import CollaborationToolbar from '@/components/collaboration/CollaborationToolbar';
 import { useNotification } from '@/system/services/NotificationRegistry';
 
@@ -91,6 +96,8 @@ const Notes = ({
   } = useCollaboration();
 
   const { showNotification } = useNotification();
+  const notifyNotes = (message, type) =>
+    showNotification(message, type, 5000, { appId: 'notes' });
 
   // --- STATE MANAGEMENT ---
   const [content, setContent] = useState('');
@@ -211,7 +218,7 @@ const Notes = ({
     socket.on('document-update', ({ delta, version, userId }) => {
       const newDelta = documentState.content.compose(new Delta(delta));
       setDocumentState({ content: newDelta, version });
-      setContent(newDelta.toString());
+      setContent(deltaToText(newDelta));
     });
 
     return () => {
@@ -438,7 +445,7 @@ const Notes = ({
     document.body.removeChild(link);
     URL.revokeObjectURL(href);
     setHasChanges(false);
-    showNotification('File saved locally', 'success');
+    notifyNotes('File saved locally', 'success');
   };
 
   const handleCreateNewLocal = () => {
@@ -451,7 +458,7 @@ const Notes = ({
       setContent('');
       setDriveFileId(null);
       setHasChanges(false);
-      showNotification(`Created new local file: ${newFileName}`, 'success');
+      notifyNotes(`Created new local file: ${newFileName}`, 'success');
     }
   };
 
@@ -630,14 +637,14 @@ const Notes = ({
         // Update fileName with the name from server (in case it was changed)
         setFileName(file.name);
 
-        showNotification('Note saved successfully!', 'success');
+        notifyNotes('Note saved successfully!', 'success');
         setHasChanges(false);
       } else {
         throw new Error('Save failed');
       }
     } catch (error) {
       console.error('Save failed:', error);
-      showNotification('Failed to save note', 'error');
+      notifyNotes('Failed to save note', 'error');
     }
   };
 
@@ -668,13 +675,13 @@ const Notes = ({
         setFileName(savedFile.name);
         setHasChanges(false);
 
-        showNotification(`Note saved as "${savedFile.name}"`, 'success');
+        notifyNotes(`Note saved as "${savedFile.name}"`, 'success');
       } else {
         throw new Error('Save As failed');
       }
     } catch (error) {
       console.error('Save As failed:', error);
-      showNotification('Failed to save note', 'error');
+      notifyNotes('Failed to save note', 'error');
     }
   };
 
@@ -722,7 +729,7 @@ const Notes = ({
       };
     } catch (error) {
       console.error('Print failed:', error);
-      showNotification('Failed to open print dialog', 'error');
+      notifyNotes('Failed to open print dialog', 'error');
     }
   };
 
