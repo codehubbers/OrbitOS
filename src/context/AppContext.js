@@ -46,6 +46,24 @@ function appReducer(state, action) {
         activeApp: action.payload.id,
         nextZIndex: state.nextZIndex + 1,
       };
+    case 'PLACE_WINDOWS': {
+      const placements = new Map(
+        action.payload.map((window) => [window.id, window]),
+      );
+      return {
+        ...state,
+        openApps: state.openApps.map((app) => {
+          const target = placements.get(app.id);
+          return target?.bounds?.size && target.bounds.position && !app.groupId
+            ? {
+                ...app,
+                placement: target.bounds,
+                isMinimized: false,
+              }
+            : app;
+        }),
+      };
+    }
     case 'CLOSE_APP':
       return {
         ...state,

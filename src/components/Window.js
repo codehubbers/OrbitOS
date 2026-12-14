@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,7 @@ import WindowTitleBar from '@/system/components/WindowTitleBar';
 import WindowGroupIndicator from '@/system/components/WindowGroupIndicator';
 import { useWindowResize } from '@/hooks/useWindowResize';
 import useWindowDrag from '@/hooks/useWindowDrag';
+import getSnapLayoutPicker from '@/lib/snapLayoutPicker';
 import useWindowSnap from '@/hooks/useWindowSnap';
 import ResizeHandles from '@/system/components/ResizeHandles';
 import TabManagerService from '@/system/services/TabManagerService';
@@ -51,6 +52,13 @@ export default function Window({ app, children }) {
     size: initialSize,
     position: initialPosition,
   });
+
+  useEffect(() => {
+    if (!app.placement) return;
+    updateWindow(app.placement.size, app.placement.position);
+    setIsMaximized(false);
+  }, [app.placement, updateWindow]);
+  const snapPicker = getSnapLayoutPicker(app, state, dispatch);
 
   const { snapPreview, updatePreviewFor, applySnapIfAny, clearPreview } =
     useWindowSnap({
@@ -232,6 +240,7 @@ export default function Window({ app, children }) {
             {/* Window title bar */}
             <WindowTitleBar
               app={app}
+              snapPicker={snapPicker}
               theme={theme}
               isMaximized={isMaximized}
               onMouseDown={handleMouseDown}
