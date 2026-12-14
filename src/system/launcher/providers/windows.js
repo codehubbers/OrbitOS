@@ -20,8 +20,7 @@ const windowsProvider = {
   id: 'windows',
   label: 'launcher.groups.windows',
   weight: 35,
-  search: (_query, { openApps = [] }) =>
-    openApps.filter(eligible).map(toItem),
+  search: (_query, { openApps = [] }) => openApps.filter(eligible).map(toItem),
   restore: (saved, { openApps = [] }) => {
     const app = openApps.find(
       (window) => window.id === saved.id && eligible(window),

@@ -19,6 +19,22 @@ test('registers, signs out and signs back in to the desktop', async ({
     await page.getByLabel('Username', { exact: true }).fill(username);
     await page.getByLabel('Email Address', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
+    // #240: the eye control used to be a <span onClick>, so no keyboard user
+    // could reach it. Tab lands on it, and Enter drives it.
+    await page.getByLabel('Password', { exact: true }).press('Tab');
+    await expect(
+      page.getByRole('button', { name: 'Show password' }),
+    ).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute(
+      'type',
+      'text',
+    );
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute(
+      'type',
+      'password',
+    );
     await page.getByLabel('Confirm Password', { exact: true }).fill(password);
     await page.getByRole('checkbox', { name: /I agree to the/ }).check();
     await page
