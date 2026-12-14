@@ -163,6 +163,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
               />
               {errors.email && (
                 <motion.p
+                  role="alert"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-2 text-sm text-[color:var(--auth-error)]"
@@ -197,21 +198,25 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 />
 
                 {/* Eye Icon */}
-                <span
+                <button
+                  type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
+                  aria-pressed={showPassword}
                   className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
                 >
                   {showPassword ? (
-                    <Eye size={18} strokeWidth={2} />
+                    <Eye size={18} strokeWidth={2} aria-hidden="true" />
                   ) : (
-                    <EyeOff size={18} strokeWidth={2} />
+                    <EyeOff size={18} strokeWidth={2} aria-hidden="true" />
                   )}
-                </span>
+                </button>
               </div>
 
               {/* Error Message */}
               {errors.password && (
                 <motion.p
+                  role="alert"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-2 text-sm text-[color:var(--auth-error)]"
@@ -246,6 +251,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
 
           {errors.submit && (
             <motion.div
+              role="alert"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="rounded-xl border border-[color:var(--auth-error)] p-4"
