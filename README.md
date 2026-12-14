@@ -28,7 +28,7 @@ own container, and the app hot-reloads when you edit files. See
 
 - 🖥️ Desktop with wallpapers, a taskbar with Start Menu and clock, and a lock screen
 - 🪟 Windows you can drag, resize, minimize, maximize, snap to screen edges and group into tabs
-- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Games and App Store
+- 🧩 Built-in apps: Notes, Browser, Settings, File Manager, Calculator, System Monitor, Weather, Music Player, Photos, Paint, Games, To-Do, Calendar and App Store
 - 👥 Real-time collaborative Notes over Socket.io, with document sharing
 - 🔐 Accounts with JWT sessions in HTTP-only cookies, password change and avatars
 - ☁️ Optional Google sign-in and Google Drive sync
@@ -212,6 +212,8 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Files     | `GET`/`POST /api/files`, `GET`/`DELETE /api/files/[id]`, `/api/files/download`, `/api/files/share`, `/api/files/database` (Google Drive sync)     |
 | Documents | `POST /api/documents/share`                                                                                                                       |
 | Apps      | `POST /api/apps/install`, `/api/apps/uninstall`, `/api/packages/approved`, `/api/packages/dev`                                                    |
+| Tasks     | `/api/tasks`, `/api/tasks/[id]`, `PUT /api/tasks/order`, `/api/tasks/lists`, `/api/tasks/lists/[id]` (To-Do app)                                  |
+| Calendar  | `GET`/`POST /api/events` (`?from=&to=` range), `GET`/`PUT`/`DELETE /api/events/[id]` (own events only)                                            |
 | Weather   | `/api/weather` (proxies Open-Meteo, cached)                                                                                                       |
 | Real-time | `/api/socket/io` (Socket.io endpoint for collaborative documents)                                                                                 |
 
@@ -229,6 +231,8 @@ All routes live in `src/pages/api/` and are served under `/api`.
 | Music Player | `MusicPlayerApp.js`             | `musicplayer.js`       |
 | Photos       | `PhotosApp.js`                  | `photos.js`            |
 | Games        | `GamesApp.js`                   | `games.js`             |
+| To-Do        | `TodoApp.js`                    | `todo.js`              |
+| Calendar     | `CalendarApp.js`                | `calendar.js`          |
 | App Store    | `AppStoreApp.js`                | `appstore.js`          |
 
 The Notes app is a rich text editor with find and replace, word count,
@@ -324,7 +328,7 @@ Accessibility goals, known gaps and how to report a barrier are in [ACCESSIBILIT
 2. Fork the repo and create a branch, e.g. `feat/short-name` or `fix/short-name`.
 3. Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `fix(calculator): keep history after reload`. Commitlint enforces this.
 4. Before opening a PR, make sure `npm test` and `npm run lint` pass and changed files are formatted with Prettier (the pre-commit hook does this for you).
-5. Open a PR that references the issue (`Closes #123`) and fill in the PR template. Add screenshots for UI changes.
+5. Open a PR that references the issue — `Closes #123` only when it fully finishes the issue, otherwise `Refs #123` — and fill in the PR template. Add screenshots for UI changes.
 
 Code style:
 

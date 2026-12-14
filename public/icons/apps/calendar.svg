@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Calendar">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f26d6d"/>
+      <stop offset="1" stop-color="#d0434a"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <rect x="15" y="17" width="34" height="33" rx="5" fill="#ffffff"/>
+    <path d="M15 22a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v4H15z" fill="#d0434a" fill-opacity="0.35"/>
+    <path d="M24 13v8M40 13v8" stroke="rgba(255,255,255,0.6)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="20.5" y="31" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="27" y="31" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="33.5" y="31" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="40" y="31" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="20.5" y="37" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="27" y="37" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="33.5" y="37" width="4" height="3.5" rx="1" fill="#d0434a"/><rect x="40" y="37" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="20.5" y="43" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="27" y="43" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="33.5" y="43" width="4" height="3.5" rx="1" fill="#d0434a66"/><rect x="40" y="43" width="4" height="3.5" rx="1" fill="#d0434a66"/>
+</svg>

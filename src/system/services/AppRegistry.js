@@ -12,7 +12,10 @@ import MusicPlayerApp from '../apps/MusicPlayerApp';
 import PhotosApp from '../apps/PhotosApp';
 import PaintApp from '../apps/PaintApp';
 import GamesApp from '../apps/GamesApp';
+import TextEditorApp from '../apps/TextEditorApp';
 import TerminalApp from '../apps/TerminalApp';
+import TodoApp from '../apps/TodoApp';
+import CalendarApp from '../apps/CalendarApp';
 
 /**
  * A central registry for all available applications.
@@ -34,7 +37,10 @@ class AppRegistry {
       PhotosApp,
       PaintApp,
       GamesApp,
+      TextEditorApp,
       TerminalApp,
+      TodoApp,
+      CalendarApp,
     ];
   }
 

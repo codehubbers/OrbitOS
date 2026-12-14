@@ -3,6 +3,101 @@ import { createContext, useContext, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
 const NotificationContext = createContext();
+const HISTORY_LIMIT = 100;
+
+function readHistory(key) {
+  if (!key || typeof window === 'undefined') return [];
+  try {
+    const entries = JSON.parse(window.localStorage.getItem(key) || '[]');
+    return Array.isArray(entries)
+      ? entries
+          .filter(
+            (entry) =>
+              entry &&
+              typeof entry.id === 'string' &&
+              typeof entry.message === 'string' &&
+              Number.isFinite(entry.timestamp) &&
+              typeof entry.read === 'boolean',
+          )
+          .slice(0, HISTORY_LIMIT)
+          .map((entry) => ({
+            id: entry.id,
+            message: entry.message.slice(0, 2000),
+            timestamp: entry.timestamp,
+            read: entry.read,
+            type: typeof entry.type === 'string' ? entry.type : 'info',
+            appId: typeof entry.appId === 'string' ? entry.appId : null,
+            title: typeof entry.title === 'string' ? entry.title : null,
+          }))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+// Keep history isolated by account without remounting the app subtree.
+function useNotificationHistory(accountId) {
+  const key = accountId ? `orbitos:notification-history:${accountId}` : null;
+  const [store, setStore] = useState({ key: null, entries: [] });
+
+  const memory = useRef({ key: null, entries: [] });
+  const dirty = useRef(false);
+  const activeKey = useRef(key);
+  activeKey.current = key;
+
+  useEffect(() => {
+    const sync = () => {
+      const entries = readHistory(key);
+      dirty.current = false;
+      memory.current = { key, entries };
+      setStore({ key, entries });
+    };
+    sync();
+    const onStorage = (event) => {
+      if (event.key === key || event.key === null) sync();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [key]);
+
+  const update = (transform) => {
+    if (!key || activeKey.current !== key) return;
+    let entries;
+    try {
+      // Read at mutation time, not from an outdated render or another tab.
+      window.localStorage.getItem(key);
+      entries = transform(
+        dirty.current && memory.current.key === key
+          ? memory.current.entries
+          : readHistory(key),
+      );
+      window.localStorage.setItem(key, JSON.stringify(entries));
+      dirty.current = false;
+    } catch {
+      dirty.current = true;
+      entries ??= transform(
+        memory.current.key === key ? memory.current.entries : [],
+      );
+    }
+    memory.current = { key, entries };
+    setStore({ key, entries });
+  };
+
+  return {
+    history: store.key === key ? store.entries : [],
+    record: (entry) =>
+      update((entries) => [entry, ...entries].slice(0, HISTORY_LIMIT)),
+    markAsRead: (id) =>
+      update((entries) =>
+        entries.map((entry) =>
+          entry.id === id ? { ...entry, read: true } : entry,
+        ),
+      ),
+    dismissHistory: (id) =>
+      update((entries) => entries.filter((entry) => entry.id !== id)),
+    clearHistory: () => update(() => []),
+  };
+}
 
 export const useNotification = () => {
   const context = useContext(NotificationContext);
@@ -12,12 +107,59 @@ export const useNotification = () => {
   return context;
 };
 
-export const NotificationProvider = ({ children }) => {
+export const NotificationProvider = ({ children, accountId }) => {
+  const { history, record, markAsRead, dismissHistory, clearHistory } =
+    useNotificationHistory(accountId);
+  const [dndState, setDndState] = useState({ accountId: null, enabled: false });
+  const dndKey = accountId ? `orbitos:notification-dnd:${accountId}` : null;
+  const dndRef = useRef(false);
+  const activeAccount = useRef(accountId);
+  activeAccount.current = accountId;
+  const doNotDisturb = dndState.accountId === accountId && dndState.enabled;
+
+  useEffect(() => {
+    const sync = () => {
+      let enabled = false;
+      try {
+        enabled = Boolean(dndKey && localStorage.getItem(dndKey) === 'true');
+      } catch {
+        // Storage may be unavailable.
+      }
+      dndRef.current = enabled;
+      setDndState({ accountId, enabled });
+    };
+    sync();
+    const onStorage = (event) => {
+      if (event.key === dndKey || event.key === null) sync();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [accountId, dndKey]);
+
+  const setDoNotDisturb = (enabled) => {
+    if (activeAccount.current !== accountId) return;
+    dndRef.current = enabled;
+    setDndState({ accountId, enabled });
+    try {
+      if (dndKey) localStorage.setItem(dndKey, String(enabled));
+    } catch {
+      // Keep the setting in memory when storage is unavailable.
+    }
+  };
   const [toastState, setToastState] = useState({
+    accountId,
     notifications: [],
     queue: [],
   });
+  useEffect(() => {
+    setToastState((current) =>
+      current.accountId === accountId
+        ? current
+        : { accountId, notifications: [], queue: [] },
+    );
+  }, [accountId]);
   const nextFallbackId = useRef(0);
+  const fallbackPrefix = useRef(null);
 
   // options.action = { label, onClick } adds a button to the toast;
   // options.persistent keeps it on screen until the button or close is used.
@@ -27,10 +169,14 @@ export const NotificationProvider = ({ children }) => {
     duration = 5000,
     options = {},
   ) => {
+    if (activeAccount.current !== accountId) return;
     // Self-hosted HTTP deployments may not have crypto.randomUUID.
+    if (!fallbackPrefix.current) {
+      fallbackPrefix.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
     const id =
       globalThis.crypto?.randomUUID?.() ??
-      `notification-${++nextFallbackId.current}`;
+      `notification-${fallbackPrefix.current}-${++nextFallbackId.current}`;
     const notification = {
       id,
       message,
@@ -40,11 +186,34 @@ export const NotificationProvider = ({ children }) => {
       persistent: Boolean(options.persistent),
     };
 
-    setToastState(({ notifications, queue }) => {
+    if (options.history !== false) {
+      record({
+        id,
+        message: String(message).slice(0, 2000),
+        type,
+        timestamp: Date.now(),
+        read: false,
+        appId: typeof options.appId === 'string' ? options.appId : null,
+        title: typeof options.title === 'string' ? options.title : null,
+      });
+    }
+
+    if (dndRef.current && !notification.persistent && !notification.action)
+      return;
+
+    setToastState((current) => {
+      const { notifications, queue } =
+        current.accountId === accountId
+          ? current
+          : { notifications: [], queue: [] };
       if (notifications.length < 5) {
-        return { notifications: [...notifications, notification], queue };
+        return {
+          accountId,
+          notifications: [...notifications, notification],
+          queue,
+        };
       }
-      return { notifications, queue: [...queue, notification] };
+      return { accountId, notifications, queue: [...queue, notification] };
     });
   };
 
@@ -60,6 +229,7 @@ export const NotificationProvider = ({ children }) => {
 
       const [next, ...pending] = queue;
       return {
+        accountId: state.accountId,
         notifications: next ? [...remaining, next] : remaining,
         queue: pending,
       };
@@ -67,10 +237,23 @@ export const NotificationProvider = ({ children }) => {
   };
 
   return (
-    <NotificationContext.Provider value={{ showNotification }}>
+    <NotificationContext.Provider
+      value={{
+        showNotification,
+        history,
+        unreadCount: history.filter((entry) => !entry.read).length,
+        markAsRead,
+        dismissHistory,
+        clearHistory,
+        doNotDisturb,
+        setDoNotDisturb,
+      }}
+    >
       {children}
       <NotificationToaster
-        notifications={toastState.notifications}
+        notifications={
+          toastState.accountId === accountId ? toastState.notifications : []
+        }
         onRemove={removeNotification}
       />
     </NotificationContext.Provider>

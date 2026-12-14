@@ -100,15 +100,6 @@ class ThemeRegistry {
         }
       }
 
-      .auth-form {
-        backdrop-filter: blur(20px);
-        background: rgba(0, 0, 0, 0.3);
-      }
-
-      .auth-input:focus {
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
-      }
-
       .password-strength-weak {
         background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
       }

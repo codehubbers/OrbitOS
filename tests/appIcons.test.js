@@ -7,6 +7,7 @@ import path from 'path';
 import AppStoreApp from '@/system/apps/AppStoreApp';
 import BrowserApp from '@/system/apps/BrowserApp';
 import Calculator from '@/system/apps/Calculator';
+import CalendarApp from '@/system/apps/CalendarApp';
 import FilemanagerApp from '@/system/apps/FilemanagerApp';
 import GamesApp from '@/system/apps/GamesApp';
 import MonitorApp from '@/system/apps/MonitorApp';
@@ -15,13 +16,16 @@ import NotesApp from '@/system/apps/NotesApp';
 import PhotosApp from '@/system/apps/PhotosApp';
 import PaintApp from '@/system/apps/PaintApp';
 import SettingsApp from '@/system/apps/SettingsApp';
+import TextEditorApp from '@/system/apps/TextEditorApp';
 import TerminalApp from '@/system/apps/TerminalApp';
+import TodoApp from '@/system/apps/TodoApp';
 import WeatherApp from '@/system/apps/WeatherApp';
 
 const apps = [
   AppStoreApp,
   BrowserApp,
   Calculator,
+  CalendarApp,
   FilemanagerApp,
   GamesApp,
   MonitorApp,
@@ -30,7 +34,9 @@ const apps = [
   PhotosApp,
   PaintApp,
   SettingsApp,
+  TextEditorApp,
   TerminalApp,
+  TodoApp,
   WeatherApp,
 ];
 const publicDir = path.join(__dirname, '..', 'public');

@@ -1,7 +1,9 @@
 import { Server } from 'socket.io';
+import { parse as parseCookies } from 'cookie';
+import dbConnect from '../../../lib/mongodb';
 import { verifyToken } from '../../../lib/auth';
 import Document from '../../../models/Document';
-import { Delta } from 'quill-delta';
+import Delta from 'quill-delta';
 import { hasDocumentPermission } from '../../../lib/documentAccess';
 import {
   getAllowedSocketOrigins,
@@ -44,15 +46,19 @@ const socketHandler = (req, res) => {
 
     io.use(async (socket, next) => {
       try {
-        const token = socket.handshake.auth.token;
+        await dbConnect();
+        const cookies = parseCookies(socket.handshake.headers?.cookie || '');
+        const headers = { ...socket.handshake.headers };
+        const authToken = socket.handshake.auth?.token;
+        if (authToken) {
+          headers.authorization = `Bearer ${authToken}`;
+        }
         const user = await verifyToken({
-          headers: {
-            ...socket.handshake.headers,
-            authorization: `Bearer ${token}`,
-          },
+          headers,
+          cookies,
           socket: { remoteAddress: socket.handshake.address },
         });
-        socket.userId = user._id;
+        socket.userId = user._id || user.id;
         next();
       } catch (error) {
         next(new Error('Unauthorized'));

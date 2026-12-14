@@ -3,6 +3,10 @@ const mockIo = { use: jest.fn(), on: jest.fn() };
 jest.mock('socket.io', () => ({
   Server: jest.fn(() => mockIo),
 }));
+jest.mock('@/lib/mongodb', () => ({
+  __esModule: true,
+  default: jest.fn(async () => {}),
+}));
 jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn() }));
 jest.mock('@/models/Document', () => ({
   __esModule: true,

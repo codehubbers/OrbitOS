@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="To-Do">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f7cf2"/>
+      <stop offset="1" stop-color="#4a52d4"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <circle cx="21" cy="21" r="5.5" fill="#ffffff"/>
+    <path d="M18.4 21.2l1.9 1.9 3.4-3.7" fill="none" stroke="#4a52d4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 21h15" stroke="rgba(255,255,255,0.6)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="32" r="4.5" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M31 32h15" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="21" cy="43" r="4.5" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M31 43h10" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>
