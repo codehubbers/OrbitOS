@@ -17,7 +17,8 @@ export default function TaskReminders() {
 
   useTaskReminders({
     userId: user?.id ? String(user.id) : null,
-    notify: (message) => showNotification(message, 'info', REMINDER_TOAST_MS),
+    notify: (message) =>
+      showNotification(message, 'info', REMINDER_TOAST_MS, { appId: 'todo' }),
     t,
     locale,
   });

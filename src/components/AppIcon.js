@@ -75,6 +75,7 @@ export default function AppIcon({ app, cell, grid, onMove }) {
           'Double-click to open • Hold 0.3s to drag',
           'info',
           5000,
+          { history: false },
         );
       } else if (newCount >= 2) {
         openApp();

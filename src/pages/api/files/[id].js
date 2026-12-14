@@ -1,6 +1,7 @@
 // src/pages/api/files/[id].js
 import dbConnect from '@/lib/mongodb';
 import { verifyToken } from '@/lib/auth';
+import { isAuthError } from '@/lib/authErrors';
 import File from '@/models/File';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
@@ -125,8 +126,13 @@ export default async function handler(req, res) {
     const user = await verifyToken(req);
     const { id } = req.query;
 
-    if (!id) {
+    if (!id || typeof id !== 'string') {
       return res.status(400).json({ error: 'File ID is required' });
+    }
+    // Same as GET: a malformed id can't name a file. Without this check
+    // findById throws a CastError and the client gets a 500.
+    if (!OBJECT_ID.test(id)) {
+      return res.status(404).json({ error: 'File not found' });
     }
 
     // Find the file
@@ -164,6 +170,9 @@ export default async function handler(req, res) {
     // User has no access to the file
     return res.status(403).json({ error: 'Access denied' });
   } catch (error) {
+    if (isAuthError(error)) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
     console.error('Delete error:', error);
     res.status(500).json({ error: 'Failed to delete file' });
   }

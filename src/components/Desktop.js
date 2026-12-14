@@ -33,6 +33,7 @@ import {
 import SettingsAppDefinition from '@/system/apps/SettingsApp';
 
 import TaskReminders from './TaskReminders';
+import CalendarReminders from './CalendarReminders';
 import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
 
@@ -103,6 +104,10 @@ const appComponents = {
     ssr: false,
   }),
   todo: dynamic(() => import('@/pages/apps/todo'), {
+    loading: AppLoading,
+    ssr: false,
+  }),
+  calendar: dynamic(() => import('@/pages/apps/calendar'), {
     loading: AppLoading,
     ssr: false,
   }),
@@ -574,6 +579,9 @@ export default function Desktop() {
 
         {/* To-Do reminders run here so they fire with the app closed. */}
         <TaskReminders />
+
+        {/* Calendar reminders run here so they fire with the app closed. */}
+        <CalendarReminders />
 
         {/* Open Application Windows */}
         {state.openApps.map((app) => renderWindow(app))}

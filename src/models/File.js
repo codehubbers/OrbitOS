@@ -19,4 +19,9 @@ const FileSchema = new mongoose.Schema({
   mimeType: { type: String, default: 'text/plain' },
 });
 
+// Every listing and launcher search filters on owner OR collaborator and
+// sorts by lastModified, so each branch of the $or gets its own index (#236).
+FileSchema.index({ owner: 1, lastModified: -1 });
+FileSchema.index({ 'collaborators.user': 1, lastModified: -1 });
+
 export default mongoose.models.File || mongoose.model('File', FileSchema);

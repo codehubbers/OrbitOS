@@ -519,6 +519,7 @@ it('shows reminders from the desktop as long-lived notifications', async () => {
       'Task due now: Stand-up',
       'info',
       15000,
+      { appId: 'todo' },
     );
   } finally {
     jest.useRealTimers();

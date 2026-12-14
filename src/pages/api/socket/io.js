@@ -1,7 +1,9 @@
 import { Server } from 'socket.io';
+import { parse as parseCookies } from 'cookie';
+import dbConnect from '../../../lib/mongodb';
 import { verifyToken } from '../../../lib/auth';
 import Document from '../../../models/Document';
-import { Delta } from 'quill-delta';
+import Delta from 'quill-delta';
 
 const socketHandler = (req, res) => {
   if (!res.socket.server.io) {
@@ -12,15 +14,19 @@ const socketHandler = (req, res) => {
 
     io.use(async (socket, next) => {
       try {
-        const token = socket.handshake.auth.token;
+        await dbConnect();
+        const cookies = parseCookies(socket.handshake.headers?.cookie || '');
+        const headers = { ...socket.handshake.headers };
+        const authToken = socket.handshake.auth?.token;
+        if (authToken) {
+          headers.authorization = `Bearer ${authToken}`;
+        }
         const user = await verifyToken({
-          headers: {
-            ...socket.handshake.headers,
-            authorization: `Bearer ${token}`,
-          },
+          headers,
+          cookies,
           socket: { remoteAddress: socket.handshake.address },
         });
-        socket.userId = user._id;
+        socket.userId = user._id || user.id;
         next();
       } catch (error) {
         next(new Error('Unauthorized'));
@@ -42,7 +48,9 @@ const socketHandler = (req, res) => {
 
         // Send current document state
         const document = await Document.findById(documentId);
-        socket.emit('document-state', document.content);
+        if (document) {
+          socket.emit('document-state', document.content);
+        }
       });
 
       // Handle document changes with Operational Transform
@@ -50,6 +58,7 @@ const socketHandler = (req, res) => {
         const { documentId, delta, version } = data;
 
         const document = await Document.findById(documentId);
+        if (!document) return;
         const currentDelta = new Delta(document.content);
         const incomingDelta = new Delta(delta);
 
