@@ -151,6 +151,7 @@ export default function EnhancedWindow({
           {/* Top Window Bar */}
           <div
             className={`${theme.window.header} px-3 py-2 flex justify-between items-center window-drag border-b ${theme.app.border}`}
+            data-testid="window-title-bar"
             style={{ height: '32px' }}
             onMouseDown={handleMouseDown}
             onDoubleClick={handleToggleMaximize}
