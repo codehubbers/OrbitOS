@@ -254,6 +254,8 @@
     "limit": "最多可保存 {{count}} 个布局。",
     "noWindows": "请至少打开一个窗口再保存。",
     "unavailable": "保存的应用均不可用。",
-    "storageError": "无法在此设备上保存此布局。"
+    "storageError": "无法在此设备上保存此布局。",
+    "restore": "恢复 {{name}}",
+    "remove": "删除 {{name}}"
   }
 }
