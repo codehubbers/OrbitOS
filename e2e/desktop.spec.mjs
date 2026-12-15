@@ -337,3 +337,31 @@ test('activates an existing open window from the launcher', async ({
     .poll(async () => (await zIndex(calculator)) > (await zIndex(notes)))
     .toBe(true);
 });
+
+test('saves and restores a named window arrangement per signed-in user', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  const calculator = page.getByTestId('app-window-calculator');
+  await expect(calculator).toBeVisible();
+
+  await page.getByRole('button', { name: 'Saved window arrangements' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Arrangement name').fill('Work setup');
+  await dialog.getByRole('button', { name: 'Save current windows' }).click();
+  await expect(dialog.getByRole('status')).toHaveText('Arrangement saved.');
+  await expect(dialog.getByRole('button', { name: 'Work setup' })).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await calculator.getByRole('button', { name: 'Minimize window' }).click();
+  await expect(calculator).toBeHidden();
+
+  await page.getByRole('button', { name: 'Saved window arrangements' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Work setup' }).click();
+  await expect(calculator).toBeVisible();
+  await expect(calculator).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Saved window arrangements' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete Work setup' }).click();
+  await expect(page.getByRole('dialog').getByText('No saved arrangements yet.')).toBeVisible();
+});
