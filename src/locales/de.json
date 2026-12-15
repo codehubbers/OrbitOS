@@ -241,6 +241,19 @@
     "right": "Rechte Hälfte",
     "other": "Weiteres Fenster",
     "none": "Keines",
-    "apply": "Anordnung anwenden"
+    "apply": "Anordnung anwenden",
+    "title": "Gespeicherte Fensteranordnungen",
+    "close": "Schließen",
+    "name": "Name der Anordnung",
+    "save": "Aktuelle Fenster speichern",
+    "delete": "Löschen",
+    "empty": "Noch keine Anordnungen gespeichert.",
+    "saved": "Anordnung gespeichert.",
+    "removed": "Anordnung gelöscht.",
+    "duplicate": "Eine Anordnung mit diesem Namen existiert bereits.",
+    "limit": "Sie können bis zu {{count}} Anordnungen speichern.",
+    "noWindows": "Öffnen Sie mindestens ein Fenster, bevor Sie speichern.",
+    "unavailable": "Keine der gespeicherten Apps ist verfügbar.",
+    "storageError": "Diese Anordnung konnte auf diesem Gerät nicht gespeichert werden."
   }
 }
