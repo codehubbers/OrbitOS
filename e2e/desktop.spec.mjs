@@ -362,6 +362,6 @@ test('saves and restores a named window arrangement per signed-in user', async (
   await expect(calculator).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Saved window arrangements' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete Work setup' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('No saved arrangements yet.')).toBeVisible();
 });
