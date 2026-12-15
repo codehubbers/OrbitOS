@@ -14,7 +14,9 @@ export default function WindowLayouts({ userId, state, dispatch, availableApps, 
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
   const available = new Map(availableApps.map((app) => [app.id, app]));
-  const openApps = state.openApps.filter((app) => !app.groupId && available.has(app.id));
+  const openApps = state.openApps.filter(
+    (app) => !app.groupId && !app.isMinimized && available.has(app.id),
+  );
 
   useEffect(() => {
     setLayouts([]);
@@ -47,7 +49,7 @@ export default function WindowLayouts({ userId, state, dispatch, availableApps, 
           position: { x: rect.left, y: rect.top },
           size: { width: rect.width, height: rect.height },
         }, area),
-        isMinimized: Boolean(app.isMinimized),
+        isMinimized: false,
         zIndex: app.zIndex,
       }];
     });
