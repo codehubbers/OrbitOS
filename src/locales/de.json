@@ -110,19 +110,22 @@
   },
   "launcher": {
     "title": "Suche",
-    "placeholder": "Apps, Dateien und Befehle suchen…",
+    "placeholder": "Apps, Fenster, Dateien und Befehle suchen…",
     "results": "Ergebnisse",
     "noResults": "Keine Ergebnisse",
-    "hint": "Tippen, um Apps, Dateien und Befehle zu suchen",
+    "hint": "Apps, Fenster, Dateien und Befehle suchen",
     "groups": {
       "apps": "Apps",
       "files": "Dateien",
-      "commands": "Befehle"
+      "commands": "Befehle",
+      "windows": "Fenster"
     },
     "kinds": {
       "app": "App",
       "file": "Datei",
-      "command": "Befehl"
+      "command": "Befehl",
+      "openWindow": "Offenes Fenster",
+      "minimizedWindow": "Minimiertes Fenster"
     },
     "commands": {
       "toggleDarkMode": "Dunkelmodus umschalten",
@@ -268,5 +271,14 @@
     "dismiss": "Verwerfen",
     "unread": "Ungelesen",
     "system": "System"
+  },
+  "windowLayouts": {
+    "snap": "Fenster anordnen",
+    "side": "Fensterposition",
+    "left": "Linke Hälfte",
+    "right": "Rechte Hälfte",
+    "other": "Weiteres Fenster",
+    "none": "Keines",
+    "apply": "Anordnung anwenden"
   }
 }

@@ -110,19 +110,22 @@
   },
   "launcher": {
     "title": "Search",
-    "placeholder": "Search apps, files and commands…",
+    "placeholder": "Search apps, windows, files and commands…",
     "results": "Results",
     "noResults": "No results",
-    "hint": "Type to search apps, files and commands",
+    "hint": "Type to search apps, windows, files and commands",
     "groups": {
       "apps": "Apps",
       "files": "Files",
-      "commands": "Commands"
+      "commands": "Commands",
+      "windows": "Windows"
     },
     "kinds": {
       "app": "App",
       "file": "File",
-      "command": "Command"
+      "command": "Command",
+      "openWindow": "Open window",
+      "minimizedWindow": "Minimized window"
     },
     "commands": {
       "toggleDarkMode": "Toggle dark mode",
@@ -268,5 +271,14 @@
     "dismiss": "Dismiss",
     "unread": "Unread",
     "system": "System"
+  },
+  "windowLayouts": {
+    "snap": "Snap layout",
+    "side": "Window position",
+    "left": "Left half",
+    "right": "Right half",
+    "other": "Other window",
+    "none": "None",
+    "apply": "Apply layout"
   }
 }

@@ -23,7 +23,8 @@ import {
 const LISTBOX_ID = 'launcher-results';
 
 export default function Launcher({ disabled = false }) {
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
+  const openApps = state?.openApps;
   const { user, logout } = useAuth() || {};
   const { t } = useI18n();
   const lockContext = useLock() || {};
@@ -53,6 +54,7 @@ export default function Launcher({ disabled = false }) {
   const ctxRef = useRef(null);
   ctxRef.current = {
     dispatch,
+    openApps: openApps || [],
     apps: AppRegistry.getAllApps(),
     signedIn: Boolean(userId),
     currentTheme,
@@ -142,7 +144,7 @@ export default function Launcher({ disabled = false }) {
       controller.abort();
       timers.forEach(clearTimeout);
     };
-  }, [open, query, userId]);
+  }, [open, query, userId, openApps]);
 
   const results = useMemo(() => {
     if (!open) return [];
@@ -168,7 +170,7 @@ export default function Launcher({ disabled = false }) {
       items: groups[provider.id] || [],
     }));
     return rankResults(list, query, translate);
-  }, [open, query, groups, translate, userId]);
+  }, [open, query, groups, translate, userId, openApps]);
 
   useEffect(() => setActive(0), [query]);
 

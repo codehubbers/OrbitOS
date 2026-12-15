@@ -196,6 +196,148 @@ test('snaps Calculator to the left half when dragged to the edge', async ({
   );
 });
 
+test('snaps two existing windows using the keyboard-accessible picker', async ({
+  desktop: page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  await page.getByTestId('desktop-icon-notes').dblclick();
+  const notes = page.getByTestId('app-window-notes');
+  const calculator = page.getByTestId('app-window-calculator');
+  const picker = notes.getByRole('button', { name: 'Snap layout' });
+  await picker.focus();
+  await picker.press('Enter');
+  await notes.getByLabel('Other window').selectOption('calculator');
+  await notes.getByRole('button', { name: 'Apply layout' }).press('Enter');
+
+  await expect(notes).toHaveCSS('left', '0px');
+  await expect(notes).toHaveCSS('width', '640px');
+  await expect(calculator).toHaveCSS('left', '640px');
+  await expect(calculator).toHaveCSS('width', '640px');
+  await expect(picker).toBeFocused();
+  await picker.press('Enter');
+  await picker.press('Escape');
+  await expect(picker).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('finds and restores an existing minimized window from the launcher', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  const calculator = page.getByTestId('app-window-calculator');
+  await expect(calculator).toBeVisible();
+
+  await page.keyboard.press('Control+Space');
+  const search = page.getByRole('combobox');
+  await expect(search).toBeFocused();
+  await search.fill('Calculator');
+  await expect(
+    page.getByRole('option', { name: 'Calculator Open window' }),
+  ).toBeVisible();
+  await search.press('Escape');
+
+  await calculator.getByRole('button', { name: 'Minimize window' }).click();
+  await expect(calculator).toBeHidden();
+
+  await page.keyboard.press('Control+Space');
+  await search.fill('Calculator');
+  const minimized = page.getByRole('option', {
+    name: 'Calculator Minimized window',
+  });
+  await expect(minimized).toBeVisible();
+  await minimized.click();
+  await expect(calculator).toBeVisible();
+  await expect(calculator).toHaveCount(1);
+
+  await calculator.getByRole('button', { name: 'Close window' }).click();
+  await expect(calculator).toBeHidden();
+  await page.keyboard.press('Control+Space');
+  await search.fill('Calculator');
+  await expect(
+    page.getByRole('option', { name: 'Calculator App' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('option', { name: 'Calculator Open window' }),
+  ).toHaveCount(0);
+  await expect(minimized).toHaveCount(0);
+});
+
+test('restores a minimized window using launcher keyboard navigation', async ({
+  desktop: page,
+}) => {
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  const calculator = page.getByTestId('app-window-calculator');
+  await expect(calculator).toBeVisible();
+  await calculator.getByRole('button', { name: 'Minimize window' }).click();
+  await expect(calculator).toBeHidden();
+
+  await page.keyboard.press('Control+Space');
+  const search = page.getByRole('combobox');
+  await expect(search).toBeFocused();
+  await search.fill('Calculator');
+  const windowOption = page.getByRole('option', {
+    name: 'Calculator Minimized window',
+  });
+  const appOption = page.getByRole('option', { name: 'Calculator App' });
+  await expect(windowOption).toHaveAttribute('aria-selected', 'true');
+  await expect(appOption).toBeVisible();
+
+  await search.press('ArrowDown');
+  await expect(appOption).toHaveAttribute('aria-selected', 'true');
+  await search.press('ArrowUp');
+  await expect(windowOption).toHaveAttribute('aria-selected', 'true');
+  await expect(search).toHaveAttribute(
+    'aria-activedescendant',
+    'launcher-windows:calculator',
+  );
+
+  await search.press('Enter');
+  await expect(search).toBeHidden();
+  await expect(calculator).toBeVisible();
+  await expect(calculator).toHaveCount(1);
+});
+
+test('activates an existing open window from the launcher', async ({
+  desktop: page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByTestId('desktop-icon-calculator').dblclick();
+  await page.getByTestId('desktop-icon-notes').dblclick();
+
+  const calculator = page.getByTestId('app-window-calculator');
+  const notes = page.getByTestId('app-window-notes');
+  await expect(calculator).toBeVisible();
+  await expect(notes).toBeVisible();
+
+  const zIndex = (window) =>
+    window.evaluate((element) => Number(getComputedStyle(element).zIndex));
+
+  await expect
+    .poll(async () => (await zIndex(notes)) > (await zIndex(calculator)))
+    .toBe(true);
+
+  // Leave the Notes editor if it owns keyboard focus.
+  await notes.getByTestId('window-title-bar').click();
+  await page.keyboard.press('Control+Space');
+  const search = page.getByRole('combobox');
+  await expect(search).toBeFocused();
+  await search.fill('Calculator');
+  await expect(
+    page.getByRole('option', { name: 'Calculator Open window' }),
+  ).toHaveAttribute('aria-selected', 'true');
+
+  await search.press('Enter');
+  await expect(search).toBeHidden();
+  await expect(calculator).toBeVisible();
+  await expect(notes).toBeVisible();
+  await expect(calculator).toHaveCount(1);
+  await expect(notes).toHaveCount(1);
+
+  await expect
+    .poll(async () => (await zIndex(calculator)) > (await zIndex(notes)))
+    .toBe(true);
+});
+
 const initialCode = 'const orbit = 1;\n';
 
 async function withCodeFile(page, runTest) {

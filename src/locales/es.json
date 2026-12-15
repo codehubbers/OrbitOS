@@ -110,19 +110,22 @@
   },
   "launcher": {
     "title": "Buscar",
-    "placeholder": "Buscar apps, archivos y comandos…",
+    "placeholder": "Buscar aplicaciones, ventanas, archivos y comandos…",
     "results": "Resultados",
     "noResults": "Sin resultados",
-    "hint": "Escribe para buscar apps, archivos y comandos",
+    "hint": "Escribe para buscar aplicaciones, ventanas, archivos y comandos",
     "groups": {
       "apps": "Apps",
       "files": "Archivos",
-      "commands": "Comandos"
+      "commands": "Comandos",
+      "windows": "Ventanas"
     },
     "kinds": {
       "app": "App",
       "file": "Archivo",
-      "command": "Comando"
+      "command": "Comando",
+      "openWindow": "Ventana abierta",
+      "minimizedWindow": "Ventana minimizada"
     },
     "commands": {
       "toggleDarkMode": "Alternar modo oscuro",
@@ -268,5 +271,14 @@
     "dismiss": "Descartar",
     "unread": "Sin leer",
     "system": "Sistema"
+  },
+  "windowLayouts": {
+    "snap": "Ajustar ventana",
+    "side": "Posición de la ventana",
+    "left": "Mitad izquierda",
+    "right": "Mitad derecha",
+    "other": "Otra ventana",
+    "none": "Ninguna",
+    "apply": "Aplicar distribución"
   }
 }
