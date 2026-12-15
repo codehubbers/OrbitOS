@@ -241,6 +241,19 @@
     "right": "Right half",
     "other": "Other window",
     "none": "None",
-    "apply": "Apply layout"
+    "apply": "Apply layout",
+    "title": "Saved window arrangements",
+    "close": "Close",
+    "name": "Arrangement name",
+    "save": "Save current windows",
+    "delete": "Delete",
+    "empty": "No saved arrangements yet.",
+    "saved": "Arrangement saved.",
+    "removed": "Arrangement deleted.",
+    "duplicate": "An arrangement with this name already exists.",
+    "limit": "You can save up to {{count}} arrangements.",
+    "noWindows": "Open at least one window before saving.",
+    "unavailable": "None of the saved apps are available.",
+    "storageError": "Couldn't save this arrangement on this device."
   }
 }
