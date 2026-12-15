@@ -254,6 +254,8 @@
     "limit": "Sie können bis zu {{count}} Anordnungen speichern.",
     "noWindows": "Öffnen Sie mindestens ein Fenster, bevor Sie speichern.",
     "unavailable": "Keine der gespeicherten Apps ist verfügbar.",
-    "storageError": "Diese Anordnung konnte auf diesem Gerät nicht gespeichert werden."
+    "storageError": "Diese Anordnung konnte auf diesem Gerät nicht gespeichert werden.",
+    "restore": "{{name}} wiederherstellen",
+    "remove": "{{name}} löschen"
   }
 }
