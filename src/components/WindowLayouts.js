@@ -144,14 +144,18 @@ export default function WindowLayouts({
           setStatus('');
           dialog.current?.showModal();
         }}
-        className={`rounded p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current ${theme.text?.startMenu || ''}`}
+        className={`rounded p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current ${
+          theme.text?.startMenu || ''
+        }`}
       >
         <LayoutTemplate size={19} aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className={`w-[28rem] max-w-[90vw] max-h-[80vh] rounded-xl border p-4 shadow-xl backdrop:bg-black/50 ${theme.window?.bg || ''} ${theme.window?.text || ''}`}
+        className={`w-[28rem] max-w-[90vw] max-h-[80vh] rounded-xl border p-4 shadow-xl backdrop:bg-black/50 ${
+          theme.window?.bg || ''
+        } ${theme.window?.text || ''}`}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id={titleId} className="font-semibold">
