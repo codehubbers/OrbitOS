@@ -254,6 +254,8 @@
     "limit": "Puedes guardar hasta {{count}} distribuciones.",
     "noWindows": "Abre al menos una ventana antes de guardar.",
     "unavailable": "Ninguna de las aplicaciones guardadas está disponible.",
-    "storageError": "No se pudo guardar esta distribución en este dispositivo."
+    "storageError": "No se pudo guardar esta distribución en este dispositivo.",
+    "restore": "Restaurar {{name}}",
+    "remove": "Eliminar {{name}}"
   }
 }
