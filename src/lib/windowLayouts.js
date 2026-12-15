@@ -85,7 +85,10 @@ export function readWindowLayouts(userId) {
 
 export function writeWindowLayouts(userId, layouts) {
   try {
-    window.localStorage.setItem(storageKey(userId), JSON.stringify(layouts.slice(0, MAX_LAYOUTS)));
+    window.localStorage.setItem(
+      storageKey(userId),
+      JSON.stringify(layouts.slice(0, MAX_LAYOUTS)),
+    );
     return true;
   } catch {
     return false;
