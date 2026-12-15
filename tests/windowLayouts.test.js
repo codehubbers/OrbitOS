@@ -31,7 +31,16 @@ test('isolates saved arrangements by user and filters malformed entries', () => 
   };
   expect(
     writeWindowLayouts('alice', [
-      { name: 'Writing', windows: [valid, { id: 'bad', bounds: { x: 0, y: 0, width: -1, height: 1 } }] },
+      {
+        name: 'Writing',
+        windows: [
+          valid,
+          {
+            id: 'bad',
+            bounds: { x: 0, y: 0, width: -1, height: 1 },
+          },
+        ],
+      },
       { name: '', windows: [valid] },
     ]),
   ).toBe(true);
