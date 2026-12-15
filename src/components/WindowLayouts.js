@@ -24,6 +24,19 @@ export default function WindowLayouts({
   const [layouts, setLayouts] = useState([]);
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
+  const triggerClassName = [
+    'rounded p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current',
+    theme.text?.startMenu || '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const dialogClassName = [
+    'w-[28rem] max-w-[90vw] max-h-[80vh] rounded-xl border p-4 shadow-xl backdrop:bg-black/50',
+    theme.window?.bg || '',
+    theme.window?.text || '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const available = new Map(availableApps.map((app) => [app.id, app]));
   const openApps = state.openApps.filter(
     (app) => !app.groupId && !app.isMinimized && available.has(app.id),
@@ -144,18 +157,14 @@ export default function WindowLayouts({
           setStatus('');
           dialog.current?.showModal();
         }}
-        className={`rounded p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current ${
-          theme.text?.startMenu || ''
-        }`}
+        className={triggerClassName}
       >
         <LayoutTemplate size={19} aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className={`w-[28rem] max-w-[90vw] max-h-[80vh] rounded-xl border p-4 shadow-xl backdrop:bg-black/50 ${
-          theme.window?.bg || ''
-        } ${theme.window?.text || ''}`}
+        className={dialogClassName}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id={titleId} className="font-semibold">
