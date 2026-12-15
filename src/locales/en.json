@@ -254,6 +254,8 @@
     "limit": "You can save up to {{count}} arrangements.",
     "noWindows": "Open at least one window before saving.",
     "unavailable": "None of the saved apps are available.",
-    "storageError": "Couldn't save this arrangement on this device."
+    "storageError": "Couldn't save this arrangement on this device.",
+    "restore": "Restore {{name}}",
+    "remove": "Delete {{name}}"
   }
 }
