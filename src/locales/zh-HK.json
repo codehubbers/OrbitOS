@@ -72,19 +72,22 @@
   },
   "launcher": {
     "title": "搜尋",
-    "placeholder": "搜尋應用程式、檔案和指令…",
+    "placeholder": "搜尋應用程式、視窗、檔案和指令…",
     "results": "結果",
     "noResults": "沒有結果",
-    "hint": "輸入以搜尋應用程式、檔案和指令",
+    "hint": "輸入以搜尋應用程式、視窗、檔案和指令",
     "groups": {
       "apps": "應用程式",
       "files": "檔案",
-      "commands": "指令"
+      "commands": "指令",
+      "windows": "視窗"
     },
     "kinds": {
       "app": "應用程式",
       "file": "檔案",
-      "command": "指令"
+      "command": "指令",
+      "openWindow": "已開啟的視窗",
+      "minimizedWindow": "已最小化的視窗"
     },
     "commands": {
       "toggleDarkMode": "切換深色模式",

@@ -11,19 +11,7 @@ import BaseResizeStrategy from './BaseResizeStrategy';
  */
 export class TopResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaY, currentSize, currentPosition, minSize, maxSize } = params;
-
-    const newSize = {
-      width: currentSize.width,
-      height: currentSize.height - deltaY,
-    };
-
-    const newPosition = {
-      x: currentPosition.x,
-      y: currentPosition.y + deltaY,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, { vertical: 'top' });
   }
 }
 
@@ -32,19 +20,7 @@ export class TopResizeStrategy extends BaseResizeStrategy {
  */
 export class BottomResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaY, currentSize, currentPosition, minSize, maxSize } = params;
-
-    const newSize = {
-      width: currentSize.width,
-      height: currentSize.height + deltaY,
-    };
-
-    const newPosition = {
-      x: currentPosition.x,
-      y: currentPosition.y,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, { vertical: 'bottom' });
   }
 }
 
@@ -53,19 +29,7 @@ export class BottomResizeStrategy extends BaseResizeStrategy {
  */
 export class LeftResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaX, currentSize, currentPosition, minSize, maxSize } = params;
-
-    const newSize = {
-      width: currentSize.width - deltaX,
-      height: currentSize.height,
-    };
-
-    const newPosition = {
-      x: currentPosition.x + deltaX,
-      y: currentPosition.y,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, { horizontal: 'left' });
   }
 }
 
@@ -74,18 +38,6 @@ export class LeftResizeStrategy extends BaseResizeStrategy {
  */
 export class RightResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaX, currentSize, currentPosition, minSize, maxSize } = params;
-
-    const newSize = {
-      width: currentSize.width + deltaX,
-      height: currentSize.height,
-    };
-
-    const newPosition = {
-      x: currentPosition.x,
-      y: currentPosition.y,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, { horizontal: 'right' });
   }
 }
