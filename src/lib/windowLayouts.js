@@ -64,7 +64,8 @@ export function readWindowLayouts(userId) {
         name: layout.name.slice(0, MAX_LAYOUT_NAME),
         windows: layout.windows
           .filter(
-            (entry) => typeof entry?.id === 'string' && validBounds(entry.bounds),
+            (entry) =>
+              typeof entry?.id === 'string' && validBounds(entry.bounds),
           )
           .map(({ id, bounds, isMinimized, zIndex }) => ({
             id,
