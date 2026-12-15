@@ -16,6 +16,7 @@ import SettingsApp from '@/pages/apps/settings';
 import MonitorApp from '@/pages/apps/monitor';
 import FilemanagerApp from '@/pages/apps/filemanager';
 import Calculator from '@/pages/apps/calculator';
+import CodeEditor from '@/pages/apps/code-editor';
 
 const appComponents = {
   notes: NotesApp,
@@ -24,6 +25,7 @@ const appComponents = {
   monitor: MonitorApp,
   filemanager: FilemanagerApp,
   calculator: Calculator,
+  'code-editor': CodeEditor,
 };
 
 const TabManager = ({ groupId, onClose }) => {
@@ -36,8 +38,9 @@ const TabManager = ({ groupId, onClose }) => {
     : [];
 
   // Get active tab from group or use first tab
-  const activeTab =
-    group?.activeWindow || (tabs.length > 0 ? tabs[0].id : null);
+  const activeTab = tabs.some((tab) => tab.id === group?.activeWindow)
+    ? group.activeWindow
+    : tabs[0]?.id;
 
   const switchTab = useCallback(
     (appId) => {
