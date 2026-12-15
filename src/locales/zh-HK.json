@@ -254,6 +254,8 @@
     "limit": "最多可儲存 {{count}} 個配置。",
     "noWindows": "請至少開啟一個視窗再儲存。",
     "unavailable": "已儲存的應用程式均無法使用。",
-    "storageError": "無法在此裝置儲存此配置。"
+    "storageError": "無法在此裝置儲存此配置。",
+    "restore": "還原 {{name}}",
+    "remove": "刪除 {{name}}"
   }
 }
