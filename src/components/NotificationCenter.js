@@ -70,7 +70,7 @@ export default function NotificationCenter() {
         aria-expanded={open}
         aria-controls={open ? 'notification-center' : undefined}
         onClick={() => setOpen(!open)}
-        className="relative rounded p-2 text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2"
+        className="relative rounded bg-black/40 p-2 text-white hover:bg-black/60 focus-visible:outline focus-visible:outline-2"
       >
         <svg
           aria-hidden="true"
