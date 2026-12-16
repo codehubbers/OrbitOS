@@ -2,6 +2,19 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import BrowserApp from '@/pages/apps/browser';
 import { isFrameBlocked, normalizeUrl } from '@/lib/browserUrl';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     theme: {
@@ -10,6 +23,10 @@ jest.mock('@/context/ThemeContext', () => ({
     },
   }),
 }));
+
+beforeEach(() => {
+  mockLocale = 'en';
+});
 
 describe('normalizeUrl', () => {
   it('adds https to bare hosts', () => {
@@ -92,6 +109,29 @@ describe('BrowserApp', () => {
       'Only http:// and https://',
     );
     expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('renders localized controls and blocked messages when locale changes', () => {
+    mockLocale = 'de';
+    render(<BrowserApp />);
+    expect(
+      screen.getByRole('heading', { name: 'Startseite' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Adresse')).toHaveAttribute(
+      'placeholder',
+      'URL eingeben oder Wikipedia durchsuchen',
+    );
+
+    fireEvent.change(screen.getByLabelText('Adresse'), {
+      target: { value: 'google.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+    expect(
+      screen.getByText('google.com kann hier nicht angezeigt werden'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'google.com in neuem Tab öffnen' }),
+    ).toHaveAttribute('href', 'https://google.com/');
   });
 });
 

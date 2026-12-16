@@ -242,5 +242,39 @@
     "other": "Other window",
     "none": "None",
     "apply": "Apply layout"
+  },
+  "monitor": {
+    "resourceUsageLabel": "System resource usage",
+    "cpuUsage": "CPU Usage",
+    "ramUsage": "RAM Usage",
+    "storageUsed": "Storage Used",
+    "runningProcesses": "Running Processes",
+    "processCountOne": "{{count}} process",
+    "processCountOther": "{{count}} processes",
+    "columns": {
+      "app": "App",
+      "pid": "PID",
+      "actions": "Actions"
+    },
+    "close": "Close",
+    "closeApp": "Close {{name}}",
+    "noRunningApps": "No apps are currently running.",
+    "systemDateTime": "System date and time"
+  },
+  "browser": {
+    "back": "Back",
+    "forward": "Forward",
+    "reload": "Reload",
+    "home": "Home",
+    "addressLabel": "Address",
+    "addressPlaceholder": "Type a URL or search Wikipedia",
+    "go": "Go",
+    "openInNewTab": "Open in new tab",
+    "invalidScheme": "Only http:// and https:// addresses can be opened.",
+    "startPage": "Start page",
+    "startPageDescription": "Pages open inside OrbitOS. Some sites, like Google, GitHub and YouTube, don't allow that. For those you'll get a button to open them in a new tab.",
+    "blockedTitle": "{{host}} can't be shown here",
+    "blockedDescription": "This site tells browsers not to display it inside other websites.",
+    "openHostInNewTab": "Open {{host}} in a new tab"
   }
 }

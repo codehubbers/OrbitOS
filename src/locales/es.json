@@ -242,5 +242,39 @@
     "other": "Otra ventana",
     "none": "Ninguna",
     "apply": "Aplicar distribución"
+  },
+  "monitor": {
+    "resourceUsageLabel": "Uso de recursos del sistema",
+    "cpuUsage": "Uso de CPU",
+    "ramUsage": "Uso de RAM",
+    "storageUsed": "Almacenamiento usado",
+    "runningProcesses": "Procesos en ejecución",
+    "processCountOne": "{{count}} proceso",
+    "processCountOther": "{{count}} procesos",
+    "columns": {
+      "app": "Aplicación",
+      "pid": "PID",
+      "actions": "Acciones"
+    },
+    "close": "Cerrar",
+    "closeApp": "Cerrar {{name}}",
+    "noRunningApps": "No hay aplicaciones en ejecución.",
+    "systemDateTime": "Fecha y hora del sistema"
+  },
+  "browser": {
+    "back": "Atrás",
+    "forward": "Adelante",
+    "reload": "Recargar",
+    "home": "Inicio",
+    "addressLabel": "Dirección",
+    "addressPlaceholder": "Escribe una URL o busca en Wikipedia",
+    "go": "Ir",
+    "openInNewTab": "Abrir en una pestaña nueva",
+    "invalidScheme": "Solo se pueden abrir direcciones http:// y https://.",
+    "startPage": "Página de inicio",
+    "startPageDescription": "Las páginas se abren dentro de OrbitOS. Algunos sitios, como Google, GitHub y YouTube, no lo permiten. Para esos verás un botón para abrirlos en una pestaña nueva.",
+    "blockedTitle": "{{host}} no se puede mostrar aquí",
+    "blockedDescription": "Este sitio indica a los navegadores que no lo muestren dentro de otros sitios web.",
+    "openHostInNewTab": "Abrir {{host}} en una pestaña nueva"
   }
 }

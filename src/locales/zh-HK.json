@@ -242,5 +242,39 @@
     "other": "另一個視窗",
     "none": "無",
     "apply": "套用版面"
+  },
+  "monitor": {
+    "resourceUsageLabel": "系統資源使用情況",
+    "cpuUsage": "CPU 使用率",
+    "ramUsage": "記憶體使用量",
+    "storageUsed": "已用儲存空間",
+    "runningProcesses": "執行中的處理程序",
+    "processCountOne": "{{count}} 個處理程序",
+    "processCountOther": "{{count}} 個處理程序",
+    "columns": {
+      "app": "應用程式",
+      "pid": "PID",
+      "actions": "操作"
+    },
+    "close": "關閉",
+    "closeApp": "關閉 {{name}}",
+    "noRunningApps": "目前沒有執行中的應用程式。",
+    "systemDateTime": "系統日期和時間"
+  },
+  "browser": {
+    "back": "返回",
+    "forward": "前進",
+    "reload": "重新載入",
+    "home": "主頁",
+    "addressLabel": "網址",
+    "addressPlaceholder": "輸入網址或搜尋維基百科",
+    "go": "前往",
+    "openInNewTab": "在新分頁中開啟",
+    "invalidScheme": "只可以開啟 http:// 和 https:// 網址。",
+    "startPage": "起始頁",
+    "startPageDescription": "頁面會喺 OrbitOS 入面開啟。部分網站（例如 Google、GitHub 同 YouTube）唔允許咁樣做，呢類網站會顯示按鈕畀你喺新分頁開啟。",
+    "blockedTitle": "無法喺度顯示 {{host}}",
+    "blockedDescription": "呢個網站指示瀏覽器唔好喺其他網站入面顯示佢。",
+    "openHostInNewTab": "喺新分頁開啟 {{host}}"
   }
 }
