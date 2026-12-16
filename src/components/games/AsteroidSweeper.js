@@ -6,6 +6,7 @@
 // All rules live in lib/games/sweeper.js.
 
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/context/I18nContext';
 import useKeyboard from '@/hooks/useKeyboard';
 import {
   chordCell,
@@ -27,7 +28,7 @@ const COUNT_COLORS = [
   'text-slate-300',
 ];
 
-function Cell({ game, row, col, onReveal, onFlag, onChord }) {
+function Cell({ game, row, col, onReveal, onFlag, onChord, t }) {
   const revealed = game.revealed[row][col];
   const flagged = game.flagged[row][col];
   const cell = game.grid?.[row]?.[col];
@@ -45,13 +46,13 @@ function Cell({ game, row, col, onReveal, onFlag, onChord }) {
       aria-label={
         revealed
           ? cell?.mine
-            ? 'Asteroid'
+            ? t('games.sweeper.cellAsteroid')
             : cell?.count
-              ? `${cell.count} nearby`
-              : 'Empty sector'
+              ? t('games.sweeper.cellNearby', { count: cell.count })
+              : t('games.sweeper.cellEmpty')
           : flagged
-            ? 'Flagged sector'
-            : 'Hidden sector'
+            ? t('games.sweeper.cellFlagged')
+            : t('games.sweeper.cellHidden')
       }
       disabled={game.status === 'won' || game.status === 'lost'}
       data-row={row}
@@ -78,6 +79,7 @@ function Cell({ game, row, col, onReveal, onFlag, onChord }) {
 }
 
 export default function AsteroidSweeper({ running, onWin, best }) {
+  const { t } = useI18n();
   const rootRef = useRef(null);
   const [game, setGame] = useState(() => createSweeperGame());
   const [seconds, setSeconds] = useState(0);
@@ -140,21 +142,25 @@ export default function AsteroidSweeper({ running, onWin, best }) {
       ref={rootRef}
       tabIndex={0}
       role="application"
-      aria-label="Asteroid Sweeper. Click or press Enter to reveal, right-click or F to flag, Space to restart."
+      aria-label={t('games.sweeper.ariaLabel')}
       onKeyDown={onKeyDown}
       className="flex flex-col items-center gap-2 p-3 focus:outline-none"
     >
       <div className="flex items-center gap-4 text-sm text-indigo-100">
-        <span aria-label="Asteroids remaining">☄️ {remaining}</span>
+        <span aria-label={t('games.sweeper.asteroidsRemaining')}>
+          ☄️ {remaining}
+        </span>
         <button
           type="button"
           onClick={restart}
-          aria-label="New sector"
+          aria-label={t('games.sweeper.newSector')}
           className="px-2 py-0.5 rounded bg-indigo-700 hover:bg-indigo-600"
         >
           {game.status === 'won' ? '😎' : game.status === 'lost' ? '💥' : '🙂'}
         </button>
-        <span aria-label="Elapsed seconds">⏱ {seconds}s</span>
+        <span aria-label={t('games.sweeper.elapsedSeconds')}>
+          ⏱ {t('games.sweeper.secondsValue', { seconds })}
+        </span>
       </div>
 
       <div
@@ -169,6 +175,7 @@ export default function AsteroidSweeper({ running, onWin, best }) {
               game={game}
               row={r}
               col={c}
+              t={t}
               onReveal={(row, col) =>
                 setGame((current) => revealCell(current, row, col))
               }
@@ -185,9 +192,13 @@ export default function AsteroidSweeper({ running, onWin, best }) {
 
       <p className="text-xs text-indigo-200 h-4" role="status">
         {game.status === 'won' &&
-          `Sector cleared in ${seconds}s${typeof best === 'number' ? ` · Best ${best}s` : ''}`}
-        {game.status === 'lost' && 'Asteroid hit. Space to try a new sector.'}
-        {!over && typeof best === 'number' && `Best ${best}s`}
+          (typeof best === 'number'
+            ? `${t('games.sweeper.won', { seconds })} · ${t('games.sweeper.best', { seconds: best })}`
+            : t('games.sweeper.won', { seconds }))}
+        {game.status === 'lost' && t('games.sweeper.lost')}
+        {!over &&
+          typeof best === 'number' &&
+          t('games.sweeper.best', { seconds: best })}
       </p>
     </div>
   );

@@ -7,6 +7,19 @@ import useKeyboard from '@/hooks/useKeyboard';
 import GamesApp, { useWindowRunning } from '@/pages/apps/games';
 import { useApp } from '@/context/AppContext';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 jest.mock('@/context/AppContext', () => ({
   useApp: jest.fn(),
 }));
@@ -183,6 +196,7 @@ describe('useWindowRunning', () => {
 
 describe('GamesApp launcher', () => {
   beforeEach(() => {
+    mockLocale = 'en';
     window.localStorage.clear();
     useApp.mockReturnValue(mockState());
   });
@@ -205,5 +219,26 @@ describe('GamesApp launcher', () => {
     expect(screen.getByTestId('sweeper-grid')).toBeInTheDocument();
     fireEvent.click(screen.getByText('← Arcade'));
     expect(screen.getByText('Orbit Snake')).toBeInTheDocument();
+  });
+
+  it('renders localized launcher labels in another locale', () => {
+    mockLocale = 'de';
+    window.localStorage.setItem(
+      'orbitos-games:scores:u1',
+      JSON.stringify({ snake: 5, sweeper: 20 }),
+    );
+    render(<GamesApp />);
+    expect(screen.getByText('5 Sterne')).toBeInTheDocument();
+    expect(screen.getByText('20 s Bestzeit')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Highscores werden auf diesem Gerät für dein Konto gespeichert.',
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Orbit Snake'));
+    expect(
+      screen.getByRole('button', { name: '← Spielhalle' }),
+    ).toBeInTheDocument();
   });
 });

@@ -1,10 +1,12 @@
 // src/pages/apps/texteditor.js
 
 import { useState, useRef, useEffect } from 'react';
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function TextEditor() {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const appTheme = theme.app;
 
   const [content, setContent] = useState('');
@@ -36,9 +38,7 @@ export default function TextEditor() {
 
   const handleNew = () => {
     if (isModified) {
-      const confirmNew = window.confirm(
-        'You have unsaved changes. Create a new file anyway?',
-      );
+      const confirmNew = window.confirm(t('textEditor.confirmNew'));
       if (!confirmNew) return;
     }
 
@@ -49,9 +49,7 @@ export default function TextEditor() {
 
   const handleOpen = () => {
     if (isModified) {
-      const confirmOpen = window.confirm(
-        'You have unsaved changes. Open another file anyway?',
-      );
+      const confirmOpen = window.confirm(t('textEditor.confirmOpen'));
       if (!confirmOpen) return;
     }
 
@@ -72,7 +70,9 @@ export default function TextEditor() {
 
     reader.onerror = () => {
       alert(
-        'Failed to read file: ' + (reader.error?.message || 'Unknown error'),
+        t('textEditor.readError', {
+          error: reader.error?.message || t('textEditor.unknownError'),
+        }),
       );
     };
 
@@ -96,16 +96,14 @@ export default function TextEditor() {
 
       setIsModified(false);
     } catch (error) {
-      alert('Failed to save file: ' + error.message);
+      alert(t('textEditor.saveError', { error: error.message }));
     }
   };
 
   const handleClear = () => {
     if (content.length === 0) return;
 
-    const confirmClear = window.confirm(
-      'Are you sure you want to clear all content?',
-    );
+    const confirmClear = window.confirm(t('textEditor.confirmClear'));
     if (confirmClear) {
       setContent('');
       setIsModified(true);
@@ -155,27 +153,27 @@ export default function TextEditor() {
             type="button"
             onClick={handleNew}
             className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${appTheme.toolbarButton}`}
-            title="New file (Ctrl+N)"
+            title={t('textEditor.newTitle')}
           >
-            New
+            {t('textEditor.new')}
           </button>
 
           <button
             type="button"
             onClick={handleOpen}
             className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${appTheme.toolbarButton}`}
-            title="Open file (Ctrl+O)"
+            title={t('textEditor.openTitle')}
           >
-            Open
+            {t('textEditor.open')}
           </button>
 
           <button
             type="button"
             onClick={handleSave}
             className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${appTheme.toolbarButton}`}
-            title="Save file (Ctrl+S)"
+            title={t('textEditor.saveTitle')}
           >
-            Save
+            {t('textEditor.save')}
           </button>
 
           <div className={`mx-2 h-6 w-px border-l ${theme.window.border}`} />
@@ -185,9 +183,9 @@ export default function TextEditor() {
             onClick={handleClear}
             disabled={content.length === 0}
             className={`rounded px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${appTheme.toolbarButton}`}
-            title="Clear all content"
+            title={t('textEditor.clearTitle')}
           >
-            Clear
+            {t('textEditor.clear')}
           </button>
         </div>
 
@@ -206,7 +204,7 @@ export default function TextEditor() {
         <textarea
           value={content}
           onChange={handleContentChange}
-          placeholder="Start typing..."
+          placeholder={t('textEditor.placeholder')}
           spellCheck="true"
           className={`h-full w-full resize-none border-0 p-4 font-mono text-sm leading-relaxed placeholder-gray-400 focus:outline-none ${appTheme.bg} ${appTheme.text}`}
           style={{
@@ -220,13 +218,19 @@ export default function TextEditor() {
         className={`flex items-center justify-between gap-4 border-t px-4 py-2 text-xs ${theme.window.border} ${appTheme.text_subtle}`}
       >
         <div className="flex items-center gap-4">
-          <span className="font-mono">Lines: {lineCount}</span>
-          <span className="font-mono">Words: {wordCount}</span>
-          <span className="font-mono">Characters: {charCount}</span>
+          <span className="font-mono">
+            {t('textEditor.lines', { count: lineCount })}
+          </span>
+          <span className="font-mono">
+            {t('textEditor.words', { count: wordCount })}
+          </span>
+          <span className="font-mono">
+            {t('textEditor.characters', { count: charCount })}
+          </span>
         </div>
 
         <span className={`text-xs ${appTheme.text_subtle}`}>
-          Plain Text Editor
+          {t('textEditor.subtitle')}
         </span>
       </div>
 

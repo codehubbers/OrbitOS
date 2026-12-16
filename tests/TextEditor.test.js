@@ -9,6 +9,19 @@ global.alert = jest.fn();
 global.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
 global.URL.revokeObjectURL = jest.fn();
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     theme: {
@@ -29,6 +42,7 @@ jest.mock('@/context/ThemeContext', () => ({
 
 describe('TextEditor', () => {
   beforeEach(() => {
+    mockLocale = 'en';
     jest.clearAllMocks();
   });
 
@@ -294,5 +308,22 @@ describe('TextEditor', () => {
     fireEvent.change(textarea, { target: { value: '   \n\n  ' } });
 
     expect(screen.getByText('Words: 0')).toBeInTheDocument();
+  });
+
+  it('renders localized toolbar, placeholder, and counts in another locale', () => {
+    mockLocale = 'de';
+    render(<TextEditor />);
+
+    expect(screen.getByRole('button', { name: 'Neu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Öffnen' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Speichern' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Leeren' })).toBeDisabled();
+    expect(screen.getByPlaceholderText('Tippe los...')).toBeInTheDocument();
+    expect(screen.getByText('Zeilen: 1')).toBeInTheDocument();
+    expect(screen.getByText('Wörter: 0')).toBeInTheDocument();
+    expect(screen.getByText('Zeichen: 0')).toBeInTheDocument();
+    expect(screen.getByText('Einfacher Texteditor')).toBeInTheDocument();
   });
 });

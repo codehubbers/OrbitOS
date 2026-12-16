@@ -242,5 +242,83 @@
     "other": "另一个窗口",
     "none": "无",
     "apply": "应用布局"
+  },
+  "textEditor": {
+    "confirmNew": "你有未保存的更改。确定要新建文件吗？",
+    "confirmOpen": "你有未保存的更改。确定要打开其他文件吗？",
+    "unknownError": "未知错误",
+    "readError": "读取文件失败：{{error}}",
+    "saveError": "保存文件失败：{{error}}",
+    "confirmClear": "确定要清空所有内容吗？",
+    "newTitle": "新建文件 (Ctrl+N)",
+    "new": "新建",
+    "openTitle": "打开文件 (Ctrl+O)",
+    "open": "打开",
+    "saveTitle": "保存文件 (Ctrl+S)",
+    "save": "保存",
+    "clearTitle": "清空所有内容",
+    "clear": "清空",
+    "placeholder": "开始输入...",
+    "lines": "行数：{{count}}",
+    "words": "词数：{{count}}",
+    "characters": "字符数：{{count}}",
+    "subtitle": "纯文本编辑器"
+  },
+  "calculator": {
+    "category": "OrbitOS / 实用工具",
+    "history": "历史记录",
+    "result": "结果",
+    "ready": "准备计算",
+    "errorDisplay": "错误",
+    "backspace": "退格",
+    "memoryClear": "清除存储",
+    "memoryRecall": "读取存储",
+    "memoryAdd": "存储加",
+    "memorySubtract": "存储减",
+    "keyboardHint": "键盘：0–9 · + − × ÷ · Enter · Backspace · Esc",
+    "recentCalculations": "最近计算",
+    "clearHistory": "清空",
+    "emptyHistory": "你的计算记录将显示在这里。",
+    "restoreEntry": "恢复 {{expression}}",
+    "errors": {
+      "divideByZero": "不能除以零",
+      "invalidExpression": "无效表达式",
+      "outOfRange": "结果超出范围",
+      "unable": "无法计算此表达式"
+    }
+  },
+  "games": {
+    "arcadeTitle": "🕹️ Orbit 街机",
+    "backToArcade": "← 返回街机",
+    "highScoresNote": "高分记录会按你的账号保存在此设备上。",
+    "snake": {
+      "title": "轨道贪吃蛇",
+      "blurb": "驾驶彗星，吞食星辰，躲避虚空。",
+      "scoreLabel": "{{count}} 颗星",
+      "canvasScore": "得分 {{score}}",
+      "gameOver": "脱离轨道",
+      "restartHint": "按空格键重新发射",
+      "ariaLabel": "轨道贪吃蛇。使用方向键或 WASD 转向，按空格键重新开始。",
+      "controlsHint": "方向键 / WASD 转向",
+      "bestScore": "最高 {{score}}"
+    },
+    "sweeper": {
+      "title": "小行星扫雷",
+      "blurb": "测绘星区，小心别引爆小行星。",
+      "bestSeconds": "最佳 {{seconds}} 秒",
+      "cellAsteroid": "小行星",
+      "cellNearby": "周围有 {{count}} 颗",
+      "cellEmpty": "空星区",
+      "cellFlagged": "已标记星区",
+      "cellHidden": "未探索星区",
+      "ariaLabel": "小行星扫雷。点击或按 Enter 揭开，右键或按 F 标记，按空格键重新开始。",
+      "asteroidsRemaining": "剩余小行星",
+      "newSector": "新星区",
+      "elapsedSeconds": "已用时间",
+      "secondsValue": "{{seconds}}秒",
+      "won": "星区已清空，用时 {{seconds}} 秒",
+      "lost": "撞上小行星。按空格键尝试新星区。",
+      "best": "最佳 {{seconds}} 秒"
+    }
   }
 }
