@@ -257,5 +257,83 @@
     "storageError": "Couldn't save this arrangement on this device.",
     "restore": "Restore {{name}}",
     "remove": "Delete {{name}}"
+  },
+  "textEditor": {
+    "confirmNew": "You have unsaved changes. Create a new file anyway?",
+    "confirmOpen": "You have unsaved changes. Open another file anyway?",
+    "unknownError": "Unknown error",
+    "readError": "Failed to read file: {{error}}",
+    "saveError": "Failed to save file: {{error}}",
+    "confirmClear": "Are you sure you want to clear all content?",
+    "newTitle": "New file (Ctrl+N)",
+    "new": "New",
+    "openTitle": "Open file (Ctrl+O)",
+    "open": "Open",
+    "saveTitle": "Save file (Ctrl+S)",
+    "save": "Save",
+    "clearTitle": "Clear all content",
+    "clear": "Clear",
+    "placeholder": "Start typing...",
+    "lines": "Lines: {{count}}",
+    "words": "Words: {{count}}",
+    "characters": "Characters: {{count}}",
+    "subtitle": "Plain Text Editor"
+  },
+  "calculator": {
+    "category": "OrbitOS / Utilities",
+    "history": "History",
+    "result": "Result",
+    "ready": "Ready for a calculation",
+    "errorDisplay": "Error",
+    "backspace": "Backspace",
+    "memoryClear": "Memory clear",
+    "memoryRecall": "Memory recall",
+    "memoryAdd": "Memory add",
+    "memorySubtract": "Memory subtract",
+    "keyboardHint": "Keyboard: 0–9 · + − × ÷ · Enter · Backspace · Esc",
+    "recentCalculations": "Recent calculations",
+    "clearHistory": "Clear",
+    "emptyHistory": "Your calculations will appear here.",
+    "restoreEntry": "Restore {{expression}}",
+    "errors": {
+      "divideByZero": "Cannot divide by zero",
+      "invalidExpression": "Invalid expression",
+      "outOfRange": "Result is out of range",
+      "unable": "Unable to calculate this expression"
+    }
+  },
+  "games": {
+    "arcadeTitle": "🕹️ Orbit Arcade",
+    "backToArcade": "← Arcade",
+    "highScoresNote": "High scores are saved on this device for your account.",
+    "snake": {
+      "title": "Orbit Snake",
+      "blurb": "Pilot the comet. Eat stars, dodge the void.",
+      "scoreLabel": "{{count}} stars",
+      "canvasScore": "Score {{score}}",
+      "gameOver": "Orbit lost",
+      "restartHint": "Press Space to launch again",
+      "ariaLabel": "Orbit Snake. Arrow keys or WASD to steer, Space to restart.",
+      "controlsHint": "Arrows / WASD to steer",
+      "bestScore": "Best {{score}}"
+    },
+    "sweeper": {
+      "title": "Asteroid Sweeper",
+      "blurb": "Chart the sector without detonating an asteroid.",
+      "bestSeconds": "{{seconds}}s best",
+      "cellAsteroid": "Asteroid",
+      "cellNearby": "{{count}} nearby",
+      "cellEmpty": "Empty sector",
+      "cellFlagged": "Flagged sector",
+      "cellHidden": "Hidden sector",
+      "ariaLabel": "Asteroid Sweeper. Click or press Enter to reveal, right-click or F to flag, Space to restart.",
+      "asteroidsRemaining": "Asteroids remaining",
+      "newSector": "New sector",
+      "elapsedSeconds": "Elapsed seconds",
+      "secondsValue": "{{seconds}}s",
+      "won": "Sector cleared in {{seconds}}s",
+      "lost": "Asteroid hit. Space to try a new sector.",
+      "best": "Best {{seconds}}s"
+    }
   }
 }

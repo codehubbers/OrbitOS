@@ -5,6 +5,23 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import OrbitSnake from '@/components/games/OrbitSnake';
 import AsteroidSweeper from '@/components/games/AsteroidSweeper';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
+beforeEach(() => {
+  mockLocale = 'en';
+});
+
 describe('OrbitSnake keyboard', () => {
   it('handles only its control keys and lets everything else through', () => {
     render(<OrbitSnake running={false} onScore={jest.fn()} />);
@@ -52,5 +69,17 @@ describe('AsteroidSweeper keyboard', () => {
     expect(fireEvent.keyDown(cell, { key: 'Tab' })).toBe(true);
     expect(fireEvent.keyDown(cell, { key: 'Enter' })).toBe(true);
     expect(fireEvent.keyDown(cell, { key: ' ' })).toBe(true);
+  });
+
+  it('renders localized labels in another locale', () => {
+    mockLocale = 'de';
+    render(<AsteroidSweeper running={false} onWin={jest.fn()} best={12} />);
+    expect(
+      screen.getByRole('button', { name: 'Neuer Sektor' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: 'Verdeckter Sektor' }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText('Bestzeit 12 s')).toBeInTheDocument();
   });
 });

@@ -257,5 +257,83 @@
     "storageError": "Diese Anordnung konnte auf diesem Gerät nicht gespeichert werden.",
     "restore": "{{name}} wiederherstellen",
     "remove": "{{name}} löschen"
+  },
+  "textEditor": {
+    "confirmNew": "Du hast ungespeicherte Änderungen. Trotzdem eine neue Datei erstellen?",
+    "confirmOpen": "Du hast ungespeicherte Änderungen. Trotzdem eine andere Datei öffnen?",
+    "unknownError": "Unbekannter Fehler",
+    "readError": "Datei konnte nicht gelesen werden: {{error}}",
+    "saveError": "Datei konnte nicht gespeichert werden: {{error}}",
+    "confirmClear": "Möchtest du wirklich den gesamten Inhalt löschen?",
+    "newTitle": "Neue Datei (Strg+N)",
+    "new": "Neu",
+    "openTitle": "Datei öffnen (Strg+O)",
+    "open": "Öffnen",
+    "saveTitle": "Datei speichern (Strg+S)",
+    "save": "Speichern",
+    "clearTitle": "Gesamten Inhalt löschen",
+    "clear": "Leeren",
+    "placeholder": "Tippe los...",
+    "lines": "Zeilen: {{count}}",
+    "words": "Wörter: {{count}}",
+    "characters": "Zeichen: {{count}}",
+    "subtitle": "Einfacher Texteditor"
+  },
+  "calculator": {
+    "category": "OrbitOS / Werkzeuge",
+    "history": "Verlauf",
+    "result": "Ergebnis",
+    "ready": "Bereit für eine Berechnung",
+    "errorDisplay": "Fehler",
+    "backspace": "Rücktaste",
+    "memoryClear": "Speicher löschen",
+    "memoryRecall": "Speicher abrufen",
+    "memoryAdd": "Zum Speicher addieren",
+    "memorySubtract": "Vom Speicher subtrahieren",
+    "keyboardHint": "Tastatur: 0–9 · + − × ÷ · Eingabe · Rücktaste · Esc",
+    "recentCalculations": "Letzte Berechnungen",
+    "clearHistory": "Leeren",
+    "emptyHistory": "Deine Berechnungen erscheinen hier.",
+    "restoreEntry": "{{expression}} wiederherstellen",
+    "errors": {
+      "divideByZero": "Division durch null nicht möglich",
+      "invalidExpression": "Ungültiger Ausdruck",
+      "outOfRange": "Ergebnis außerhalb des gültigen Bereichs",
+      "unable": "Dieser Ausdruck konnte nicht berechnet werden"
+    }
+  },
+  "games": {
+    "arcadeTitle": "🕹️ Orbit Arcade",
+    "backToArcade": "← Spielhalle",
+    "highScoresNote": "Highscores werden auf diesem Gerät für dein Konto gespeichert.",
+    "snake": {
+      "title": "Orbit Snake",
+      "blurb": "Steuere den Kometen. Sammle Sterne, meide das Nichts.",
+      "scoreLabel": "{{count}} Sterne",
+      "canvasScore": "Punkte {{score}}",
+      "gameOver": "Orbit verloren",
+      "restartHint": "Leertaste drücken zum Neustart",
+      "ariaLabel": "Orbit Snake. Pfeiltasten oder WASD zum Steuern, Leertaste zum Neustart.",
+      "controlsHint": "Pfeile / WASD zum Steuern",
+      "bestScore": "Bestwert {{score}}"
+    },
+    "sweeper": {
+      "title": "Asteroid Sweeper",
+      "blurb": "Kartiere den Sektor, ohne einen Asteroiden zu zünden.",
+      "bestSeconds": "{{seconds}} s Bestzeit",
+      "cellAsteroid": "Asteroid",
+      "cellNearby": "{{count}} in der Nähe",
+      "cellEmpty": "Leerer Sektor",
+      "cellFlagged": "Markierter Sektor",
+      "cellHidden": "Verdeckter Sektor",
+      "ariaLabel": "Asteroid Sweeper. Klicken oder Eingabe zum Aufdecken, Rechtsklick oder F zum Markieren, Leertaste zum Neustart.",
+      "asteroidsRemaining": "Verbleibende Asteroiden",
+      "newSector": "Neuer Sektor",
+      "elapsedSeconds": "Verstrichene Sekunden",
+      "secondsValue": "{{seconds}} s",
+      "won": "Sektor in {{seconds}} s geräumt",
+      "lost": "Asteroid getroffen. Leertaste für einen neuen Sektor.",
+      "best": "Bestzeit {{seconds}} s"
+    }
   }
 }
