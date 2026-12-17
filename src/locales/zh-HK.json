@@ -241,7 +241,22 @@
     "right": "右半邊",
     "other": "另一個視窗",
     "none": "無",
-    "apply": "套用版面"
+    "apply": "套用版面",
+    "title": "已儲存的視窗配置",
+    "close": "關閉",
+    "name": "配置名稱",
+    "save": "儲存目前視窗",
+    "delete": "刪除",
+    "empty": "尚未有已儲存的配置。",
+    "saved": "配置已儲存。",
+    "removed": "配置已刪除。",
+    "duplicate": "已存在相同名稱的配置。",
+    "limit": "最多可儲存 {{count}} 個配置。",
+    "noWindows": "請至少開啟一個視窗再儲存。",
+    "unavailable": "已儲存的應用程式均無法使用。",
+    "storageError": "無法在此裝置儲存此配置。",
+    "restore": "還原 {{name}}",
+    "remove": "刪除 {{name}}"
   },
   "monitor": {
     "resourceUsageLabel": "系統資源使用情況",

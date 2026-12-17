@@ -241,7 +241,22 @@
     "right": "Mitad derecha",
     "other": "Otra ventana",
     "none": "Ninguna",
-    "apply": "Aplicar distribución"
+    "apply": "Aplicar distribución",
+    "title": "Distribuciones de ventanas guardadas",
+    "close": "Cerrar",
+    "name": "Nombre de la distribución",
+    "save": "Guardar ventanas actuales",
+    "delete": "Eliminar",
+    "empty": "Todavía no hay distribuciones guardadas.",
+    "saved": "Distribución guardada.",
+    "removed": "Distribución eliminada.",
+    "duplicate": "Ya existe una distribución con este nombre.",
+    "limit": "Puedes guardar hasta {{count}} distribuciones.",
+    "noWindows": "Abre al menos una ventana antes de guardar.",
+    "unavailable": "Ninguna de las aplicaciones guardadas está disponible.",
+    "storageError": "No se pudo guardar esta distribución en este dispositivo.",
+    "restore": "Restaurar {{name}}",
+    "remove": "Eliminar {{name}}"
   },
   "monitor": {
     "resourceUsageLabel": "Uso de recursos del sistema",
