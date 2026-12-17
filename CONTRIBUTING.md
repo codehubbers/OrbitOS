@@ -35,10 +35,12 @@ Create a branch from `main` named after the change, for example
 - **API routes** go in `src/pages/api/`, return consistent JSON errors, and use
   the middleware in `src/middleware/` for validation, rate limiting and
   permissions.
-- **New apps:** follow [Adding a new app](README.md#adding-a-new-app). App
-  icons are generated: add a palette, a glyph and a name in
-  `scripts/generate-app-icons.js` and run `node scripts/generate-app-icons.js`.
-  Don't hand-draw SVGs (see `public/icons/apps/README.md`).
+- **New apps:** follow [Adding a new app](README.md#adding-a-new-app). For
+  detailed guidance, see the **[App SDK Documentation](docs/APP_SDK.md)** and use
+  the starter templates in `templates/app-template/`. App icons are generated:
+  add a palette, a glyph and a name in `scripts/generate-app-icons.js` and run
+  `node scripts/generate-app-icons.js`. Don't hand-draw SVGs (see
+  `public/icons/apps/README.md`).
 - **Text in the UI** goes through i18n: add every new key to all files in
   `src/locales/` (a test checks they all have the same keys).
 - **Tests:** add or update tests in `tests/` for the behaviour you change.
