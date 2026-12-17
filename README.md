@@ -10,6 +10,8 @@ codebase, with MongoDB for storage and Socket.io for real-time features.
 
 Live site: https://orbitos.codehubbers.com
 
+![OrbitOS desktop demo](docs/assets/orbitos-demo.gif)
+
 ## Quick start in 3 commands
 
 You need [Docker](https://docs.docker.com/get-docker/) with the Compose plugin.
