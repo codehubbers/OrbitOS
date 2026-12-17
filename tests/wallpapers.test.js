@@ -132,6 +132,9 @@ describe('wallpaper migration and canonical defaults (#237)', () => {
     expect(bySource['/backgrounds/:path*.webp']).toEqual([
       { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
     ]);
+    expect(bySource['/backgrounds/:path*']).toEqual([
+      { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+    ]);
     expect(bySource['/icons/:path*']).toEqual([
       { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
     ]);

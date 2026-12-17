@@ -17,7 +17,7 @@ const SettingsContext = createContext();
 export function SettingsProvider({ children }) {
   const { user } = useAuth();
   const [wallpaper, setWallpaper] = useState(CANONICAL_DEFAULT_WALLPAPER);
-  const migratedServerRef = useRef(false);
+  const migratedKeyRef = useRef(null);
 
   useEffect(() => {
     const rawSaved = localStorage.getItem('orbitos_wallpaper');
@@ -45,17 +45,28 @@ export function SettingsProvider({ children }) {
       setWallpaper(migratedServer);
     }
 
-    if (migratedServer !== serverRaw && !migratedServerRef.current) {
-      migratedServerRef.current = true;
+    const migrationKey = `${user?.id || user?._id || ''}:${serverRaw}`;
+    if (
+      migratedServer !== serverRaw &&
+      migratedKeyRef.current !== migrationKey
+    ) {
+      migratedKeyRef.current = migrationKey;
       fetch('/api/users/preferences', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ preferences: { wallpaper: migratedServer } }),
-      }).catch((error) => {
-        console.error('Failed to persist migrated wallpaper:', error);
-      });
+      })
+        .then((res) => {
+          if (!res.ok) {
+            migratedKeyRef.current = null;
+          }
+        })
+        .catch((error) => {
+          migratedKeyRef.current = null;
+          console.error('Failed to persist migrated wallpaper:', error);
+        });
     }
-  }, [user?.preferences?.wallpaper]);
+  }, [user?.id, user?._id, user?.preferences?.wallpaper]);
 
   const changeWallpaper = async (newWallpaper) => {
     const normalized = migrateWallpaperPath(newWallpaper);

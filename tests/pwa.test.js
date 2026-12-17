@@ -96,13 +96,14 @@ describe('bundleUrlsFrom', () => {
 });
 
 describe('pruneLegacyWallpapers', () => {
-  it('deletes only the legacy JPG wallpaper keys from orbitos-assets', async () => {
-    const deleted = [];
+  it('deletes only the legacy JPG wallpaper keys from orbitos-assets and keeps other assets', async () => {
+    const cachedKeys = new Set([
+      ...LEGACY_WALLPAPER_URLS,
+      '/backgrounds/orbit-default.webp',
+      '/icons/apps/notes.svg',
+    ]);
     const mockCache = {
-      delete: jest.fn(async (key) => {
-        deleted.push(key);
-        return true;
-      }),
+      delete: jest.fn(async (key) => cachedKeys.delete(key)),
     };
     global.caches = {
       open: jest.fn(async () => mockCache),
@@ -111,7 +112,11 @@ describe('pruneLegacyWallpapers', () => {
     try {
       await pruneLegacyWallpapers();
       expect(global.caches.open).toHaveBeenCalledWith('orbitos-assets');
-      expect(deleted).toEqual(LEGACY_WALLPAPER_URLS);
+      for (const legacyUrl of LEGACY_WALLPAPER_URLS) {
+        expect(cachedKeys.has(legacyUrl)).toBe(false);
+      }
+      expect(cachedKeys.has('/backgrounds/orbit-default.webp')).toBe(true);
+      expect(cachedKeys.has('/icons/apps/notes.svg')).toBe(true);
     } finally {
       delete global.caches;
     }
