@@ -5,6 +5,7 @@ import User from '../../../models/User';
 import { body } from 'express-validator';
 import { withValidation } from '../../../middleware/withValidation';
 import { sanitizeLayout } from '../../../lib/desktopLayout';
+import { migrateWallpaperPath } from '../../../lib/wallpapers';
 
 const rules = [
   body('preferences')
@@ -65,6 +66,10 @@ async function handler(req, res) {
           .json({ error: 'desktopIcons must be an object' });
       }
       setOps['preferences.desktopIcons'] = layout;
+      continue;
+    }
+    if (key === 'wallpaper') {
+      setOps['preferences.wallpaper'] = migrateWallpaperPath(value);
       continue;
     }
     setOps[`preferences.${key}`] = value;
