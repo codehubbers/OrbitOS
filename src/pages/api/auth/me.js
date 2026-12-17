@@ -1,5 +1,6 @@
 import dbConnect from '../../../lib/mongodb';
 import { hasLocalAdminSession, verifyToken } from '../../../lib/auth';
+import { migrateWallpaperPath } from '../../../lib/wallpapers';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -17,6 +18,17 @@ export default async function handler(req, res) {
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
 
+    const preferences = user.preferences
+      ? {
+          ...(typeof user.preferences.toObject === 'function'
+            ? user.preferences.toObject()
+            : user.preferences),
+          ...(user.preferences.wallpaper
+            ? { wallpaper: migrateWallpaperPath(user.preferences.wallpaper) }
+            : {}),
+        }
+      : user.preferences;
+
     res.json({
       user: {
         id: user._id,
@@ -27,7 +39,7 @@ export default async function handler(req, res) {
         roles: user.roles,
         permissions: user.permissions,
         createdAt: user.createdAt,
-        preferences: user.preferences,
+        preferences,
         installedApps: user.installedApps || [],
       },
     });

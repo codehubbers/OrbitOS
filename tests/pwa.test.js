@@ -18,6 +18,8 @@ const {
   strategyFor,
   bundleUrlsFrom,
   PRECACHE_URLS,
+  LEGACY_WALLPAPER_URLS,
+  pruneLegacyWallpapers,
 } = require('../public/sw.js');
 
 const ORIGIN = 'https://orbitos.example';
@@ -63,7 +65,7 @@ describe('service worker routing', () => {
       strategyFor(req('/_next/static/chunks/main-abc123.js'), ORIGIN),
     ).toBe('static');
     expect(strategyFor(req('/icons/apps/notes.svg'), ORIGIN)).toBe('asset');
-    expect(strategyFor(req('/backgrounds/orbit-default.jpg'), ORIGIN)).toBe(
+    expect(strategyFor(req('/backgrounds/orbit-default.webp'), ORIGIN)).toBe(
       'asset',
     );
     expect(strategyFor(req('/site.webmanifest'), ORIGIN)).toBe('asset');
@@ -90,6 +92,34 @@ describe('bundleUrlsFrom', () => {
       '/_next/static/css/a1.css',
       '/_next/static/chunks/main-b2.js',
     ]);
+  });
+});
+
+describe('pruneLegacyWallpapers', () => {
+  it('deletes only the legacy JPG wallpaper keys from orbitos-assets and keeps other assets', async () => {
+    const cachedKeys = new Set([
+      ...LEGACY_WALLPAPER_URLS,
+      '/backgrounds/orbit-default.webp',
+      '/icons/apps/notes.svg',
+    ]);
+    const mockCache = {
+      delete: jest.fn(async (key) => cachedKeys.delete(key)),
+    };
+    global.caches = {
+      open: jest.fn(async () => mockCache),
+    };
+
+    try {
+      await pruneLegacyWallpapers();
+      expect(global.caches.open).toHaveBeenCalledWith('orbitos-assets');
+      for (const legacyUrl of LEGACY_WALLPAPER_URLS) {
+        expect(cachedKeys.has(legacyUrl)).toBe(false);
+      }
+      expect(cachedKeys.has('/backgrounds/orbit-default.webp')).toBe(true);
+      expect(cachedKeys.has('/icons/apps/notes.svg')).toBe(true);
+    } finally {
+      delete global.caches;
+    }
   });
 });
 

@@ -76,7 +76,7 @@ export const getLocalAdminUser = () => ({
   },
   preferences: {
     theme: 'light',
-    wallpaper: '/backgrounds/orbit-default.jpg',
+    wallpaper: '/backgrounds/orbit-default.webp',
     notifications: true,
     weather: { unit: 'C' },
   },

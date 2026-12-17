@@ -45,6 +45,18 @@ const PRECACHE_URLS = [
 
 const ASSET_PREFIXES = ['/icons/', '/backgrounds/', '/sounds/'];
 const ASSET_FILES = ['/site.webmanifest', '/favicon.ico', '/apple-touch-icon.png'];
+const LEGACY_WALLPAPER_URLS = [
+  '/backgrounds/orbit-default.jpg',
+  '/backgrounds/orbitos-default.jpg',
+  '/backgrounds/orbit-default1.jpg',
+];
+
+async function pruneLegacyWallpapers() {
+  const cache = await caches.open(ASSET_CACHE);
+  await Promise.all(
+    LEGACY_WALLPAPER_URLS.map((url) => cache.delete(url).catch(() => false)),
+  );
+}
 
 // Pages whose JS/CSS bundles are cached at install time, so they still
 // hydrate (and their buttons work) when first opened offline.
@@ -174,6 +186,7 @@ if (
               .map((key) => caches.delete(key)),
           ),
         )
+        .then(() => pruneLegacyWallpapers())
         .then(() => self.clients.claim()),
     );
   });
@@ -195,5 +208,11 @@ if (
 
 // Exposed for the Jest tests only; ignored by the browser.
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { strategyFor, bundleUrlsFrom, PRECACHE_URLS };
+  module.exports = {
+    strategyFor,
+    bundleUrlsFrom,
+    PRECACHE_URLS,
+    LEGACY_WALLPAPER_URLS,
+    pruneLegacyWallpapers,
+  };
 }

@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema({
   },
   preferences: {
     theme: { type: String, default: 'light' },
-    wallpaper: { type: String, default: '/backgrounds/orbitos-default.jpg' },
+    wallpaper: { type: String, default: '/backgrounds/orbit-default.webp' },
     notifications: { type: Boolean, default: true },
     sound: {
       startupSound: { type: Boolean, default: false },
