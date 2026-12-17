@@ -109,6 +109,38 @@
         border-radius: 4px;
       }
 
+      .skip-link {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .skip-link:focus,
+      .skip-link:focus-visible {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 1000;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 10px 16px;
+        overflow: visible;
+        clip-path: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 6px 20px rgba(20, 12, 42, 0.25);
+      }
+
       .container {
         width: 100%;
         max-width: 1040px;
@@ -329,6 +361,16 @@
       }
 
       @media (max-width: 600px) {
+        .nav {
+          margin-bottom: 28px;
+        }
+
+        .nav-links {
+          width: 100%;
+          gap: 10px 14px;
+          font-size: 0.9rem;
+        }
+
         .hero {
           padding: 28px 20px;
         }
@@ -336,9 +378,10 @@
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="container">
       <header class="nav">
-        <a class="brand" href="#">OrbitOS</a>
+        <a class="brand" href="#hero">OrbitOS</a>
         <nav class="nav-links" aria-label="Primary">
           <a href="#preview">Screenshots</a>
           <a href="#features">Features</a>
@@ -349,8 +392,8 @@
         </nav>
       </header>
 
-      <main>
-        <section class="hero">
+      <main id="main-content" tabindex="-1">
+        <section id="hero" class="hero">
           <span class="badge">Open-source Web OS · GPLv3</span>
           <h1>A collaborative desktop OS in your browser.</h1>
           <p class="lead">
