@@ -335,5 +335,39 @@
       "lost": "撞上小行星。按空格键尝试新星区。",
       "best": "最佳 {{seconds}} 秒"
     }
+  },
+  "monitor": {
+    "resourceUsageLabel": "系统资源使用情况",
+    "cpuUsage": "CPU 使用率",
+    "ramUsage": "内存使用量",
+    "storageUsed": "已用存储",
+    "runningProcesses": "正在运行的进程",
+    "processCountOne": "{{count}} 个进程",
+    "processCountOther": "{{count}} 个进程",
+    "columns": {
+      "app": "应用",
+      "pid": "PID",
+      "actions": "操作"
+    },
+    "close": "关闭",
+    "closeApp": "关闭 {{name}}",
+    "noRunningApps": "当前没有正在运行的应用。",
+    "systemDateTime": "系统日期和时间"
+  },
+  "browser": {
+    "back": "后退",
+    "forward": "前进",
+    "reload": "重新加载",
+    "home": "主页",
+    "addressLabel": "地址",
+    "addressPlaceholder": "输入网址或搜索维基百科",
+    "go": "前往",
+    "openInNewTab": "在新标签页中打开",
+    "invalidScheme": "只能打开 http:// 和 https:// 地址。",
+    "startPage": "起始页",
+    "startPageDescription": "页面会在 OrbitOS 内打开。部分网站（如 Google、GitHub 和 YouTube）不允许这样做，这类网站会提供在新标签页中打开的按钮。",
+    "blockedTitle": "无法在此处显示 {{host}}",
+    "blockedDescription": "该网站禁止浏览器将其嵌入其他网站中显示。",
+    "openHostInNewTab": "在新标签页中打开 {{host}}"
   }
 }
