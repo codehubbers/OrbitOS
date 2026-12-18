@@ -3,6 +3,7 @@
  */
 
 import React, { memo } from 'react';
+import SnapLayoutPicker from './SnapLayoutPicker';
 
 // Visible keyboard focus for the title-bar controls (#81). `outline-current`
 // follows the active theme's title-bar text colour, so the ring stays
@@ -12,6 +13,7 @@ const focusRing =
 
 const WindowTitleBar = ({
   app,
+  snapPicker,
   theme,
   isMaximized,
   onMouseDown,
@@ -36,6 +38,7 @@ const WindowTitleBar = ({
         {app.name}
       </span>
       <div className="flex items-center gap-1">
+        {snapPicker && <SnapLayoutPicker theme={theme} {...snapPicker} />}
         <button
           onClick={(e) => {
             e.stopPropagation();

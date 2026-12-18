@@ -1,21 +1,32 @@
 import { Server } from 'socket.io';
-import * as cookie from 'cookie';
-import Delta from 'quill-delta';
+import { parse as parseCookies } from 'cookie';
 import dbConnect from '../../../lib/mongodb';
 import { verifyToken } from '../../../lib/auth';
 import Document from '../../../models/Document';
+import Delta from 'quill-delta';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
-// Owner can do anything; collaborators need 'edit' to change the text.
-export function canAccess(doc, userId, wantEdit = false) {
-  if (!doc) return false;
-  const uid = String(userId);
-  if (String(doc.owner) === uid) return true;
-  const entry = doc.collaborators?.find((c) => String(c.user) === uid);
-  if (!entry) return false;
-  return wantEdit ? entry.permission === 'edit' : true;
-}
+    io.use(async (socket, next) => {
+      try {
+        await dbConnect();
+        const cookies = parseCookies(socket.handshake.headers?.cookie || '');
+        const headers = { ...socket.handshake.headers };
+        const authToken = socket.handshake.auth?.token;
+        if (authToken) {
+          headers.authorization = `Bearer ${authToken}`;
+        }
+        const user = await verifyToken({
+          headers,
+          cookies,
+          socket: { remoteAddress: socket.handshake.address },
+        });
+        socket.userId = user._id || user.id;
+        next();
+      } catch (error) {
+        next(new Error('Unauthorized'));
+      }
+    });
 
 async function authenticate(socket, next) {
   try {
@@ -49,10 +60,11 @@ function onConnection(socket) {
       const doc = await loadDoc(documentId, socket.userId, false);
       if (!doc) return socket.emit('document-error', 'Document not found');
 
-      socket.join(documentId);
-      socket.to(documentId).emit('user-joined', {
-        userId: socket.userId,
-        timestamp: new Date(),
+        // Send current document state
+        const document = await Document.findById(documentId);
+        if (document) {
+          socket.emit('document-state', document.content);
+        }
       });
       socket.emit('document-state', {
         content: doc.content,
@@ -63,10 +75,14 @@ function onConnection(socket) {
     }
   });
 
-  socket.on('document-change', async (data) => {
-    try {
-      const { documentId, delta } = data || {};
-      if (!socket.rooms.has(documentId)) return;
+      // Handle document changes with Operational Transform
+      socket.on('document-change', async (data) => {
+        const { documentId, delta, version } = data;
+
+        const document = await Document.findById(documentId);
+        if (!document) return;
+        const currentDelta = new Delta(document.content);
+        const incomingDelta = new Delta(delta);
 
       const doc = await loadDoc(documentId, socket.userId, true);
       if (!doc) return socket.emit('document-error', 'No edit permission');

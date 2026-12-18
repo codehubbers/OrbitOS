@@ -11,20 +11,10 @@ import BaseResizeStrategy from './BaseResizeStrategy';
  */
 export class TopLeftResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaX, deltaY, currentSize, currentPosition, minSize, maxSize } =
-      params;
-
-    const newSize = {
-      width: currentSize.width - deltaX,
-      height: currentSize.height - deltaY,
-    };
-
-    const newPosition = {
-      x: currentPosition.x + deltaX,
-      y: currentPosition.y + deltaY,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, {
+      horizontal: 'left',
+      vertical: 'top',
+    });
   }
 }
 
@@ -33,20 +23,10 @@ export class TopLeftResizeStrategy extends BaseResizeStrategy {
  */
 export class TopRightResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaX, deltaY, currentSize, currentPosition, minSize, maxSize } =
-      params;
-
-    const newSize = {
-      width: currentSize.width + deltaX,
-      height: currentSize.height - deltaY,
-    };
-
-    const newPosition = {
-      x: currentPosition.x,
-      y: currentPosition.y + deltaY,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, {
+      horizontal: 'right',
+      vertical: 'top',
+    });
   }
 }
 
@@ -55,20 +35,10 @@ export class TopRightResizeStrategy extends BaseResizeStrategy {
  */
 export class BottomLeftResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaX, deltaY, currentSize, currentPosition, minSize, maxSize } =
-      params;
-
-    const newSize = {
-      width: currentSize.width - deltaX,
-      height: currentSize.height + deltaY,
-    };
-
-    const newPosition = {
-      x: currentPosition.x + deltaX,
-      y: currentPosition.y,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, {
+      horizontal: 'left',
+      vertical: 'bottom',
+    });
   }
 }
 
@@ -77,19 +47,9 @@ export class BottomLeftResizeStrategy extends BaseResizeStrategy {
  */
 export class BottomRightResizeStrategy extends BaseResizeStrategy {
   calculate(params) {
-    const { deltaX, deltaY, currentSize, currentPosition, minSize, maxSize } =
-      params;
-
-    const newSize = {
-      width: currentSize.width + deltaX,
-      height: currentSize.height + deltaY,
-    };
-
-    const newPosition = {
-      x: currentPosition.x,
-      y: currentPosition.y,
-    };
-
-    return this.constrain(newSize, newPosition, minSize, maxSize);
+    return this.resizeFromEdges(params, {
+      horizontal: 'right',
+      vertical: 'bottom',
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
+import { useAuth } from '@/context/AuthContext';
 import { useNotification } from '@/system/services/NotificationRegistry';
 import io from 'socket.io-client';
 
@@ -7,6 +8,7 @@ const CollaborationContext = createContext();
 const collaborationReducer = (state, action) => {
   switch (action.type) {
     case 'SET_SOCKET':
+      if (state.socket === action.payload) return state;
       return { ...state, socket: action.payload };
     case 'SET_ACTIVE_USERS':
       return { ...state, activeUsers: action.payload };
@@ -35,14 +37,27 @@ export const CollaborationProvider = ({ children }) => {
     documentContent: null,
     presence: {},
   });
+  const { isAuthenticated } = useAuth();
   const { showNotification } = useNotification();
 
   useEffect(() => {
-    // The login cookie is sent with the handshake, so no token is needed.
-    const socket = io({ path: '/api/socket/io', withCredentials: true });
+    if (!isAuthenticated) {
+      dispatch({ type: 'SET_SOCKET', payload: null });
+      return undefined;
+    }
+
+    // Initialize socket connection using HttpOnly session cookie
+    const socket = io({
+      path: '/api/socket/io',
+      withCredentials: true,
+    });
 
     socket.on('connect', () => {
       dispatch({ type: 'SET_SOCKET', payload: socket });
+    });
+
+    socket.on('disconnect', () => {
+      dispatch({ type: 'SET_SOCKET', payload: null });
     });
 
     socket.on('user-joined', (data) => {
@@ -54,8 +69,11 @@ export const CollaborationProvider = ({ children }) => {
       dispatch({ type: 'UPDATE_PRESENCE', payload: data });
     });
 
-    return () => socket.disconnect();
-  }, [showNotification]);
+    return () => {
+      socket.disconnect();
+      dispatch({ type: 'SET_SOCKET', payload: null });
+    };
+  }, [isAuthenticated, showNotification]);
 
   const joinDocument = (documentId) => {
     if (state.socket) {
