@@ -70,7 +70,9 @@ export default function BrowserApp() {
           className={`px-2 py-1 rounded disabled:opacity-40 ${theme.app.button}`}
           aria-label="Back"
         >
-          ←
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ←
+          </span>
         </button>
         <button
           type="button"
@@ -79,7 +81,9 @@ export default function BrowserApp() {
           className={`px-2 py-1 rounded disabled:opacity-40 ${theme.app.button}`}
           aria-label="Forward"
         >
-          →
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            →
+          </span>
         </button>
         <button
           type="button"
@@ -100,6 +104,7 @@ export default function BrowserApp() {
         </button>
         <input
           type="text"
+          dir="ltr"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           className={`flex-1 px-3 py-1 border rounded ${theme.app.input}`}

@@ -161,6 +161,7 @@ const FileDialog = ({
           <FolderIcon className="h-4 w-4" />
           <input
             type="text"
+            dir="ltr"
             value={currentPath}
             onChange={(e) => setCurrentPath(e.target.value)}
             className={`flex-1 px-2 py-1 rounded border ${theme.app.input} text-sm`}
@@ -170,11 +171,11 @@ const FileDialog = ({
 
         <div className="flex flex-1 overflow-hidden">
           {/* Sidebar */}
-          <div className={`w-48 border-r ${theme.app.border} p-2`}>
+          <div className={`w-48 border-e ${theme.app.border} p-2`}>
             <div className="space-y-1">
               <button
                 onClick={() => handleLocationChange('local')}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded text-left ${
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded text-start ${
                   currentLocation === 'local'
                     ? theme.app.button
                     : theme.app.button_subtle_hover
@@ -186,7 +187,7 @@ const FileDialog = ({
               {authStatus.connected && (
                 <button
                   onClick={() => handleLocationChange('drive')}
-                  className={`w-full flex items-center gap-2 px-3 py-2 rounded text-left ${
+                  className={`w-full flex items-center gap-2 px-3 py-2 rounded text-start ${
                     currentLocation === 'drive'
                       ? theme.app.button
                       : theme.app.button_subtle_hover

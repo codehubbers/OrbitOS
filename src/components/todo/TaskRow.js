@@ -158,7 +158,7 @@ export default function TaskRow({
           aria-expanded={open}
           aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
           disabled={pending}
-          className="min-w-0 flex-1 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+          className="min-w-0 flex-1 rounded text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
         >
           <span
             className={`block truncate ${task.done ? `line-through ${theme.text_subtle || ''}` : ''}`}

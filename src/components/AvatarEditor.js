@@ -41,29 +41,38 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
       const canvas = canvasRef.current;
       const ctx = canvas.getContext('2d');
       const img = new Image();
-      
+
       img.onload = async () => {
         canvas.width = 200;
         canvas.height = 200;
-        
+
         ctx.save();
         ctx.translate(100, 100);
         ctx.rotate((rotation * Math.PI) / 180);
         ctx.scale(scale, scale);
-        ctx.drawImage(img, -crop.width/2, -crop.height/2, crop.width, crop.height);
+        ctx.drawImage(
+          img,
+          -crop.width / 2,
+          -crop.height / 2,
+          crop.width,
+          crop.height,
+        );
         ctx.restore();
-        
+
         const dataURL = canvas.toDataURL('image/jpeg', 0.8);
-        
+
         try {
           await onSave(dataURL);
           showNotification('Avatar updated successfully!', 'success');
         } catch (error) {
-          showNotification('Failed to update avatar. Please try again.', 'error');
+          showNotification(
+            'Failed to update avatar. Please try again.',
+            'error',
+          );
           onClose();
         }
       };
-      
+
       img.src = selectedImage;
     } catch (error) {
       showNotification('Error processing image. Please try again.', 'error');
@@ -94,7 +103,11 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
             <div className="text-center">
               <div className="w-32 h-32 mx-auto mb-4 bg-gray-700 rounded-full flex items-center justify-center">
                 {currentAvatar ? (
-                  <img src={currentAvatar} alt="Current" className="w-full h-full rounded-full object-cover" />
+                  <img
+                    src={currentAvatar}
+                    alt="Current"
+                    className="w-full h-full rounded-full object-cover"
+                  />
                 ) : (
                   <span className="text-4xl text-gray-400">📷</span>
                 )}
@@ -123,7 +136,7 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
                     className="w-full h-full object-cover"
                     style={{
                       transform: `rotate(${rotation}deg) scale(${scale})`,
-                      transformOrigin: 'center'
+                      transformOrigin: 'center',
                     }}
                   />
                 </div>
@@ -131,7 +144,9 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Rotation</label>
+                  <label className="block text-sm text-gray-300 mb-1">
+                    Rotation
+                  </label>
                   <input
                     type="range"
                     min="-180"
@@ -144,7 +159,9 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Scale</label>
+                  <label className="block text-sm text-gray-300 mb-1">
+                    Scale
+                  </label>
                   <input
                     type="range"
                     min="0.5"
@@ -158,7 +175,7 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
                 </div>
               </div>
 
-              <div className="flex space-x-2">
+              <div className="flex gap-x-2">
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   className="flex-1 py-2 px-4 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
