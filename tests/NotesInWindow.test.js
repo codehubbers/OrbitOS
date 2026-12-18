@@ -53,8 +53,7 @@ function createServices() {
   };
 }
 
-function renderNotes() {
-  const services = createServices();
+function renderNotes(services = createServices()) {
   return render(
     <ThemeProvider>
       <EnhancedWindow app={app} {...services}>
@@ -69,6 +68,7 @@ const editor = (container) => container.querySelector('textarea');
 let consoleError;
 
 beforeEach(() => {
+  localStorage.clear();
   global.fetch = jest.fn(() =>
     Promise.resolve({ ok: true, json: () => Promise.resolve({ files: [] }) }),
   );
@@ -129,4 +129,39 @@ it('File › Save sends the latest text, not the text from when the menu was set
   );
   expect(saves).toHaveLength(1);
   expect(JSON.parse(saves[0][1].body).content).toBe('first draft, longer');
+});
+
+it('File › Save As Local downloads the note with the prompted name', async () => {
+  const services = createServices();
+  renderNotes(services);
+  await act(async () => {});
+
+  const originalPrompt = window.prompt;
+  const { createObjectURL, revokeObjectURL } = URL;
+  let download;
+  const click = jest
+    .spyOn(HTMLAnchorElement.prototype, 'click')
+    .mockImplementation(function () {
+      download = this.download;
+    });
+  try {
+    window.prompt = jest.fn(() => 'renamed.txt');
+    URL.createObjectURL = jest.fn(() => 'blob:note');
+    URL.revokeObjectURL = jest.fn();
+
+    const saveAsLocal = services.dropdownService
+      .getDropdowns()
+      .find((d) => d.label === 'File')
+      .items.find((i) => i.label === 'Save As Local');
+    act(() => saveAsLocal.action());
+
+    expect(download).toBe('renamed.txt');
+  } finally {
+    click.mockRestore();
+    window.prompt = originalPrompt;
+    if (createObjectURL) URL.createObjectURL = createObjectURL;
+    else delete URL.createObjectURL;
+    if (revokeObjectURL) URL.revokeObjectURL = revokeObjectURL;
+    else delete URL.revokeObjectURL;
+  }
 });
