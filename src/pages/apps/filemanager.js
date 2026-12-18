@@ -96,13 +96,14 @@ const FileItem = ({
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}
         <span
+          dir="ltr"
           title={item.name}
           style={{ color: isDirectory ? '#3b82f6' : undefined }}
         >
           {item.name}
           {isDirectory ? '/' : ''}
           {!isGdrive && !isOwner && (
-            <span className="text-xs text-gray-500 ml-2">(Shared)</span>
+            <span className="text-xs text-gray-500 ms-2">(Shared)</span>
           )}
         </span>
       </div>
@@ -509,7 +510,7 @@ export default function FileManagerApp() {
             <li>
               <button
                 onClick={() => setActiveSource('local')}
-                className={`w-full text-left px-2 py-1 rounded ${activeSource === 'local' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
+                className={`w-full text-start px-2 py-1 rounded ${activeSource === 'local' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
               >
                 Local Files
               </button>
@@ -517,7 +518,7 @@ export default function FileManagerApp() {
             <li>
               <button
                 onClick={() => setActiveSource('gdrive')}
-                className={`w-full text-left px-2 py-1 rounded ${activeSource === 'gdrive' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
+                className={`w-full text-start px-2 py-1 rounded ${activeSource === 'gdrive' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
               >
                 Google Drive {!isDriveConnected && '(Not Connected)'}
               </button>

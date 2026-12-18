@@ -53,7 +53,7 @@ function ViewButton({
         onClick={onSelect}
         disabled={disabled}
         aria-current={selected ? 'page' : undefined}
-        className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 ${
+        className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-start text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 ${
           selected
             ? `${theme.toolbar_button_active || ''} font-medium`
             : theme.toolbarButton || ''
@@ -120,7 +120,7 @@ export default function TodoSidebar({
   return (
     <nav
       aria-label={t('todo.navLabel')}
-      className={`flex w-52 shrink-0 flex-col border-r ${theme.toolbar || ''}`}
+      className={`flex w-52 shrink-0 flex-col border-e ${theme.toolbar || ''}`}
     >
       <ul className="space-y-0.5 p-2">
         {renderView(VIEW_INBOX, t('todo.inbox'), ICONS[VIEW_INBOX])}

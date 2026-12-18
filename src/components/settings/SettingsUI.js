@@ -90,11 +90,14 @@ export function SettingRow({
         <span className="flex shrink-0 items-center gap-2">{children}</span>
       )}
       {onClick && !children && (
-        <ChevronRightIcon className={`h-5 w-5 ${p.muted}`} aria-hidden="true" />
+        <ChevronRightIcon
+          className={`h-5 w-5 rtl:rotate-180 ${p.muted}`}
+          aria-hidden="true"
+        />
       )}
     </>
   );
-  const rowClass = `flex w-full items-center gap-4 px-4 py-3.5 text-left transition-shadow ${
+  const rowClass = `flex w-full items-center gap-4 px-4 py-3.5 text-start transition-shadow ${
     highlighted ? p.highlight : ''
   }`;
 

@@ -116,7 +116,7 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
         <div
           role="menu"
           aria-label={t('taskbar.startMenu')}
-          className={`absolute bottom-16 left-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56`}
+          className={`absolute bottom-16 start-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56`}
         >
           {apps.map((app) => (
             <button
@@ -126,7 +126,7 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
                 onAppClick(app);
                 setIsOpen(false);
               }}
-              className={`w-full text-left px-3 py-2 hover:bg-white/10 rounded flex items-center space-x-3 ${theme.text.startMenu} ${focusRing}`}
+              className={`w-full text-start px-3 py-2 hover:bg-white/10 rounded flex items-center gap-x-3 ${theme.text.startMenu} ${focusRing}`}
             >
               <IconDisplay
                 icon={app.icon}
@@ -153,7 +153,7 @@ const OpenAppsTray = ({ openApps, activeApp, onAppClick, theme, dispatch }) => {
     return translated === key ? app.name : translated;
   };
   return (
-    <div className="flex items-center space-x-1">
+    <div className="flex items-center gap-x-1">
       {openApps.map((app) => {
         const isActive = activeApp === app.id && !app.isMinimized;
         const isMinimized = app.isMinimized;
@@ -215,9 +215,9 @@ export default function Taskbar({ onAvatarEdit }) {
     <div
       role="region"
       aria-label={t('taskbar.label')}
-      className="fixed bottom-0 left-0 right-0 h-16 bg-black/30 backdrop-blur-lg border-t border-white/20 flex items-center justify-between px-4 z-50"
+      className="fixed bottom-0 inset-x-0 h-16 bg-black/30 backdrop-blur-lg border-t border-white/20 flex items-center justify-between px-4 z-50"
     >
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center gap-x-2">
         <StartButtonAndMenu
           apps={availableApps}
           onAppClick={openApp}
@@ -232,14 +232,14 @@ export default function Taskbar({ onAvatarEdit }) {
           dispatch={dispatch}
         />
       </div>
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center gap-x-4">
         <MusicMiniPlayer />
         <div className="relative">
           <motion.button
             onMouseEnter={() => setShowUserTooltip(true)}
             onMouseLeave={() => setShowUserTooltip(false)}
             onClick={() => setShowUserProfile(true)}
-            className={`flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors ${focusRing}`}
+            className={`flex items-center gap-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors ${focusRing}`}
             whileHover={{ scale: 1.05 }}
             title={t('taskbar.signedInAs', {
               name: user?.displayName || user?.username,
@@ -274,7 +274,7 @@ export default function Taskbar({ onAvatarEdit }) {
         {/* Window Management Buttons */}
         <motion.button
           onClick={() => setShowWindowGroupManager(true)}
-          className={`flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors ${focusRing}`}
+          className={`flex items-center gap-x-2 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors ${focusRing}`}
           whileHover={{ scale: 1.05 }}
           title={t('taskbar.windowGroupManager')}
           aria-label={t('taskbar.windowGroupManager')}

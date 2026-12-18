@@ -278,7 +278,7 @@ export default function TaskbarClock() {
         aria-expanded={open}
         whileHover={{ scale: 1.05 }}
       >
-        <div className="text-right">
+        <div className="text-end">
           <div>{time || ''}</div>
           <div className="text-xs opacity-80">{date || ''}</div>
         </div>
@@ -289,7 +289,7 @@ export default function TaskbarClock() {
           role="dialog"
           aria-label={t('calendar.title')}
           data-testid="clock-calendar"
-          className="absolute bottom-16 right-0 space-y-2"
+          className="absolute bottom-16 end-0 space-y-2"
         >
           <motion.div
             initial={{ opacity: 0, y: 10 }}

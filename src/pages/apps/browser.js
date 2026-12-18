@@ -100,6 +100,7 @@ export default function BrowserApp() {
         </button>
         <input
           type="text"
+          dir="ltr"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           className={`flex-1 px-3 py-1 border rounded ${theme.app.input}`}

@@ -513,7 +513,7 @@ export default function PhotosApp() {
           <h2 className="text-lg font-semibold">
             Photos
             {files.length > 0 && (
-              <span className={`ml-2 text-sm ${theme.app.text_subtle}`}>
+              <span className={`ms-2 text-sm ${theme.app.text_subtle}`}>
                 {files.length}
               </span>
             )}

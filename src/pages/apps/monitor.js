@@ -81,19 +81,22 @@ export default function Monitor() {
           <div
             className={`overflow-hidden rounded-xl border shadow-sm ${theme.app.table}`}
           >
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className={theme.app.tableHeader}>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-start font-semibold"
+                  >
                     App
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    PID
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-right font-semibold"
+                    className="px-4 py-3 text-start font-semibold"
                   >
+                    PID
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-end font-semibold">
                     Actions
                   </th>
                 </tr>
@@ -107,7 +110,7 @@ export default function Monitor() {
                   >
                     <td className="px-4 py-3 font-medium">{app.name}</td>
                     <td className="px-4 py-3 tabular-nums">{app.processId}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-end">
                       <button
                         type="button"
                         onClick={() =>

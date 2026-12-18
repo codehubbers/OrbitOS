@@ -404,7 +404,7 @@ function EventChip({ event, onOpen, timeLabel, tabIndex, compact = false }) {
         onOpen(event);
       }}
       onKeyDown={(e) => e.stopPropagation()}
-      className={`block w-full truncate rounded px-1.5 text-left text-white ${
+      className={`block w-full truncate rounded px-1.5 text-start text-white ${
         compact ? 'text-[11px] leading-4' : 'py-1 text-sm'
       } ${COLOR_CLASSES[event.color] || COLOR_CLASSES.blue} hover:brightness-110 ${focusRing}`}
       title={`${timeLabel(event)} ${event.title}`}
@@ -513,7 +513,7 @@ function MonthView({
                   }`}
                   onClick={() => setCursor(day)}
                   onDoubleClick={() => onNew(day)}
-                  className={`min-h-0 overflow-hidden border-r p-1 ${subtleBorder} ${
+                  className={`min-h-0 overflow-hidden border-e p-1 ${subtleBorder} ${
                     inMonth ? '' : 'opacity-50'
                   } ${isCursor ? 'bg-blue-500/10' : ''} ${focusRing}`}
                 >
@@ -547,7 +547,7 @@ function MonthView({
                           onShowDay(day);
                         }}
                         onKeyDown={(e) => e.stopPropagation()}
-                        className={`w-full rounded px-1 text-left text-[11px] ${theme.app.button_subtle_hover} ${focusRing}`}
+                        className={`w-full rounded px-1 text-start text-[11px] ${theme.app.button_subtle_hover} ${focusRing}`}
                       >
                         {t('calendar.more', { count: hidden })}
                       </button>
@@ -581,7 +581,7 @@ function DayColumn({
       aria-label={new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(
         day,
       )}
-      className={`flex min-h-0 flex-col border-r p-2 ${subtleBorder}`}
+      className={`flex min-h-0 flex-col border-e p-2 ${subtleBorder}`}
     >
       <div className="mb-2 flex items-center justify-between gap-1">
         {onShowDay ? (

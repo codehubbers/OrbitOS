@@ -399,9 +399,9 @@ export default function AppStoreApp() {
               placeholder="Search apps..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full px-4 py-3 pl-12 rounded-lg ${theme.app.table} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              className={`w-full px-4 py-3 ps-12 rounded-lg ${theme.app.table} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
             />
-            <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-xl">
+            <div className="absolute start-4 top-1/2 transform -translate-y-1/2 text-xl">
               🔍
             </div>
           </div>

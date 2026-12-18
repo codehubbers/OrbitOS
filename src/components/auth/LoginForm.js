@@ -124,7 +124,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
         <div className="mb-8 text-center">
           <button
             onClick={onBack}
-            className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--auth-field-border)] bg-[color:var(--auth-card-surface)] text-[color:var(--auth-heading)] transition hover:brightness-125"
+            className="absolute start-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--auth-field-border)] bg-[color:var(--auth-card-surface)] text-[color:var(--auth-heading)] transition hover:brightness-125 rtl:rotate-180"
           >
             ←
           </button>
@@ -193,7 +193,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                     background: form.fieldBackground,
                     color: form.fieldText,
                   }}
-                  className={`${inputClass(errors.password && 'error')} pr-10`}
+                  className={`${inputClass(errors.password && 'error')} pe-10`}
                   placeholder="Enter your password"
                 />
 
@@ -203,7 +203,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
                   aria-pressed={showPassword}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
+                  className="absolute end-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
                 >
                   {showPassword ? (
                     <Eye size={18} strokeWidth={2} aria-hidden="true" />
@@ -237,7 +237,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 className="h-4 w-4 rounded border-[color:var(--auth-field-border)] accent-[color:var(--auth-heading)] focus:ring-2 focus:ring-[color:var(--auth-field-border)]"
                 style={{ background: form.fieldBackground }}
               />
-              <span className="ml-2 text-sm text-[color:var(--auth-muted)]">
+              <span className="ms-2 text-sm text-[color:var(--auth-muted)]">
                 Remember me
               </span>
             </label>
@@ -276,7 +276,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
           >
             {isLoading ? (
               <div className="flex items-center justify-center">
-                <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <div className="me-2 h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Signing in...
               </div>
             ) : (

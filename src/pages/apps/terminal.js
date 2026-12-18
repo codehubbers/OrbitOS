@@ -341,6 +341,7 @@ export default function Terminal() {
 
   return (
     <div
+      dir="ltr"
       className={`flex h-full flex-col ${appTheme.bg} font-mono text-sm`}
       onClick={handleTerminalClick}
     >
