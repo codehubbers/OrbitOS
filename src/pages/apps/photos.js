@@ -251,7 +251,10 @@ function Viewer({
           onClick={close}
           aria-label="Back to gallery"
         >
-          ← Gallery
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ←
+          </span>{' '}
+          Gallery
         </button>
         <span
           className={`flex-1 min-w-0 px-2 text-sm truncate ${theme.app.text_subtle}`}

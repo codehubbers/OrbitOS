@@ -423,7 +423,7 @@ function MonthView({
   onShowDay,
   timeLabel,
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const { theme } = useTheme();
   const gridRef = useRef(null);
   const keyboardMoved = useRef(false);
@@ -445,9 +445,10 @@ function MonthView({
   }, [cursor]);
 
   const onKeyDown = (e) => {
+    const horizontalStep = dir === 'rtl' ? -1 : 1;
     const moves = {
-      ArrowLeft: () => addDays(cursor, -1),
-      ArrowRight: () => addDays(cursor, 1),
+      ArrowLeft: () => addDays(cursor, -horizontalStep),
+      ArrowRight: () => addDays(cursor, horizontalStep),
       ArrowUp: () => addDays(cursor, -7),
       ArrowDown: () => addDays(cursor, 7),
       Home: () => startOfWeek(cursor),
@@ -572,7 +573,7 @@ function DayColumn({
   timeLabel,
   heading,
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const { theme } = useTheme();
   const dayEvents = eventsOnDay(events, day);
   const isToday = isSameDay(day, new Date());
@@ -624,7 +625,7 @@ function DayColumn({
 
 export default function Calendar() {
   const { theme } = useTheme();
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const [view, setView] = useState('month');
   const [cursor, setCursor] = useState(() => startOfDay(new Date()));
   const [events, setEvents] = useState([]);
@@ -853,7 +854,9 @@ export default function Calendar() {
           aria-label={t(stepLabel[0])}
           className={toolbarButton}
         >
-          <span aria-hidden="true">‹</span>
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ‹
+          </span>
         </button>
         <button
           type="button"
@@ -861,7 +864,9 @@ export default function Calendar() {
           aria-label={t(stepLabel[1])}
           className={toolbarButton}
         >
-          <span aria-hidden="true">›</span>
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ›
+          </span>
         </button>
         <h2
           className="flex-1 truncate text-base font-semibold"

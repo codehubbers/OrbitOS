@@ -11,7 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 let mockAuthUser = null;
 let mockIncludeRtlLocale = false;
@@ -111,6 +111,12 @@ import BrowserApp from '@/pages/apps/browser';
 import Terminal from '@/pages/apps/terminal';
 import TextEditor from '@/pages/apps/texteditor';
 import Calculator from '@/pages/apps/calculator';
+import { Toggle } from '@/components/settings/SettingsUI';
+import {
+  NotificationProvider,
+  useNotification,
+} from '@/system/services/NotificationRegistry';
+import ThemeRegistry from '@/themes/ThemeRegistry';
 
 describe('RTL direction wiring (#100)', () => {
   beforeEach(() => {
@@ -203,7 +209,7 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
     expect(screen.getByText('untitled.txt')).toHaveAttribute('dir', 'ltr');
   });
 
-  it('keeps Calculator expressions and numeric displays LTR', () => {
+  it('keeps Calculator expressions and numeric displays LTR without forcing placeholder text LTR', () => {
     render(
       <div dir="rtl">
         <I18nProvider>
@@ -212,8 +218,76 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
       </div>,
     );
     const subtext = screen.getByText('Ready for a calculation');
-    expect(subtext).toHaveAttribute('dir', 'ltr');
+    expect(subtext).not.toHaveAttribute('dir', 'ltr');
     expect(subtext.nextElementSibling).toHaveAttribute('dir', 'ltr');
+
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    fireEvent.click(screen.getByRole('button', { name: '+' }));
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    const expr = screen.getByText('1+2');
+    expect(expr).toHaveAttribute('dir', 'ltr');
+  });
+
+  it('mirrors Toggle knob translation and Browser navigation arrows in RTL', () => {
+    const { rerender } = render(
+      <div dir="rtl">
+        <Toggle checked={false} onChange={() => {}} label="Wi-Fi" />
+        <BrowserApp />
+      </div>,
+    );
+
+    const knobOff = screen
+      .getByRole('switch', { name: 'Wi-Fi' })
+      .querySelector('span');
+    expect(knobOff.className).toContain('rtl:-translate-x-1');
+    expect(
+      screen.getByRole('button', { name: 'Back' }).querySelector('span')
+        .className,
+    ).toContain('rtl:rotate-180');
+    expect(
+      screen.getByRole('button', { name: 'Forward' }).querySelector('span')
+        .className,
+    ).toContain('rtl:rotate-180');
+
+    rerender(
+      <div dir="rtl">
+        <Toggle checked={true} onChange={() => {}} label="Wi-Fi" />
+      </div>,
+    );
+    const knobOn = screen
+      .getByRole('switch', { name: 'Wi-Fi' })
+      .querySelector('span');
+    expect(knobOn.className).toContain('rtl:-translate-x-6');
+  });
+
+  it('uses logical inline-end positioning and RTL-aware animations for toast notifications', () => {
+    const Trigger = () => {
+      const { showNotification } = useNotification();
+      return (
+        <button type="button" onClick={() => showNotification('Saved', 'info')}>
+          Notify
+        </button>
+      );
+    };
+
+    render(
+      <NotificationProvider>
+        <Trigger />
+      </NotificationProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Notify' }));
+    const toastMessage = screen.getByText('Saved');
+    const toastItem = toastMessage.closest('.orbitos-toast-enter');
+    expect(toastItem).not.toBeNull();
+    expect(toastItem.parentElement.style.insetInlineEnd).toBe('24px');
+
+    ThemeRegistry.injectCSS();
+    const styleEl = document.getElementById('orbitos-theme-registry-styles');
+    expect(styleEl.textContent).toContain("[dir='rtl'] .orbitos-toast-enter");
+    expect(styleEl.textContent).toContain(
+      "[dir='rtl'] .orbitos-toast-progress",
+    );
   });
 });
 

@@ -337,11 +337,10 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
 
   return (
     <div
-      className={`relative px-8 py-4 rounded-lg ${theme.notification} shadow-lg flex items-center gap-4 overflow-hidden`}
+      className={`relative px-8 py-4 rounded-lg ${theme.notification} shadow-lg flex items-center gap-4 overflow-hidden ${
+        isExiting ? 'orbitos-toast-exit' : 'orbitos-toast-enter'
+      }`}
       style={{
-        animation: isExiting
-          ? 'slideOutToRight 0.3s ease-in'
-          : 'slideInFromRight 0.5s ease-out',
         minWidth: '300px',
         border: `2px solid rgba(59, 130, 246, ${borderOpacity})`,
       }}
@@ -353,9 +352,9 @@ const NotificationItem = ({ notification, theme, onRemove }) => {
       }}
     >
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none orbitos-toast-progress"
         style={{
-          background: `linear-gradient(90deg, rgba(59, 130, 246, 0.5) ${100 - progressPercent}%, transparent ${100 - progressPercent}%)`,
+          '--toast-progress': `${100 - progressPercent}%`,
         }}
       />
       <div className="flex-1 relative z-10 ms-2">
@@ -425,7 +424,7 @@ const NotificationToaster = ({ notifications, onRemove }) => {
       style={{
         position: 'fixed',
         top: '24px',
-        right: '24px',
+        insetInlineEnd: '24px',
         zIndex: 999999,
         display: 'flex',
         flexDirection: 'column',

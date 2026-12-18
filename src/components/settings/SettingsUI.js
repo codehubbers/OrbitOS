@@ -21,7 +21,11 @@ export function Toggle({ checked, onChange, disabled = false, label }) {
         aria-hidden="true"
         className={`inline-block h-4 w-4 rounded-full shadow transition-transform duration-200 motion-reduce:transition-none ${
           p.knob
-        } ${checked ? 'translate-x-6' : 'translate-x-1'}`}
+        } ${
+          checked
+            ? 'translate-x-6 rtl:-translate-x-6'
+            : 'translate-x-1 rtl:-translate-x-1'
+        }`}
       />
     </button>
   );

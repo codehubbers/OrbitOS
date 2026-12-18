@@ -525,14 +525,31 @@ export default function Calculator() {
           className={`${calculatorTheme.display} flex min-h-[88px] shrink-0 flex-col justify-between rounded-2xl p-3 shadow-xl`}
         >
           <div
-            dir="ltr"
-            className={`${calculatorTheme.displaySubtext} min-h-5 truncate text-right text-xs`}
+            className={`${calculatorTheme.displaySubtext} min-h-5 truncate text-xs ${
+              isResultDisplayed
+                ? lastExpression
+                  ? 'text-right'
+                  : 'text-end'
+                : expression
+                  ? 'text-right'
+                  : 'text-end'
+            }`}
           >
-            {isResultDisplayed
-              ? lastExpression
-                ? `${formatExpression(lastExpression)} =`
-                : t('calculator.result')
-              : formatExpression(expression) || t('calculator.ready')}
+            {isResultDisplayed ? (
+              lastExpression ? (
+                <span dir="ltr" className="inline-block">
+                  {`${formatExpression(lastExpression)} =`}
+                </span>
+              ) : (
+                t('calculator.result')
+              )
+            ) : expression ? (
+              <span dir="ltr" className="inline-block">
+                {formatExpression(expression)}
+              </span>
+            ) : (
+              t('calculator.ready')
+            )}
           </div>
 
           <div
@@ -547,7 +564,7 @@ export default function Calculator() {
           {error && (
             <p
               role="alert"
-              className="mt-1 text-right text-xs font-medium text-red-500"
+              className="mt-1 text-end text-xs font-medium text-red-500"
             >
               {error}
             </p>

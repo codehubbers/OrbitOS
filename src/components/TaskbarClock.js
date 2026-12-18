@@ -197,7 +197,9 @@ export default function TaskbarClock() {
             className={`w-8 h-8 rounded ${hover} ${focusRing}`}
             aria-label={t('calendar.previousMonth')}
           >
-            <span aria-hidden="true">‹</span>
+            <span aria-hidden="true" className="inline-block rtl:rotate-180">
+              ‹
+            </span>
           </button>
           <button
             type="button"
@@ -213,7 +215,9 @@ export default function TaskbarClock() {
             className={`w-8 h-8 rounded ${hover} ${focusRing}`}
             aria-label={t('calendar.nextMonth')}
           >
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true" className="inline-block rtl:rotate-180">
+              ›
+            </span>
           </button>
         </div>
         <table className="border-separate" style={{ borderSpacing: 4 }}>
