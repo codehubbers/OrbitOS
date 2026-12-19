@@ -1,7 +1,7 @@
 /**
  * @fileoverview Unit tests for the window resize strategies (#105)
  *
- * Covers BaseResizeStrategy.constrain, the four edge and four corner
+ * Covers the BaseResizeStrategy helpers, the four edge and four corner
  * strategies, and the ResizeStrategies registry that hands them out.
  */
 
@@ -43,75 +43,60 @@ describe('BaseResizeStrategy', () => {
     );
   });
 
-  it('keeps a size and position that are already valid', () => {
-    expect(
-      base.constrain({ width: 500, height: 400 }, { x: 10, y: 20 }, MIN, MAX),
-    ).toEqual({
-      size: { width: 500, height: 400 },
-      position: { x: 10, y: 20 },
+  describe('constrainLeadingAxis', () => {
+    // A left or top edge at 100 with a span of 400, so the far edge is at 500.
+    const lead = (delta, pos = 100, span = 400) =>
+      base.constrainLeadingAxis(pos, span, delta, 200, 1200);
+
+    it('moves the edge and keeps the far edge where it was', () => {
+      expect(lead(50)).toEqual({ pos: 150, span: 350 });
+      expect(lead(-50)).toEqual({ pos: 50, span: 450 });
+    });
+
+    it('stops at the minimum span without moving the far edge', () => {
+      expect(lead(1000)).toEqual({ pos: 300, span: 200 });
+    });
+
+    it('stops at the maximum span without moving the far edge', () => {
+      expect(lead(-5000, 1000)).toEqual({ pos: 200, span: 1200 });
+    });
+
+    it('stops at 0 without moving the far edge', () => {
+      expect(lead(-150)).toEqual({ pos: 0, span: 500 });
+    });
+
+    it('keeps the minimum span when the far edge is closer to 0 than that', () => {
+      expect(lead(0, 0, 100)).toEqual({ pos: 0, span: 200 });
     });
   });
 
-  it('raises a size below the minimum', () => {
-    const { size } = base.constrain(
-      { width: 50, height: 20 },
-      { x: 0, y: 0 },
-      MIN,
-      MAX,
-    );
+  describe('resizeFromEdges', () => {
+    it('changes nothing when no edge is given', () => {
+      expect(base.resizeFromEdges(makeParams())).toEqual({
+        size: { width: 400, height: 300 },
+        position: { x: 100, y: 100 },
+      });
+    });
 
-    expect(size).toEqual({ width: 200, height: 150 });
-  });
+    it('treats a missing delta as 0', () => {
+      const { deltaX, deltaY, ...params } = makeParams();
 
-  it('lowers a size above the maximum', () => {
-    const { size } = base.constrain(
-      { width: 5000, height: 3000 },
-      { x: 0, y: 0 },
-      MIN,
-      MAX,
-    );
+      expect(
+        base.resizeFromEdges(params, { horizontal: 'left', vertical: 'top' }),
+      ).toEqual({
+        size: { width: 400, height: 300 },
+        position: { x: 100, y: 100 },
+      });
+    });
 
-    expect(size).toEqual({ width: 1200, height: 800 });
-  });
+    it('moves a negative position back to 0 on right and bottom drags', () => {
+      const result = base.resizeFromEdges(
+        makeParams({ currentPosition: { x: -40, y: -10 } }),
+        { horizontal: 'right', vertical: 'bottom' },
+      );
 
-  it('clamps each dimension on its own', () => {
-    const { size } = base.constrain(
-      { width: 5000, height: 20 },
-      { x: 0, y: 0 },
-      MIN,
-      MAX,
-    );
-
-    expect(size).toEqual({ width: 1200, height: 150 });
-  });
-
-  it('keeps sizes exactly on the limits', () => {
-    expect(
-      base.constrain({ width: 200, height: 800 }, { x: 0, y: 0 }, MIN, MAX)
-        .size,
-    ).toEqual({ width: 200, height: 800 });
-  });
-
-  it('moves a negative position back to 0', () => {
-    const { position } = base.constrain(
-      { width: 400, height: 300 },
-      { x: -40, y: -10 },
-      MIN,
-      MAX,
-    );
-
-    expect(position).toEqual({ x: 0, y: 0 });
-  });
-
-  it('does not cap the position on the right or bottom', () => {
-    const { position } = base.constrain(
-      { width: 400, height: 300 },
-      { x: 9000, y: 9000 },
-      MIN,
-      MAX,
-    );
-
-    expect(position).toEqual({ x: 9000, y: 9000 });
+      expect(result.position).toEqual({ x: 0, y: 0 });
+    });
   });
 });
 
@@ -190,6 +175,19 @@ describe('edge strategies', () => {
     expect(new BottomResizeStrategy().calculate(shrink).size.height).toBe(150);
   });
 
+  it('keeps the opposite edge fixed when left or top hit the minimum', () => {
+    const shrink = makeParams({ deltaX: 1000, deltaY: 1000 });
+
+    expect(new LeftResizeStrategy().calculate(shrink)).toEqual({
+      size: { width: 200, height: 300 },
+      position: { x: 300, y: 100 },
+    });
+    expect(new TopResizeStrategy().calculate(shrink)).toEqual({
+      size: { width: 400, height: 150 },
+      position: { x: 100, y: 250 },
+    });
+  });
+
   it('respects the maximum size', () => {
     const grow = makeParams({ deltaX: 5000, deltaY: 5000 });
 
@@ -202,7 +200,10 @@ describe('edge strategies', () => {
       makeParams({ deltaY: -150 }),
     );
 
-    expect(result.position.y).toBe(0);
+    expect(result).toEqual({
+      size: { width: 400, height: 400 },
+      position: { x: 100, y: 0 },
+    });
   });
 
   it('keeps the window on screen when the left edge is dragged past 0', () => {
@@ -210,7 +211,10 @@ describe('edge strategies', () => {
       makeParams({ deltaX: -150 }),
     );
 
-    expect(result.position.x).toBe(0);
+    expect(result).toEqual({
+      size: { width: 500, height: 300 },
+      position: { x: 0, y: 100 },
+    });
   });
 });
 
@@ -259,6 +263,28 @@ describe('corner strategies', () => {
     expect(result).toEqual({
       size: { width: 450, height: 330 },
       position: { x: 50, y: 70 },
+    });
+  });
+
+  it('top-left: keeps the bottom-right corner fixed at the minimum size', () => {
+    const result = new TopLeftResizeStrategy().calculate(
+      makeParams({ deltaX: 1000, deltaY: 1000 }),
+    );
+
+    expect(result).toEqual({
+      size: { width: 200, height: 150 },
+      position: { x: 300, y: 250 },
+    });
+  });
+
+  it('top-left: stops at 0 and keeps the bottom-right corner fixed', () => {
+    const result = new TopLeftResizeStrategy().calculate(
+      makeParams({ deltaX: -500, deltaY: -500 }),
+    );
+
+    expect(result).toEqual({
+      size: { width: 500, height: 400 },
+      position: { x: 0, y: 0 },
     });
   });
 
