@@ -1,90 +1,91 @@
-// src/hooks/useFileOperations.js
 import { useState, useCallback } from 'react';
 
+const DRIVE_API = '/api/files/gdrive';
+
+async function request(url, options, failMessage) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(failMessage);
+  return res.json();
+}
+
+const jsonBody = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
+// Reads and writes files in the user's Google Drive app folder.
 export const useFileOperations = () => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const createFile = useCallback(async (name, content = '', type = 'file') => {
+  const run = useCallback(async (work) => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/files/database', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, content, type }),
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-      throw new Error('Failed to create file');
+      return await work();
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  const updateFile = useCallback(async (id, updates) => {
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/files/database', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, ...updates }),
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-      throw new Error('Failed to update file');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const createFile = useCallback(
+    (name, content = '') =>
+      run(() =>
+        request(
+          DRIVE_API,
+          jsonBody('POST', { name, content }),
+          'Failed to create file',
+        ),
+      ),
+    [run],
+  );
 
-  const deleteFile = useCallback(async (id) => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/api/files/database?id=${id}`, {
-        method: 'DELETE',
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-      throw new Error('Failed to delete file');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const updateFile = useCallback(
+    (id, updates) =>
+      run(() =>
+        request(
+          DRIVE_API,
+          jsonBody('PUT', { id, ...updates }),
+          'Failed to update file',
+        ),
+      ),
+    [run],
+  );
 
-  const getFiles = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/files/database');
-      if (res.ok) {
-        return await res.json();
-      }
-      throw new Error('Failed to get files');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const deleteFile = useCallback(
+    (id) =>
+      run(() =>
+        request(
+          `${DRIVE_API}?id=${encodeURIComponent(id)}`,
+          { method: 'DELETE' },
+          'Failed to delete file',
+        ),
+      ),
+    [run],
+  );
 
-  const downloadFile = useCallback(async (filename) => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/api/files/download?file=${encodeURIComponent(filename)}`);
-      if (res.ok) {
-        return await res.text();
-      }
-      throw new Error('Failed to download file');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const getFiles = useCallback(
+    () => run(() => request(DRIVE_API, undefined, 'Failed to get files')),
+    [run],
+  );
+
+  const getFile = useCallback(
+    (id) =>
+      run(() =>
+        request(
+          `${DRIVE_API}?id=${encodeURIComponent(id)}`,
+          undefined,
+          'Failed to open file',
+        ),
+      ),
+    [run],
+  );
 
   return {
     createFile,
     updateFile,
     deleteFile,
     getFiles,
-    downloadFile,
+    getFile,
     isLoading,
   };
 };

@@ -164,6 +164,12 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
         </p>
       )}
 
+      {!loading && locationStatus === 'idle' && !current && !error && (
+        <p className="py-12 text-center text-sm opacity-70">
+          Search for a city to see the forecast.
+        </p>
+      )}
+
       {(loading || locationStatus === 'locating') && !current && (
         <p className="py-12 text-center text-sm" role="status">
           {locationStatus === 'locating'

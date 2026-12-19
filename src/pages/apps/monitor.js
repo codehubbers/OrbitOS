@@ -3,42 +3,72 @@ import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { getThemePresentation } from '@/themes/themePresentation';
 
-// Fake system stats generator used by the demo monitor.
-function getFakeStats() {
-  return {
-    cpu: (Math.random() * 100).toFixed(1),
-    ram: (Math.random() * 16).toFixed(1),
-    storage: (Math.random() * 512).toFixed(1),
-  };
+const TICK_MS = 1000;
+
+export function formatBytes(bytes) {
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes)) return '—';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let i = 0;
+  while (bytes >= 1024 && i < units.length - 1) {
+    bytes /= 1024;
+    i++;
+  }
+  return `${bytes.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+// A browser can't see real CPU usage, but it can tell how late its own
+// timer fires. If a 1s timer fires 300ms late, the page was busy ~30%.
+export function loadFromDelay(expectedMs, actualMs) {
+  const late = Math.max(0, actualMs - expectedMs);
+  return Math.min(100, (late / expectedMs) * 100);
 }
 
 export default function Monitor() {
   const { theme } = useTheme();
   const monitorPresentation = getThemePresentation(theme.id).monitor;
-  const [stats, setStats] = useState(getFakeStats());
+  const [load, setLoad] = useState(0);
+  const [memory, setMemory] = useState(null);
+  const [storage, setStorage] = useState(null);
   const [dateTime, setDateTime] = useState(new Date());
   const { state, dispatch } = useApp();
   const { openApps } = state;
 
   useEffect(() => {
-    const statsInterval = setInterval(() => {
-      setStats(getFakeStats());
-    }, 1500);
+    let last = performance.now();
 
-    const clockInterval = setInterval(() => {
+    const tick = () => {
+      const now = performance.now();
+      setLoad(loadFromDelay(TICK_MS, now - last));
+      last = now;
       setDateTime(new Date());
-    }, 1000);
-
-    return () => {
-      clearInterval(statsInterval);
-      clearInterval(clockInterval);
+      // Chrome only; other browsers show a dash.
+      setMemory(performance.memory?.usedJSHeapSize ?? null);
     };
+
+    navigator.storage
+      ?.estimate?.()
+      .then((est) => setStorage(est))
+      .catch(() => {});
+
+    const timer = setInterval(tick, TICK_MS);
+    return () => clearInterval(timer);
   }, []);
 
+  const cores =
+    typeof navigator !== 'undefined' && navigator.hardwareConcurrency;
+
   const statCards = [
-    { label: 'CPU Usage', value: `${stats.cpu}%` },
-    { label: 'RAM Usage', value: `${stats.ram} GB` },
-    { label: 'Storage Used', value: `${stats.storage} GB` },
+    {
+      label: 'Page Load',
+      value: `${load.toFixed(0)}%`,
+      hint: cores ? `${cores} CPU cores` : null,
+    },
+    { label: 'JS Memory', value: formatBytes(memory ?? undefined) },
+    {
+      label: 'Site Storage',
+      value: formatBytes(storage?.usage),
+      hint: storage?.quota ? `of ${formatBytes(storage.quota)}` : null,
+    },
   ];
 
   return (
@@ -46,7 +76,7 @@ export default function Monitor() {
       <div className="relative flex flex-col gap-6 p-4">
         <section aria-label="System resource usage">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {statCards.map(({ label, value }) => (
+            {statCards.map(({ label, value, hint }) => (
               <div
                 key={label}
                 className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
@@ -59,6 +89,13 @@ export default function Monitor() {
                 <p className="mt-2 text-2xl font-semibold tabular-nums">
                   {value}
                 </p>
+                {hint && (
+                  <p
+                    className={`mt-1 text-xs ${monitorPresentation.mutedText}`}
+                  >
+                    {hint}
+                  </p>
+                )}
               </div>
             ))}
           </div>

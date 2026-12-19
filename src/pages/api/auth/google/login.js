@@ -1,29 +1,28 @@
-// src/pages/api/auth/google/login.js
-
-import { OAuth2Client } from 'google-auth-library';
-
-function getCallbackUrl(req) {
-  const protocol =
-    req.headers['x-forwarded-proto'] ||
-    (req.connection.encrypted ? 'https' : 'http');
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return `${protocol}://${host}/api/auth/google/callback`;
-}
+import crypto from 'crypto';
+import {
+  OAUTH_STATE_COOKIE,
+  createOAuthClient,
+  isDriveConfigured,
+  sessionCookie,
+} from '../../../../lib/googleDrive';
 
 export default function handler(req, res) {
-  const oauth2Client = new OAuth2Client(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    getCallbackUrl(req),
-  );
-  const scopes = [
-    'https://www.googleapis.com/auth/drive.appdata',
-    'https://www.googleapis.com/auth/userinfo.email',
-  ];
+  if (!isDriveConfigured()) {
+    return res.redirect('/?error=google_not_configured');
+  }
 
-  const url = oauth2Client.generateAuthUrl({
+  // Random value we check again in the callback, so nobody can finish
+  // a sign-in that this browser didn't start.
+  const state = crypto.randomBytes(24).toString('hex');
+  res.setHeader('Set-Cookie', sessionCookie(OAUTH_STATE_COOKIE, state, 600));
+
+  const url = createOAuthClient(req).generateAuthUrl({
     access_type: 'offline',
-    scope: scopes,
+    scope: [
+      'https://www.googleapis.com/auth/drive.appdata',
+      'https://www.googleapis.com/auth/userinfo.email',
+    ],
+    state,
   });
 
   res.redirect(url);

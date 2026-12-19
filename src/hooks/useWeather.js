@@ -107,6 +107,8 @@ export default function useWeather() {
     );
   }, [loadWeather, saveWeatherPreferences]);
 
+  // Only load a place the user already picked. We don't ask for location
+  // on open - the browser prompt pops up before they've done anything.
   useEffect(() => {
     if (initialized.current || authLoading) return;
     initialized.current = true;
@@ -119,8 +121,6 @@ export default function useWeather() {
         latitude: savedWeather.latitude,
         longitude: savedWeather.longitude,
       });
-    } else {
-      requestLocation();
     }
   }, [authLoading]);
 

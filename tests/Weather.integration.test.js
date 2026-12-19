@@ -94,6 +94,12 @@ describe('Weather app', () => {
   it('handles denied location, finds a city, shows five days, and saves °F', async () => {
     render(<Weather />);
 
+    // Nothing should ask for location until the user clicks the button.
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Use my current location' }),
+    );
+
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Location access was denied. Search for a city instead.',
     );

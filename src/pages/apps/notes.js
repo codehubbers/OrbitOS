@@ -211,8 +211,8 @@ const Notes = ({
   useEffect(() => {
     if (!socket) return;
 
-    socket.on('document-state', (content) => {
-      setDocumentState({ content: new Delta(content), version: 0 });
+    socket.on('document-state', ({ content, version }) => {
+      setDocumentState({ content: new Delta(content), version });
     });
 
     socket.on('document-update', ({ delta, version, userId }) => {
