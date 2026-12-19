@@ -1,41 +1,78 @@
 // src/context/SettingsContext.js
 
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import {
+  CANONICAL_DEFAULT_WALLPAPER,
+  DEFAULT_WALLPAPERS,
+  isValidWallpaper,
+  migrateWallpaperPath,
+} from '@/lib/wallpapers';
 
-// A list of your default wallpapers located in /public/backgrounds
-const defaultWallpapers = [
-  '/backgrounds/orbit-default.jpg',
-  '/backgrounds/orbit-default1.jpg',
-];
-
-// A photo from the user's files (set from the Photos app) is also a valid
-// wallpaper: it is served by GET /api/files/[id].
-const USER_PHOTO_WALLPAPER = /^\/api\/files\/[a-f0-9]{24}$/i;
-
-export function isValidWallpaper(value) {
-  return (
-    typeof value === 'string' &&
-    (defaultWallpapers.includes(value) || USER_PHOTO_WALLPAPER.test(value))
-  );
-}
+export { isValidWallpaper };
 
 // Ensure the context is created
 const SettingsContext = createContext();
 
 export function SettingsProvider({ children }) {
-  const [wallpaper, setWallpaper] = useState(defaultWallpapers[0]);
+  const { user } = useAuth();
+  const [wallpaper, setWallpaper] = useState(CANONICAL_DEFAULT_WALLPAPER);
+  const migratedKeyRef = useRef(null);
 
   useEffect(() => {
-    const savedWallpaper = localStorage.getItem('orbitos_wallpaper');
-    if (isValidWallpaper(savedWallpaper)) {
-      setWallpaper(savedWallpaper);
+    const rawSaved = localStorage.getItem('orbitos_wallpaper');
+    const migrated = migrateWallpaperPath(rawSaved);
+    if (isValidWallpaper(migrated)) {
+      if (migrated !== rawSaved) {
+        localStorage.setItem('orbitos_wallpaper', migrated);
+      }
+      setWallpaper(migrated);
     }
   }, []);
 
+  useEffect(() => {
+    const serverRaw = user?.preferences?.wallpaper;
+    if (!serverRaw) return;
+
+    const migratedServer = migrateWallpaperPath(serverRaw);
+    if (!isValidWallpaper(migratedServer)) return;
+
+    const localRaw = localStorage.getItem('orbitos_wallpaper');
+    const migratedLocal = migrateWallpaperPath(localRaw);
+
+    if (!isValidWallpaper(migratedLocal) || migratedServer !== serverRaw) {
+      localStorage.setItem('orbitos_wallpaper', migratedServer);
+      setWallpaper(migratedServer);
+    }
+
+    const migrationKey = `${user?.id || user?._id || ''}:${serverRaw}`;
+    if (
+      migratedServer !== serverRaw &&
+      migratedKeyRef.current !== migrationKey
+    ) {
+      migratedKeyRef.current = migrationKey;
+      fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preferences: { wallpaper: migratedServer } }),
+      })
+        .then((res) => {
+          if (!res.ok) {
+            migratedKeyRef.current = null;
+          }
+        })
+        .catch((error) => {
+          migratedKeyRef.current = null;
+          console.error('Failed to persist migrated wallpaper:', error);
+        });
+    }
+  }, [user?.id, user?._id, user?.preferences?.wallpaper]);
+
   const changeWallpaper = async (newWallpaper) => {
+    const normalized = migrateWallpaperPath(newWallpaper);
     // Save locally first
-    localStorage.setItem('orbitos_wallpaper', newWallpaper);
-    setWallpaper(newWallpaper);
+    localStorage.setItem('orbitos_wallpaper', normalized);
+    setWallpaper(normalized);
 
     // Save to server
     try {
@@ -44,23 +81,20 @@ export function SettingsProvider({ children }) {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ preferences: { wallpaper: newWallpaper } }),
+        body: JSON.stringify({ preferences: { wallpaper: normalized } }),
       });
     } catch (error) {
       console.error('Failed to save preferences to server:', error);
     }
   };
 
-  // --- CRITICAL PART ---
-  // Ensure you are creating this 'value' object and passing it to the provider.
   const value = {
     wallpaper,
     changeWallpaper,
-    availableWallpapers: defaultWallpapers,
+    availableWallpapers: DEFAULT_WALLPAPERS,
   };
 
   return (
-    // And that the 'value' object is passed here.
     <SettingsContext.Provider value={value}>
       {children}
     </SettingsContext.Provider>

@@ -268,14 +268,14 @@ and call `this.register(yourTheme)` in the constructor.
 ### Wallpapers
 
 1. Put the image in `public/backgrounds/`.
-2. Add its path to the `defaultWallpapers` array in `src/context/SettingsContext.js`:
+2. Add its path to `DEFAULT_WALLPAPERS` in `src/lib/wallpapers.js`:
 
 ```javascript
-// src/context/SettingsContext.js
-const defaultWallpapers = [
-  '/backgrounds/orbit-default.jpg',
-  '/backgrounds/orbit-default1.jpg',
-  '/backgrounds/my-new-wallpaper.jpg', // <-- your new wallpaper
+// src/lib/wallpapers.js
+export const DEFAULT_WALLPAPERS = [
+  CANONICAL_DEFAULT_WALLPAPER,
+  '/backgrounds/orbit-default1.webp',
+  '/backgrounds/my-new-wallpaper.webp', // <-- your new wallpaper
 ];
 ```
 
