@@ -335,5 +335,39 @@
       "lost": "Asteroid getroffen. Leertaste für einen neuen Sektor.",
       "best": "Bestzeit {{seconds}} s"
     }
+  },
+  "monitor": {
+    "resourceUsageLabel": "Systemressourcenauslastung",
+    "cpuUsage": "CPU-Auslastung",
+    "ramUsage": "RAM-Auslastung",
+    "storageUsed": "Belegter Speicher",
+    "runningProcesses": "Laufende Prozesse",
+    "processCountOne": "{{count}} Prozess",
+    "processCountOther": "{{count}} Prozesse",
+    "columns": {
+      "app": "App",
+      "pid": "PID",
+      "actions": "Aktionen"
+    },
+    "close": "Schließen",
+    "closeApp": "{{name}} schließen",
+    "noRunningApps": "Derzeit werden keine Apps ausgeführt.",
+    "systemDateTime": "Systemdatum und -uhrzeit"
+  },
+  "browser": {
+    "back": "Zurück",
+    "forward": "Vorwärts",
+    "reload": "Neu laden",
+    "home": "Startseite",
+    "addressLabel": "Adresse",
+    "addressPlaceholder": "URL eingeben oder Wikipedia durchsuchen",
+    "go": "Öffnen",
+    "openInNewTab": "In neuem Tab öffnen",
+    "invalidScheme": "Es können nur http://- und https://-Adressen geöffnet werden.",
+    "startPage": "Startseite",
+    "startPageDescription": "Seiten werden in OrbitOS geöffnet. Einige Websites wie Google, GitHub und YouTube erlauben das nicht. Für diese erscheint eine Schaltfläche zum Öffnen in einem neuen Tab.",
+    "blockedTitle": "{{host}} kann hier nicht angezeigt werden",
+    "blockedDescription": "Diese Website weist Browser an, sie nicht innerhalb anderer Websites anzuzeigen.",
+    "openHostInNewTab": "{{host}} in neuem Tab öffnen"
   }
 }
