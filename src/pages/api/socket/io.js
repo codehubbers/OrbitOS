@@ -7,39 +7,37 @@ import Delta from 'quill-delta';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
-    io.use(async (socket, next) => {
-      try {
-        await dbConnect();
-        const cookies = parseCookies(socket.handshake.headers?.cookie || '');
-        const headers = { ...socket.handshake.headers };
-        const authToken = socket.handshake.auth?.token;
-        if (authToken) {
-          headers.authorization = `Bearer ${authToken}`;
-        }
-        const user = await verifyToken({
-          headers,
-          cookies,
-          socket: { remoteAddress: socket.handshake.address },
-        });
-        socket.userId = user._id || user.id;
-        next();
-      } catch (error) {
-        next(new Error('Unauthorized'));
-      }
-    });
+function getId(value) {
+  return String(value?._id || value?.id || value || '');
+}
+
+export function canAccess(doc, userId, wantEdit = false) {
+  if (!doc || !userId) return false;
+  if (getId(doc.owner) === getId(userId)) return true;
+
+  const collaboration = doc.collaborators?.find(
+    (item) => getId(item.user) === getId(userId),
+  );
+  return Boolean(
+    collaboration && (!wantEdit || collaboration.permission === 'edit'),
+  );
+}
 
 async function authenticate(socket, next) {
   try {
     await dbConnect();
-    // The session lives in the HttpOnly "token" cookie, which the browser
-    // sends with the handshake. The page itself can't read it.
-    const headers = socket.handshake.headers;
+    const headers = { ...socket.handshake.headers };
+    const authToken = socket.handshake.auth?.token;
+    if (authToken) {
+      headers.authorization = `Bearer ${authToken}`;
+    }
+
     const user = await verifyToken({
       headers,
-      cookies: cookie.parse(headers.cookie || ''),
+      cookies: parseCookies(headers.cookie || ''),
       socket: { remoteAddress: socket.handshake.address },
     });
-    socket.userId = String(user._id);
+    socket.userId = getId(user._id || user.id);
     next();
   } catch {
     next(new Error('Unauthorized'));
@@ -50,6 +48,7 @@ async function loadDoc(documentId, userId, wantEdit) {
   if (typeof documentId !== 'string' || !OBJECT_ID.test(documentId)) {
     return null;
   }
+
   const doc = await Document.findById(documentId);
   return canAccess(doc, userId, wantEdit) ? doc : null;
 }
@@ -60,11 +59,10 @@ function onConnection(socket) {
       const doc = await loadDoc(documentId, socket.userId, false);
       if (!doc) return socket.emit('document-error', 'Document not found');
 
-        // Send current document state
-        const document = await Document.findById(documentId);
-        if (document) {
-          socket.emit('document-state', document.content);
-        }
+      await socket.join(documentId);
+      socket.to(documentId).emit('user-joined', {
+        userId: socket.userId,
+        timestamp: new Date(),
       });
       socket.emit('document-state', {
         content: doc.content,
@@ -75,15 +73,9 @@ function onConnection(socket) {
     }
   });
 
-      // Handle document changes with Operational Transform
-      socket.on('document-change', async (data) => {
-        const { documentId, delta, version } = data;
-
-        const document = await Document.findById(documentId);
-        if (!document) return;
-        const currentDelta = new Delta(document.content);
-        const incomingDelta = new Delta(delta);
-
+  socket.on('document-change', async (data) => {
+    try {
+      const { documentId, delta } = data || {};
       const doc = await loadDoc(documentId, socket.userId, true);
       if (!doc) return socket.emit('document-error', 'No edit permission');
 
@@ -109,8 +101,8 @@ function onConnection(socket) {
 
   socket.on('user-activity', (data) => {
     const documentId = data?.documentId;
-    // Only people already in the room can broadcast to it.
     if (!socket.rooms.has(documentId)) return;
+
     socket.to(documentId).emit('user-active', {
       userId: socket.userId,
       activity: data.activity,
