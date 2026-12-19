@@ -54,8 +54,13 @@ function appReducer(state, action) {
       };
     case 'PLACE_WINDOWS': {
       const placements = new Map(
-        action.payload.map((window) => [window.id, window]),
+        action.payload.map((window, index) => [
+          window.id,
+          { ...window, zIndex: state.nextZIndex + index },
+        ]),
       );
+      const visible = action.payload.filter((window) => !window.isMinimized);
+      const active = visible[visible.length - 1];
       return {
         ...state,
         openApps: state.openApps.map((app) => {
@@ -64,10 +69,13 @@ function appReducer(state, action) {
             ? {
                 ...app,
                 placement: target.bounds,
-                isMinimized: false,
+                zIndex: target.zIndex,
+                isMinimized: Boolean(target.isMinimized),
               }
             : app;
         }),
+        activeApp: active?.id || state.activeApp,
+        nextZIndex: state.nextZIndex + action.payload.length,
       };
     }
     case 'CLOSE_APP':

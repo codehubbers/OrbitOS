@@ -8,28 +8,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import OrbitSnake from '@/components/games/OrbitSnake';
 import AsteroidSweeper from '@/components/games/AsteroidSweeper';
 import { loadScores, recordScore } from '@/lib/games/highScores';
 
 export const GAMES_APP_ID = 'games';
-
-const GAME_LIST = [
-  {
-    id: 'snake',
-    title: 'Orbit Snake',
-    blurb: 'Pilot the comet. Eat stars, dodge the void.',
-    art: '🛰️',
-    scoreLabel: (v) => `${v} stars`,
-  },
-  {
-    id: 'sweeper',
-    title: 'Asteroid Sweeper',
-    blurb: 'Chart the sector without detonating an asteroid.',
-    art: '☄️',
-    scoreLabel: (v) => `${v}s best`,
-  },
-];
 
 /** True while this window is the active one and not minimised. */
 export function useWindowRunning(appId = GAMES_APP_ID) {
@@ -40,9 +24,27 @@ export function useWindowRunning(appId = GAMES_APP_ID) {
 
 export default function GamesApp() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const userKey = user?.id || user?._id || 'anon';
   const [view, setView] = useState('launcher');
   const [scores, setScores] = useState(() => loadScores(userKey));
+
+  const gameList = [
+    {
+      id: 'snake',
+      title: t('games.snake.title'),
+      blurb: t('games.snake.blurb'),
+      art: '🛰️',
+      scoreLabel: (count) => t('games.snake.scoreLabel', { count }),
+    },
+    {
+      id: 'sweeper',
+      title: t('games.sweeper.title'),
+      blurb: t('games.sweeper.blurb'),
+      art: '☄️',
+      scoreLabel: (seconds) => t('games.sweeper.bestSeconds', { seconds }),
+    },
+  ];
 
   useEffect(() => {
     setScores(loadScores(userKey));
@@ -70,7 +72,7 @@ export default function GamesApp() {
       onClick={() => setView('launcher')}
       className="self-start px-2 py-1 text-sm rounded bg-indigo-800 hover:bg-indigo-700 text-indigo-100"
     >
-      ← Arcade
+      {t('games.backToArcade')}
     </button>
   );
 
@@ -78,9 +80,11 @@ export default function GamesApp() {
     <div className="flex flex-col h-full overflow-y-auto bg-gradient-to-b from-[#070b1a] to-[#101736] text-indigo-100">
       {view === 'launcher' && (
         <div className="flex flex-col items-center gap-4 p-6">
-          <h2 className="text-xl font-bold tracking-wide">🕹️ Orbit Arcade</h2>
+          <h2 className="text-xl font-bold tracking-wide">
+            {t('games.arcadeTitle')}
+          </h2>
           <div className="grid gap-3 w-full max-w-md">
-            {GAME_LIST.map((game) => (
+            {gameList.map((game) => (
               <button
                 key={game.id}
                 type="button"
@@ -104,9 +108,7 @@ export default function GamesApp() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-indigo-400">
-            High scores are saved on this device for your account.
-          </p>
+          <p className="text-xs text-indigo-400">{t('games.highScoresNote')}</p>
         </div>
       )}
 

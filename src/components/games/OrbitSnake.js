@@ -4,6 +4,7 @@
 // or your own tail. Canvas rendering; all rules live in lib/games/snake.js.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/context/I18nContext';
 import useGameLoop from '@/hooks/useGameLoop';
 import useKeyboard from '@/hooks/useKeyboard';
 import {
@@ -28,7 +29,7 @@ const PALETTE = {
   starCore: '#ffffff',
 };
 
-function draw(ctx, game, pulse) {
+function draw(ctx, game, pulse, labels) {
   const size = game.gridSize * CELL;
   // The canvas backing store is scaled by devicePixelRatio; map drawing
   // coordinates back to CSS pixels so the board stays sharp on HiDPI.
@@ -98,16 +99,16 @@ function draw(ctx, game, pulse) {
 
   ctx.fillStyle = '#c7d2ff';
   ctx.font = '13px system-ui, sans-serif';
-  ctx.fillText(`Score ${game.score}`, 10, size + 22);
+  ctx.fillText(labels.score(game.score), 10, size + 22);
   if (game.over) {
     ctx.fillStyle = 'rgba(7, 11, 26, 0.75)';
     ctx.fillRect(0, 0, size, size);
     ctx.fillStyle = '#ffe9a8';
     ctx.font = 'bold 22px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Orbit lost', size / 2, size / 2 - 8);
+    ctx.fillText(labels.gameOver, size / 2, size / 2 - 8);
     ctx.font = '14px system-ui, sans-serif';
-    ctx.fillText('Press Space to launch again', size / 2, size / 2 + 18);
+    ctx.fillText(labels.restartHint, size / 2, size / 2 + 18);
     ctx.textAlign = 'left';
   }
 }
@@ -125,6 +126,7 @@ const SNAKE_KEYS = [
 ];
 
 export default function OrbitSnake({ running, onScore, best }) {
+  const { t } = useI18n();
   const canvasRef = useRef(null);
   const rootRef = useRef(null);
   const [game, setGame] = useState(() => createSnakeGame());
@@ -133,6 +135,12 @@ export default function OrbitSnake({ running, onScore, best }) {
   const accRef = useRef(0);
   const pulseRef = useRef(0);
   const reportedRef = useRef(false);
+  const labelsRef = useRef(null);
+  labelsRef.current = {
+    score: (score) => t('games.snake.canvasScore', { score }),
+    gameOver: t('games.snake.gameOver'),
+    restartHint: t('games.snake.restartHint'),
+  };
 
   const restart = useCallback(() => {
     reportedRef.current = false;
@@ -152,7 +160,7 @@ export default function OrbitSnake({ running, onScore, best }) {
         }
       }
       const ctx = canvasRef.current?.getContext('2d');
-      if (ctx) draw(ctx, gameRef.current, pulseRef.current);
+      if (ctx) draw(ctx, gameRef.current, pulseRef.current, labelsRef.current);
     },
     { running },
   );
@@ -166,11 +174,11 @@ export default function OrbitSnake({ running, onScore, best }) {
     }
   }, [game, onScore]);
 
-  // Always draw the first frame, even before the loop starts.
+  // Always draw the first frame, and re-render canvas text when language changes.
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
-    if (ctx) draw(ctx, gameRef.current, pulseRef.current);
-  }, []);
+    if (ctx) draw(ctx, gameRef.current, pulseRef.current, labelsRef.current);
+  }, [t]);
 
   const { onKeyDown } = useKeyboard(
     (key) => {
@@ -201,7 +209,7 @@ export default function OrbitSnake({ running, onScore, best }) {
       ref={rootRef}
       tabIndex={0}
       role="application"
-      aria-label="Orbit Snake. Arrow keys or WASD to steer, Space to restart."
+      aria-label={t('games.snake.ariaLabel')}
       onKeyDown={onKeyDown}
       className="flex flex-col items-center gap-1 p-2 focus:outline-none"
     >
@@ -214,8 +222,10 @@ export default function OrbitSnake({ running, onScore, best }) {
         data-testid="snake-canvas"
       />
       <p className="text-xs text-indigo-200">
-        Arrows / WASD to steer
-        {shownBest > 0 ? ` · Best ${shownBest}` : ''}
+        {t('games.snake.controlsHint')}
+        {shownBest > 0
+          ? ` · ${t('games.snake.bestScore', { score: shownBest })}`
+          : ''}
       </p>
     </div>
   );
