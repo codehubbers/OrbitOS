@@ -1113,7 +1113,7 @@ const Notes = ({
                         }}
                         className={`w-full p-3 text-start rounded ${theme.app.button_subtle_hover} mb-1`}
                       >
-                        <div dir="ltr" className="font-medium truncate">
+                        <div dir="auto" className="font-medium truncate">
                           {file.name}
                         </div>
                         <div className="text-xs opacity-75">

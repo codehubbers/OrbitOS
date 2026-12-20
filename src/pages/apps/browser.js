@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 import { isFrameBlocked, normalizeUrl } from '@/lib/browserUrl';
 
@@ -15,6 +16,7 @@ const QUICK_LINKS = [
 
 export default function BrowserApp() {
   const { theme } = useTheme();
+  const { t } = useI18n();
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
   // History of addresses opened from the address bar or start page.
@@ -39,7 +41,7 @@ export default function BrowserApp() {
   const go = (value) => {
     const href = normalizeUrl(value);
     if (!href) {
-      setError('Only http:// and https:// addresses can be opened.');
+      setError(t('browser.invalidScheme'));
       return;
     }
     open(href);
@@ -68,7 +70,7 @@ export default function BrowserApp() {
           onClick={back}
           disabled={!canBack}
           className={`px-2 py-1 rounded disabled:opacity-40 ${theme.app.button}`}
-          aria-label="Back"
+          aria-label={t('browser.back')}
         >
           <span aria-hidden="true" className="inline-block rtl:rotate-180">
             ←
@@ -79,7 +81,7 @@ export default function BrowserApp() {
           onClick={forward}
           disabled={!canForward}
           className={`px-2 py-1 rounded disabled:opacity-40 ${theme.app.button}`}
-          aria-label="Forward"
+          aria-label={t('browser.forward')}
         >
           <span aria-hidden="true" className="inline-block rtl:rotate-180">
             →
@@ -90,7 +92,7 @@ export default function BrowserApp() {
           onClick={() => setReloadKey((k) => k + 1)}
           disabled={!currentUrl}
           className={`px-2 py-1 rounded disabled:opacity-40 ${theme.app.button}`}
-          aria-label="Reload"
+          aria-label={t('browser.reload')}
         >
           ⟳
         </button>
@@ -98,9 +100,9 @@ export default function BrowserApp() {
           type="button"
           onClick={goHome}
           className={`px-3 py-1 rounded ${theme.app.button}`}
-          aria-label="Home"
+          aria-label={t('browser.home')}
         >
-          Home
+          {t('browser.home')}
         </button>
         <input
           type="text"
@@ -108,14 +110,14 @@ export default function BrowserApp() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           className={`flex-1 px-3 py-1 border rounded ${theme.app.input}`}
-          placeholder="Type a URL or search Wikipedia"
-          aria-label="Address"
+          placeholder={t('browser.addressPlaceholder')}
+          aria-label={t('browser.addressLabel')}
         />
         <button
           type="submit"
           className={`px-3 py-1 rounded ${theme.app.button}`}
         >
-          Go
+          {t('browser.go')}
         </button>
         {currentUrl && (
           <a
@@ -124,7 +126,7 @@ export default function BrowserApp() {
             rel="noopener noreferrer"
             className={`px-3 py-1 rounded ${theme.app.button}`}
           >
-            Open in new tab
+            {t('browser.openInNewTab')}
           </a>
         )}
       </form>
@@ -138,11 +140,9 @@ export default function BrowserApp() {
       <div className="flex-1 min-h-0">
         {!currentUrl && (
           <div className="h-full flex flex-col items-center justify-center gap-4 p-6 text-center">
-            <h2 className="text-xl font-semibold">Start page</h2>
+            <h2 className="text-xl font-semibold">{t('browser.startPage')}</h2>
             <p className={`max-w-md text-sm ${theme.app.text_subtle}`}>
-              Pages open inside OrbitOS. Some sites, like Google, GitHub and
-              YouTube, don&apos;t allow that. For those you&apos;ll get a button
-              to open them in a new tab.
+              {t('browser.startPageDescription')}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {QUICK_LINKS.map((l) => (
@@ -162,10 +162,10 @@ export default function BrowserApp() {
         {blocked && (
           <div className="h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
             <h2 className="text-lg font-semibold">
-              {host} can&apos;t be shown here
+              {t('browser.blockedTitle', { host })}
             </h2>
             <p className={`max-w-md text-sm ${theme.app.text_subtle}`}>
-              This site tells browsers not to display it inside other websites.
+              {t('browser.blockedDescription')}
             </p>
             <a
               href={currentUrl}
@@ -173,7 +173,7 @@ export default function BrowserApp() {
               rel="noopener noreferrer"
               className={`px-4 py-2 rounded ${theme.app.button}`}
             >
-              Open {host} in a new tab
+              {t('browser.openHostInNewTab', { host })}
             </a>
           </div>
         )}
@@ -183,7 +183,7 @@ export default function BrowserApp() {
             key={`${currentUrl}#${reloadKey}`}
             src={currentUrl}
             className="w-full h-full border-none"
-            title="Browser"
+            title={t('apps.browser')}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="no-referrer"
           />

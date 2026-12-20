@@ -192,7 +192,7 @@ export default function TextEditor() {
         <div
           className={`flex items-center gap-3 text-xs ${appTheme.text_subtle}`}
         >
-          <span dir="ltr" className="font-mono">
+          <span dir="auto" className="font-mono">
             {filename}
             {isModified && ' •'}
           </span>

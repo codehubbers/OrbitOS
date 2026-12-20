@@ -18,7 +18,7 @@ export default function UserProfileTooltip({ show }) {
           <p className="text-white font-medium text-sm">
             {user?.displayName || user?.username}
           </p>
-          <p dir="ltr" className="text-gray-400 text-xs">
+          <p dir="auto" className="text-gray-400 text-xs">
             {user?.email}
           </p>
         </div>

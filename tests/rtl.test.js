@@ -3,7 +3,8 @@
  *
  * Verifies:
  * 1. I18nProvider sets document.documentElement.dir and context `dir` from locale metadata.
- * 2. Inherently LTR elements (URL bar, terminal, filenames, math display) keep dir="ltr".
+ * 2. Inherently LTR elements (URL bar, terminal, math display) keep dir="ltr",
+ *    while user-authored names/titles (e.g. TextEditor filenames, profile email) use dir="auto".
  * 3. Desktop shell & app components use Tailwind logical utilities instead of physical ones
  *    outside explicitly physical coordinates (resize handles, centered overlays, numeric calc output).
  */
@@ -111,6 +112,7 @@ import BrowserApp from '@/pages/apps/browser';
 import Terminal from '@/pages/apps/terminal';
 import TextEditor from '@/pages/apps/texteditor';
 import Calculator from '@/pages/apps/calculator';
+import UserProfileTooltip from '@/components/UserProfileTooltip';
 import { Toggle } from '@/components/settings/SettingsUI';
 import {
   NotificationProvider,
@@ -181,7 +183,9 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
   it('keeps the Browser address bar LTR', () => {
     render(
       <div dir="rtl">
-        <BrowserApp />
+        <I18nProvider>
+          <BrowserApp />
+        </I18nProvider>
       </div>,
     );
     expect(screen.getByLabelText('Address')).toHaveAttribute('dir', 'ltr');
@@ -198,15 +202,25 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
     expect(terminalRoot).toContainElement(screen.getByRole('textbox'));
   });
 
-  it('keeps TextEditor filenames LTR', () => {
+  it('uses dir="auto" for TextEditor filenames and profile tooltip emails', () => {
+    mockAuthUser = {
+      username: 'alice',
+      displayName: 'Alice',
+      email: 'alice@example.com',
+    };
     render(
       <div dir="rtl">
         <I18nProvider>
           <TextEditor />
+          <UserProfileTooltip show={true} />
         </I18nProvider>
       </div>,
     );
-    expect(screen.getByText('untitled.txt')).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByText('untitled.txt')).toHaveAttribute('dir', 'auto');
+    expect(screen.getByText('alice@example.com')).toHaveAttribute(
+      'dir',
+      'auto',
+    );
   });
 
   it('keeps Calculator expressions and numeric displays LTR without forcing placeholder text LTR', () => {
@@ -231,8 +245,10 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
   it('mirrors Toggle knob translation and Browser navigation arrows in RTL', () => {
     const { rerender } = render(
       <div dir="rtl">
-        <Toggle checked={false} onChange={() => {}} label="Wi-Fi" />
-        <BrowserApp />
+        <I18nProvider>
+          <Toggle checked={false} onChange={() => {}} label="Wi-Fi" />
+          <BrowserApp />
+        </I18nProvider>
       </div>,
     );
 

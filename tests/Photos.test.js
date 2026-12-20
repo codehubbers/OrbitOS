@@ -137,7 +137,9 @@ describe('file associations', () => {
 
   it('accepts a photo from the user files as a persisted wallpaper', () => {
     expect(isValidWallpaper(`/api/files/${id(1)}`)).toBe(true);
-    expect(isValidWallpaper('/backgrounds/orbit-default.jpg')).toBe(true);
+    expect(isValidWallpaper('/backgrounds/orbit-default.webp')).toBe(true);
+    expect(isValidWallpaper('/backgrounds/orbit-default1.webp')).toBe(true);
+    expect(isValidWallpaper('/backgrounds/orbit-default.jpg')).toBe(false);
     expect(isValidWallpaper('https://evil.example/x.jpg')).toBe(false);
     expect(isValidWallpaper('/api/files/not-an-id')).toBe(false);
   });

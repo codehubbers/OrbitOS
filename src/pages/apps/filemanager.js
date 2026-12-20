@@ -96,7 +96,7 @@ const FileItem = ({
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}
         <span
-          dir="ltr"
+          dir="auto"
           title={item.name}
           style={{ color: isDirectory ? '#3b82f6' : undefined }}
         >
