@@ -366,6 +366,17 @@ test('saves and restores a named window arrangement per signed-in user', async (
   await expect(calculator).toBeVisible();
   await expect(calculator).toHaveCount(1);
 
+  await calculator.getByRole('button', { name: 'Close window' }).click();
+  await expect(calculator).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('desktop-icon-calculator')).toBeVisible();
+  await expect(calculator).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Saved window arrangements' }).click();
+  await dialog.getByRole('button', { name: 'Restore Work setup' }).click();
+  await expect(calculator).toBeVisible();
+  await expect(calculator).toHaveCount(1);
+
   await page.getByRole('button', { name: 'Saved window arrangements' }).click();
   await page
     .getByRole('dialog')
