@@ -42,11 +42,12 @@ describe('locale files', () => {
     }
   });
 
-  it('ships the four languages of the first rollout plus English', () => {
+  it('ships the first-rollout languages plus English and Japanese', () => {
     expect(LOCALES.map((l) => l.id).sort()).toEqual([
       'de',
       'en',
       'es',
+      'ja',
       'zh-CN',
       'zh-HK',
     ]);
@@ -97,7 +98,7 @@ describe('localeFromNavigator', () => {
 
   it('falls back to English for anything else', () => {
     expect(localeFromNavigator('fr-FR')).toBe(DEFAULT_LOCALE);
-    expect(localeFromNavigator('ja-JP')).toBe(DEFAULT_LOCALE);
+    expect(localeFromNavigator('ja-JP')).toBe('ja');
     expect(localeFromNavigator('')).toBe(DEFAULT_LOCALE);
   });
 });
