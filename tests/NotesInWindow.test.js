@@ -165,3 +165,56 @@ it('File › Save As Local downloads the note with the prompted name', async () 
     else delete URL.revokeObjectURL;
   }
 });
+
+describe('Find Next (#267)', () => {
+  const openFindBar = () =>
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent('toggle-find-replace', {
+          detail: { show: true, mode: 'find' },
+        }),
+      );
+    });
+
+  const search = (text) =>
+    fireEvent.change(screen.getByPlaceholderText('Find'), {
+      target: { value: text },
+    });
+
+  const findNext = (textarea) => {
+    fireEvent.click(screen.getByTitle('Find Next'));
+    return textarea.selectionStart;
+  };
+
+  it('starts at the first match', async () => {
+    const { container } = renderNotes();
+    await act(async () => {});
+    const textarea = editor(container);
+
+    fireEvent.change(textarea, { target: { value: 'cat dog cat dog cat' } });
+    openFindBar();
+    search('cat');
+
+    expect([
+      findNext(textarea),
+      findNext(textarea),
+      findNext(textarea),
+    ]).toEqual([0, 8, 16]);
+  });
+
+  it('starts again from the first match when the search changes', async () => {
+    const { container } = renderNotes();
+    await act(async () => {});
+    const textarea = editor(container);
+
+    fireEvent.change(textarea, { target: { value: 'cat dog cat dog cat' } });
+    openFindBar();
+    search('cat');
+    findNext(textarea);
+    findNext(textarea);
+
+    search('dog');
+
+    expect(findNext(textarea)).toBe(4);
+  });
+});
