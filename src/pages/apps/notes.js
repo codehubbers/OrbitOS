@@ -124,7 +124,8 @@ const Notes = ({
   const [showDocumentPicker, setShowDocumentPicker] = useState(false);
   const [pickerAction, setPickerAction] = useState(null);
   const [findReplaceMode, setFindReplaceMode] = useState('find');
-  const [currentSearchIndex, setCurrentSearchIndex] = useState(0); // Added missing state
+  // -1 means no match is selected yet, so the first Find Next picks match 0.
+  const [currentSearchIndex, setCurrentSearchIndex] = useState(-1);
 
   // Add this function to load files
   const loadAvailableFiles = async () => {
@@ -904,7 +905,10 @@ const Notes = ({
             type="text"
             placeholder="Find"
             value={findText}
-            onChange={(e) => setFindText(e.target.value)}
+            onChange={(e) => {
+              setFindText(e.target.value);
+              setCurrentSearchIndex(-1);
+            }}
             className={`px-2 py-1 border rounded-md w-48 ${theme.app.input}`}
           />
           <button
