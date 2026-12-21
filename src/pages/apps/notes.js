@@ -394,12 +394,12 @@ const Notes = ({
     }
   };
 
-  const handleSaveToLocal = () => {
+  const handleSaveToLocal = (name = fileName) => {
     const blob = new Blob([content], { type: 'text/plain' });
     const href = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = href;
-    link.download = fileName;
+    link.download = name;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -411,7 +411,7 @@ const Notes = ({
     const newFileName = prompt('Enter filename:', fileName);
     if (newFileName) {
       setFileName(newFileName);
-      handleSaveToLocal();
+      handleSaveToLocal(newFileName);
     }
   };
 
