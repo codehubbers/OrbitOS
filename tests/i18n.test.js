@@ -98,8 +98,11 @@ describe('localeFromNavigator', () => {
 
   it('falls back to English for anything else', () => {
     expect(localeFromNavigator('fr-FR')).toBe(DEFAULT_LOCALE);
-    expect(localeFromNavigator('ja-JP')).toBe('ja');
     expect(localeFromNavigator('')).toBe(DEFAULT_LOCALE);
+  });
+
+  it('resolves Japanese locales to ja', () => {
+    expect(localeFromNavigator('ja-JP')).toBe('ja');
   });
 });
 
