@@ -36,7 +36,7 @@ own container, and the app hot-reloads when you edit files. See
 - ☁️ Optional Google sign-in and Google Drive sync
 - 📦 App Store that installs third-party packages, with a validation and sandboxing layer
 - 🎨 Light, dark and high-contrast themes, plus a theme registry for adding more
-- 🌍 Multi-language UI: English, German, Spanish and Chinese (Simplified and Hong Kong)
+- 🌍 Multi-language UI: English, German, Spanish, Japanese and Chinese (Simplified and Hong Kong)
 
 ## Tech stack
 
@@ -93,7 +93,7 @@ OrbitOS/
 │   ├── context/           # React Context: App, Auth, Collaboration, Drive, I18n, Lock, Music, Settings, Theme
 │   ├── hooks/             # Window drag/resize/snap/grouping, file dialogs, weather, lock screen
 │   ├── lib/               # Server and shared helpers: auth, cookies, MongoDB connection, i18n, weather
-│   ├── locales/           # Translation files (en, de, es, zh-CN, zh-HK)
+│   ├── locales/           # Translation files (en, de, es, ja, zh-CN, zh-HK)
 │   ├── middleware/        # API middleware: permissions, rate limiting, validation
 │   ├── models/            # Mongoose models: User, File, Document
 │   ├── pages/
