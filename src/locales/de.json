@@ -10,6 +10,21 @@
     "startMenu": "Startmenü",
     "calendar": "Kalender öffnen"
   },
+  "userProfile": {
+    "title": "Benutzerprofil",
+    "close": "Schließen",
+    "editAvatar": "Profilbild bearbeiten",
+    "username": "Benutzername:",
+    "memberSince": "Mitglied seit:",
+    "notAvailable": "k. A.",
+    "lock": "Sperren",
+    "signOut": "Abmelden",
+    "signOutConfirm": "Möchtest du dich wirklich abmelden?",
+    "signOutYes": "Ja, abmelden",
+    "lockConfirm": "Möchtest du den Bildschirm wirklich sperren?",
+    "lockYes": "Ja, Bildschirm sperren",
+    "cancel": "Abbrechen"
+  },
   "settings": {
     "title": "Systemeinstellungen",
     "appearance": "Darstellung",

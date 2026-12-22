@@ -7,7 +7,18 @@ const mockLock = jest.fn();
 const mockOnClose = jest.fn();
 const mockOnEdit = jest.fn();
 
-// TODO: test edit functionality.
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
 
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
@@ -39,14 +50,18 @@ describe('UserProfile', () => {
     const elements = screen.getAllByText('Ada Lovelace');
     expect(elements).toHaveLength(2);
     expect(screen.getByText('ada@test.com')).toBeInTheDocument();
-    expect(screen.getByText(mockDate.toLocaleDateString())).toBeInTheDocument();
+    expect(
+      screen.getByText(mockDate.toLocaleDateString('en')),
+    ).toBeInTheDocument();
     const [label, username] = elements;
     expect(label).toBeInTheDocument();
     expect(username).toBeInTheDocument();
 
     // buttons
-    expect(screen.getByRole('button', { name: '✏️' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '✕' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Edit avatar' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lock' })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Sign Out' }),
@@ -54,7 +69,7 @@ describe('UserProfile', () => {
   });
 
   it('should disappear after click ✕ button', () => {
-    fireEvent.click(screen.getByRole('button', { name: '✕' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(mockOnClose).toHaveBeenCalled();
   });
 
@@ -105,7 +120,62 @@ describe('UserProfile', () => {
   });
 
   it('lets user edit his/her avatar', () => {
-    fireEvent.click(screen.getByRole('button', { name: '✏️' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit avatar' }));
     expect(mockOnEdit).toHaveBeenCalled();
+  });
+});
+
+describe('UserProfile dialog accessibility', () => {
+  beforeEach(() => mockOnClose.mockClear());
+
+  it('is a labelled modal dialog that takes focus when it opens', () => {
+    render(<UserProfile onClose={mockOnClose} />);
+    const dialog = screen.getByRole('dialog', { name: 'User Profile' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveFocus();
+  });
+
+  it('closes on Escape, also from the confirmation step', () => {
+    render(<UserProfile onClose={mockOnClose} />);
+    const signOut = screen.getByRole('button', { name: 'Sign Out' });
+    signOut.focus();
+    fireEvent.click(signOut);
+    // The clicked button is gone, so focus has to be back on the dialog.
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+    expect(mockOnClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns focus to the element that opened it', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const { unmount } = render(<UserProfile onClose={mockOnClose} />);
+    expect(opener).not.toHaveFocus();
+    unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+});
+
+describe('UserProfile translations', () => {
+  afterEach(() => {
+    mockLocale = 'en';
+  });
+
+  it('follows the selected language, including the date', () => {
+    mockLocale = 'de';
+    render(<UserProfile onClose={mockOnClose} />);
+    expect(
+      screen.getByRole('dialog', { name: 'Benutzerprofil' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('25.11.2026')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
+    expect(
+      screen.getByText('Möchtest du dich wirklich abmelden?'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Abbrechen' }),
+    ).toBeInTheDocument();
   });
 });

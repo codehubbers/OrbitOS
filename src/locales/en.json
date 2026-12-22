@@ -10,6 +10,21 @@
     "startMenu": "Start menu",
     "calendar": "Open calendar"
   },
+  "userProfile": {
+    "title": "User Profile",
+    "close": "Close",
+    "editAvatar": "Edit avatar",
+    "username": "Username:",
+    "memberSince": "Member since:",
+    "notAvailable": "N/A",
+    "lock": "Lock",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutYes": "Yes, Sign Out",
+    "lockConfirm": "Are you sure you want to lock the screen?",
+    "lockYes": "Yes, Lock Screen",
+    "cancel": "Cancel"
+  },
   "settings": {
     "title": "System Settings",
     "appearance": "Appearance",
