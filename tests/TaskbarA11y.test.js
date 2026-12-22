@@ -79,9 +79,9 @@ describe('Taskbar accessibility (#81)', () => {
 
     fireEvent.click(start);
     expect(start).toHaveAttribute('aria-expanded', 'true');
-    expect(
-      screen.getByRole('menu', { name: 'taskbar.startMenu' }),
-    ).toBeInTheDocument();
+    const menu = screen.getByRole('menu', { name: 'taskbar.startMenu' });
+    expect(menu).toBeInTheDocument();
+    expect(menu).toHaveClass('max-h-[calc(100vh-5.5rem)]', 'overflow-y-auto');
   });
 
   test('the clock exposes a dialog popup it can open', () => {
