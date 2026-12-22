@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
+import { useApp } from '@/context/AppContext';
+import appRegistry from '@/system/services/appRegistry';
 
 const COMMANDS = new Map([
   [
@@ -19,6 +21,7 @@ const COMMANDS = new Map([
   pwd        - Print working directory
   ls         - List files and directories
   cd         - Change directory
+  open       - Launch an application
   about      - About OrbitOS Terminal
   history    - Show command history
 
@@ -153,6 +156,23 @@ File operations are demonstrations only.`;
     },
   ],
   [
+    'open',
+    {
+      description: 'Launch an application',
+      execute: (args, user, cwd, history, theme, apps, dispatch) => {
+        if (!args[0]) return 'open: missing operand';
+
+        const app = apps.find((app) => app.id === args[0].trim());
+        if (app === undefined) return `open: app '${args[0]}' does not exist`;
+
+        dispatch({
+          type: 'OPEN_APP',
+          payload: app,
+        });
+      },
+    },
+  ],
+  [
     'about',
     {
       description: 'About OrbitOS Terminal',
@@ -187,6 +207,7 @@ Commands simulate a filesystem but do not perform real operations.`;
 export default function Terminal() {
   const { theme } = useTheme();
   const { user } = useAuth();
+  const { dispatch } = useApp();
   const appTheme = theme.app;
 
   const [currentDir, setCurrentDir] = useState('/home');
@@ -273,6 +294,8 @@ export default function Terminal() {
       currentDir,
       updatedHistory,
       theme.id,
+      appRegistry.getAllApps(),
+      dispatch,
     );
 
     // Handle special command results
