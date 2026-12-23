@@ -127,7 +127,7 @@ function LibraryPanel({ theme }) {
     });
   };
 
-  const handleUpload = (event) => {
+  const handleUpload = async (event) => {
     const file = event.target.files[0];
     event.target.value = '';
     if (!file) return;
@@ -144,33 +144,34 @@ function LibraryPanel({ theme }) {
       return;
     }
     setError(null);
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const res = await fetch('/api/files', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: file.name,
-            content: e.target.result,
-            mimeType: file.type || 'audio/mpeg',
-          }),
-        });
-        if (!res.ok) {
-          throw new Error(
-            res.status === 413
-              ? 'Upload failed: the file is too large.'
-              : 'Upload failed',
-          );
-        }
-        const data = await res.json();
-        addFileTrack(data.file);
-        scanFiles();
-      } catch (err) {
-        setError(err.message);
+    // Sent as multipart/form-data: the server streams it into GridFS (#128),
+    // without the base64 overhead of a data URL inside JSON.
+    // Some systems give no type for .flac or .m4a: keep the old audio/mpeg
+    // fallback, or the part would go out as application/octet-stream and be
+    // refused. Wrapping in a File does not copy the bytes.
+    const typed = file.type
+      ? file
+      : new File([file], file.name, { type: 'audio/mpeg' });
+    const form = new FormData();
+    form.append('file', typed, file.name);
+    try {
+      const res = await fetch('/api/files/upload', {
+        method: 'POST',
+        body: form,
+      });
+      if (!res.ok) {
+        throw new Error(
+          res.status === 413
+            ? 'Upload failed: the file is too large.'
+            : 'Upload failed',
+        );
       }
-    };
-    reader.readAsDataURL(file);
+      const data = await res.json();
+      addFileTrack(data.file);
+      scanFiles();
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (

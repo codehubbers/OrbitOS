@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { MAX_UPLOAD_BYTES } from '@/lib/uploadLimits';
 
 /**
  * The player ships with a single bundled track: the "OrbitOS Theme", an
@@ -26,8 +27,8 @@ export const DEFAULT_PLAYLIST = [
   },
 ];
 
-/** Largest audio file the player will upload (stored base64 in MongoDB). */
-export const MAX_AUDIO_UPLOAD_BYTES = 8 * 1024 * 1024;
+/** Largest audio file the player will upload (streamed into GridFS, #128). */
+export const MAX_AUDIO_UPLOAD_BYTES = MAX_UPLOAD_BYTES;
 
 /** Saves to /api/users/preferences are debounced by this much (#127), so
  * dragging the volume slider doesn't spam the API. */
