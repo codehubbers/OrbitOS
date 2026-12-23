@@ -1,8 +1,31 @@
 import { useState, useEffect, useId } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { getThemePresentation } from '@/themes/themePresentation';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
+
+const MIN_USERNAME_LENGTH = 3;
+const MIN_PASSWORD_LENGTH = 6;
+const TERMS_LINK_CLASS =
+  'text-[color:var(--auth-link)] underline hover:text-[color:var(--auth-heading)]';
+// Placeholder name in the translated sentence -> key of the text shown as its
+// link. The regex is built from this table so the two can't drift apart.
+const TERMS_LINK_LABEL_KEYS = {
+  terms: 'auth.register.termsOfService',
+  privacy: 'auth.register.privacyPolicy',
+};
+const TERMS_LINK_PATTERN = new RegExp(
+  `\\{\\{(${Object.keys(TERMS_LINK_LABEL_KEYS).join('|')})\\}\\}`,
+);
+
+function TermsLink({ children }) {
+  return (
+    <button type="button" className={TERMS_LINK_CLASS}>
+      {children}
+    </button>
+  );
+}
 
 export default function RegisterForm({ onSuccess, onBack, theme }) {
   const formId = useId();
@@ -21,6 +44,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const { register } = useAuth();
+  const { t } = useI18n();
   const { form } = getThemePresentation(theme.id).auth;
 
   const checkPasswordStrength = (password) => {
@@ -34,7 +58,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
   };
 
   const checkUsernameAvailability = async (username) => {
-    if (username.length < 3) return;
+    if (username.length < MIN_USERNAME_LENGTH) return;
 
     try {
       const response = await fetch(`/api/auth/check-username/${username}`);
@@ -63,31 +87,35 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     const newErrors = {};
 
     if (!formData.username) {
-      newErrors.username = 'Username is required';
-    } else if (formData.username.length < 3) {
-      newErrors.username = 'Username must be at least 3 characters';
+      newErrors.username = t('auth.register.usernameRequired');
+    } else if (formData.username.length < MIN_USERNAME_LENGTH) {
+      newErrors.username = t('auth.register.usernameTooShort', {
+        min: MIN_USERNAME_LENGTH,
+      });
     } else if (usernameAvailable === false) {
-      newErrors.username = 'Username is already taken';
+      newErrors.username = t('auth.register.usernameTaken');
     }
 
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('auth.common.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = t('auth.common.emailInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = t('auth.common.passwordRequired');
+    } else if (formData.password.length < MIN_PASSWORD_LENGTH) {
+      newErrors.password = t('auth.register.passwordTooShort', {
+        min: MIN_PASSWORD_LENGTH,
+      });
     }
 
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = t('auth.register.passwordsMismatch');
     }
 
     if (!formData.acceptTerms) {
-      newErrors.acceptTerms = 'You must accept the terms and conditions';
+      newErrors.acceptTerms = t('auth.register.termsRequired');
     }
 
     setErrors(newErrors);
@@ -145,10 +173,25 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
         : 'var(--auth-success)';
 
   const getStrengthText = () => {
-    if (passwordStrength <= 2) return 'Weak';
-    if (passwordStrength <= 3) return 'Medium';
-    return 'Strong';
+    if (passwordStrength <= 2) return t('auth.register.strengthWeak');
+    if (passwordStrength <= 3) return t('auth.register.strengthMedium');
+    return t('auth.register.strengthStrong');
   };
+
+  // The links live inside the translated sentence so each language can place
+  // "terms" and "privacy" where its grammar needs them. translate() leaves
+  // {{terms}} and {{privacy}} alone because no vars are passed, and split()
+  // with a capture group puts the placeholder names at the odd indexes.
+  const renderTermsAgreement = () =>
+    t('auth.register.termsAgreement')
+      .split(TERMS_LINK_PATTERN)
+      .map((part, index) =>
+        index % 2 === 1 ? (
+          <TermsLink key={index}>{t(TERMS_LINK_LABEL_KEYS[part])}</TermsLink>
+        ) : (
+          part
+        ),
+      );
 
   // One border state per field, so two states can never compete in the
   // compiled stylesheet: 'error' | 'success' | 'neutral'.
@@ -199,10 +242,10 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             ←
           </button>
           <h2 className="mb-2 text-3xl font-bold text-[color:var(--auth-heading)]">
-            Join OrbitOS
+            {t('auth.register.title')}
           </h2>
           <p className="text-[color:var(--auth-muted)]">
-            Create your digital workspace
+            {t('auth.register.subtitle')}
           </p>
         </div>
 
@@ -214,7 +257,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               htmlFor={`${formId}-username`}
               className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
-              Username
+              {t('auth.register.usernameLabel')}
             </label>
             <input
               id={`${formId}-username`}
@@ -227,7 +270,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 color: form.fieldText,
               }}
               className={inputClass(usernameState)}
-              placeholder="Choose a username"
+              placeholder={t('auth.register.usernamePlaceholder')}
             />
             {errors.username && (
               <motion.p
@@ -246,7 +289,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-1 text-sm text-[color:var(--auth-success)]"
               >
-                ✓ Username is available
+                {t('auth.register.usernameAvailable')}
               </motion.p>
             )}
           </div>
@@ -256,7 +299,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               htmlFor={`${formId}-email`}
               className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
-              Email Address
+              {t('auth.common.emailLabel')}
             </label>
             <input
               id={`${formId}-email`}
@@ -269,7 +312,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 color: form.fieldText,
               }}
               className={inputClass(errors.email && 'error')}
-              placeholder="Enter your email"
+              placeholder={t('auth.common.emailPlaceholder')}
             />
             {errors.email && (
               <motion.p
@@ -288,7 +331,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               htmlFor={`${formId}-display-name`}
               className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
-              Display Name (Optional)
+              {t('auth.register.displayNameLabel')}
             </label>
             <input
               id={`${formId}-display-name`}
@@ -301,7 +344,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 color: form.fieldText,
               }}
               className={inputClass()}
-              placeholder="How should we display your name?"
+              placeholder={t('auth.register.displayNamePlaceholder')}
             />
           </div>
           {/** Password */}
@@ -310,7 +353,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               htmlFor={`${formId}-password`}
               className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
-              Password
+              {t('auth.common.passwordLabel')}
             </label>
 
             <div className="relative">
@@ -325,13 +368,17 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                   color: form.fieldText,
                 }}
                 className={`${inputClass(errors.password && 'error')} pr-10`}
-                placeholder="Create a strong password"
+                placeholder={t('auth.register.passwordPlaceholder')}
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
+                aria-label={t(
+                  showPassword
+                    ? 'auth.common.hidePassword'
+                    : 'auth.common.showPassword',
+                )}
                 aria-pressed={showPassword}
                 className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
               >
@@ -347,7 +394,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               <div className="mt-2">
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="text-[color:var(--auth-muted)]">
-                    Password strength:
+                    {t('auth.register.strengthLabel')}
                   </span>
                   <span className="font-medium" style={{ color: strengthVar }}>
                     {getStrengthText()}
@@ -384,7 +431,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               htmlFor={`${formId}-confirm-password`}
               className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
             >
-              Confirm Password
+              {t('auth.register.confirmPasswordLabel')}
             </label>
             <input
               id={`${formId}-confirm-password`}
@@ -397,7 +444,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
                 color: form.fieldText,
               }}
               className={inputClass(errors.confirmPassword && 'error')}
-              placeholder="Confirm your password"
+              placeholder={t('auth.register.confirmPasswordPlaceholder')}
             />
             {errors.confirmPassword && (
               <motion.p
@@ -425,20 +472,7 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
               htmlFor={`${formId}-accept-terms`}
               className="ml-2 text-sm text-[color:var(--auth-muted)]"
             >
-              I agree to the{' '}
-              <button
-                type="button"
-                className="text-[color:var(--auth-link)] underline hover:text-[color:var(--auth-heading)]"
-              >
-                Terms of Service
-              </button>{' '}
-              and{' '}
-              <button
-                type="button"
-                className="text-[color:var(--auth-link)] underline hover:text-[color:var(--auth-heading)]"
-              >
-                Privacy Policy
-              </button>
+              {renderTermsAgreement()}
             </label>
           </div>
           {/** Create Account btn */}
@@ -481,10 +515,10 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
             {isLoading ? (
               <div className="flex items-center justify-center">
                 <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                Creating Account...
+                {t('auth.register.submitting')}
               </div>
             ) : (
-              'Create Account'
+              t('auth.register.submit')
             )}
           </motion.button>
         </form>

@@ -369,5 +369,55 @@
     "blockedTitle": "無法喺度顯示 {{host}}",
     "blockedDescription": "呢個網站指示瀏覽器唔好喺其他網站入面顯示佢。",
     "openHostInNewTab": "喺新分頁開啟 {{host}}"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "電郵地址",
+      "emailPlaceholder": "請輸入你的電郵地址",
+      "passwordLabel": "密碼",
+      "showPassword": "顯示密碼",
+      "hidePassword": "隱藏密碼",
+      "emailRequired": "請輸入電郵地址",
+      "emailInvalid": "電郵地址格式不正確",
+      "passwordRequired": "請輸入密碼"
+    },
+    "login": {
+      "title": "歡迎返嚟",
+      "subtitle": "登入後繼續使用 OrbitOS",
+      "passwordPlaceholder": "請輸入你的密碼",
+      "rememberMe": "記住我",
+      "forgotPassword": "唔記得密碼？",
+      "submit": "登入",
+      "submitting": "登入緊...",
+      "localAdmin": "以本機管理員身分繼續",
+      "localAdminNote": "只限本機開發，唔需要帳戶同密碼。"
+    },
+    "register": {
+      "title": "加入 OrbitOS",
+      "subtitle": "建立你嘅數碼工作空間",
+      "usernameLabel": "用戶名稱",
+      "usernamePlaceholder": "請揀選用戶名稱",
+      "usernameRequired": "請輸入用戶名稱",
+      "usernameTooShort": "用戶名稱至少要有 {{min}} 個字元",
+      "usernameTaken": "呢個用戶名稱已經有人用咗",
+      "usernameAvailable": "✓ 用戶名稱可以使用",
+      "displayNameLabel": "顯示名稱（選填）",
+      "displayNamePlaceholder": "你想我哋點樣顯示你嘅名稱？",
+      "passwordPlaceholder": "請建立一個高強度密碼",
+      "passwordTooShort": "密碼至少要有 {{min}} 個字元",
+      "strengthLabel": "密碼強度：",
+      "strengthWeak": "弱",
+      "strengthMedium": "中",
+      "strengthStrong": "強",
+      "confirmPasswordLabel": "確認密碼",
+      "confirmPasswordPlaceholder": "請再輸入一次密碼",
+      "passwordsMismatch": "兩次輸入嘅密碼唔一致",
+      "termsAgreement": "我同意{{terms}}同{{privacy}}",
+      "termsOfService": "服務條款",
+      "privacyPolicy": "私隱政策",
+      "termsRequired": "你必須接受條款及細則",
+      "submit": "建立帳戶",
+      "submitting": "建立緊帳戶..."
+    }
   }
 }

@@ -13,6 +13,11 @@ jest.mock('@/context/AuthContext', () => ({
   }),
 }));
 
+// The forms translate with useI18n; the real provider isn't needed here.
+jest.mock('@/context/I18nContext', () =>
+  require('./helpers/mockI18n').createI18nMock(),
+);
+
 /**
  * Read a presentation token the way the browser would: the card root
  * publishes custom properties that descendants resolve through their classes,
