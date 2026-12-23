@@ -84,6 +84,8 @@ export default function useEventReminders({ userId, notify, t, locale }) {
     const fired = new Set();
     const timers = new Map();
     let cancelled = false;
+    let requested = 0;
+    let applied = 0;
 
     const clearTimers = () => {
       timers.forEach((timer) => clearTimeout(timer));
@@ -91,6 +93,8 @@ export default function useEventReminders({ userId, notify, t, locale }) {
     };
 
     const refresh = async () => {
+      requested += 1;
+      const requestId = requested;
       const now = Date.now();
       // An event can start up to REMINDER_MAX_MINUTES after its reminder.
       const from = new Date(now - GRACE_MS);
@@ -106,7 +110,9 @@ export default function useEventReminders({ userId, notify, t, locale }) {
       } catch {
         return; // offline: try again at the next refresh
       }
-      if (cancelled) return;
+      // A newer reply was already used: this one is out of date.
+      if (cancelled || requestId < applied) return;
+      applied = requestId;
 
       clearTimers();
       for (const { key, event, delay } of planReminders(
