@@ -84,8 +84,8 @@ export const getLocalAdminUser = () => ({
   isActive: true,
 });
 
-export const generateToken = (userId) => {
-  return jwt.sign({ userId }, getJwtSecret(), { expiresIn: '7d' });
+export const generateToken = (userId, expiresIn = '7d') => {
+  return jwt.sign({ userId }, getJwtSecret(), { expiresIn });
 };
 
 export const generateLocalAdminToken = () =>
