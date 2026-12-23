@@ -159,3 +159,53 @@ describe('RegisterForm announcements', () => {
     ).toHaveAttribute('type', 'button');
   });
 });
+
+describe('RegisterForm username check', () => {
+  const TAKEN = 'Username is already taken';
+  const reply = (available) => ({
+    ok: true,
+    json: async () => ({ available }),
+  });
+  const wait = () => act(async () => jest.advanceTimersByTimeAsync(500));
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('forgets the answer as soon as the name changes', async () => {
+    global.fetch.mockResolvedValue(reply(false));
+    renderRegister();
+    typeIn('Username', 'taken');
+    await wait();
+    click('Create Account');
+    expect(screen.getByText(TAKEN)).toBeInTheDocument();
+
+    typeIn('Username', 'free-name');
+    click('Create Account');
+    expect(screen.queryByText(TAKEN)).toBeNull();
+  });
+
+  it('ignores a late reply about the previous name', async () => {
+    let answerFirst;
+    global.fetch
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValue(reply(true));
+    renderRegister();
+    typeIn('Username', 'taken');
+    await wait();
+    typeIn('Username', 'free-name');
+    await wait();
+    await act(async () => answerFirst(reply(false)));
+    click('Create Account');
+    expect(screen.queryByText(TAKEN)).toBeNull();
+  });
+
+  it('sends the name as one path segment', async () => {
+    global.fetch.mockResolvedValue({ ok: false, json: async () => ({}) });
+    renderRegister();
+    typeIn('Username', 'a/b?c');
+    await wait();
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/auth/check-username/a%2Fb%3Fc',
+    );
+  });
+});
