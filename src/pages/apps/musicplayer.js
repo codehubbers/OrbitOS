@@ -7,6 +7,8 @@ import {
   MAX_AUDIO_UPLOAD_BYTES,
 } from '@/context/MusicContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
+import { formatMegabytes, maxUploadBytesFor } from '@/lib/uploadLimits';
 
 const formatTime = (seconds) => {
   if (!seconds || Number.isNaN(seconds)) return '0:00';
@@ -93,6 +95,9 @@ function Visualiser({ isPlaying, getAnalyser }) {
  */
 function LibraryPanel({ theme }) {
   const { addTrack, playlist } = useMusic();
+  const { user } = useAuth();
+  // The user's own limit, never above the player's; the server checks again.
+  const maxBytes = Math.min(maxUploadBytesFor(user), MAX_AUDIO_UPLOAD_BYTES);
   const [files, setFiles] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -135,11 +140,11 @@ function LibraryPanel({ theme }) {
       setError('Please choose an audio file (mp3, wav, ogg, m4a, flac…).');
       return;
     }
-    if (file.size > MAX_AUDIO_UPLOAD_BYTES) {
+    if (file.size > maxBytes) {
       setError(
-        `"${file.name}" is too large. The maximum upload size is ${
-          MAX_AUDIO_UPLOAD_BYTES / (1024 * 1024)
-        } MB.`,
+        `"${file.name}" is too large. The maximum upload size is ${formatMegabytes(
+          maxBytes,
+        )}.`,
       );
       return;
     }
@@ -160,9 +165,14 @@ function LibraryPanel({ theme }) {
         body: form,
       });
       if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
         throw new Error(
           res.status === 413
-            ? 'Upload failed: the file is too large.'
+            ? `Upload failed: the file is too large${
+                body.maxBytes
+                  ? ` (limit ${formatMegabytes(body.maxBytes)})`
+                  : ''
+              }.`
             : 'Upload failed',
         );
       }

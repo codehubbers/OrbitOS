@@ -18,8 +18,9 @@ beforeAll(() => {
   });
 });
 
+let mockUser = null;
 jest.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ user: null, isLoading: false }),
+  useAuth: () => ({ user: mockUser, isLoading: false }),
 }));
 
 jest.mock('@/context/ThemeContext', () => ({
@@ -33,6 +34,7 @@ const uploaded = {
 };
 
 beforeEach(() => {
+  mockUser = null;
   global.fetch = jest.fn((url) => {
     if (url === '/api/files/upload') {
       return Promise.resolve({
@@ -92,6 +94,23 @@ it('refuses a file over 50 MB without sending it', async () => {
   fireEvent.change(input, { target: { files: [big] } });
 
   expect(await screen.findByText(/too large/)).toBeInTheDocument();
+  expect(global.fetch).not.toHaveBeenCalledWith(
+    '/api/files/upload',
+    expect.anything(),
+  );
+});
+
+it("follows the user's own lower limit", async () => {
+  mockUser = { permissions: { maxFileSize: 1024 * 1024 } };
+  const input = await openMyFiles();
+  const song = new File(['x'], 'song.mp3', { type: 'audio/mpeg' });
+  Object.defineProperty(song, 'size', { value: 1024 * 1024 + 1 });
+
+  fireEvent.change(input, { target: { files: [song] } });
+
+  expect(
+    await screen.findByText(/The maximum upload size is 1 MB/),
+  ).toBeInTheDocument();
   expect(global.fetch).not.toHaveBeenCalledWith(
     '/api/files/upload',
     expect.anything(),

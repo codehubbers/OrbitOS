@@ -3,6 +3,7 @@ import { verifyToken } from '../../../lib/auth';
 import { isAuthError } from '../../../lib/authErrors';
 import { OBJECT_ID } from '../../../middleware/withValidation';
 import File from '../../../models/File'; // You'll need to create this model
+import { formatMegabytes, maxUploadBytesFor } from '../../../lib/uploadLimits';
 
 // Audio is uploaded as a base64 data URL; an 8 MB file is ~10.7 MB encoded.
 // Stays below MongoDB's 16 MB document limit.
@@ -17,6 +18,18 @@ export function isValidMimeType(value) {
 }
 
 export const SEARCH_LIMIT = 20;
+
+/**
+ * Size of the file a `content` string stands for: the decoded bytes of a
+ * base64 data URL, or the UTF-8 bytes of plain text.
+ */
+export function storedBytes(content) {
+  const dataUrl = /^data:[^,]*;base64,(.*)$/s.exec(content);
+  if (!dataUrl) return Buffer.byteLength(content, 'utf8');
+  const base64 = dataUrl[1];
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  return Math.floor((base64.length * 3) / 4) - padding;
+}
 
 /** Makes user text safe to use inside a regular expression. */
 export const escapeRegex = (text) =>
@@ -100,6 +113,15 @@ export default async function handler(req, res) {
       }
       if (typeof name !== 'string' && !id) {
         return res.status(400).json({ error: 'File name is required' });
+      }
+      // The same per-user limit as POST /api/files/upload (#128), or a lower
+      // permissions.maxFileSize could be bypassed by saving through JSON.
+      const maxBytes = maxUploadBytesFor(user);
+      if (typeof content === 'string' && storedBytes(content) > maxBytes) {
+        return res.status(413).json({
+          error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
+          maxBytes,
+        });
       }
 
       if (id) {

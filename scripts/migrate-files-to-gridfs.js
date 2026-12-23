@@ -1,11 +1,17 @@
-// Moves audio and images stored as base64 data URLs inside File documents
-// into GridFS (#128), the way POST /api/files/upload stores new uploads.
+// The data side of #128, in two steps:
+// 1. Moves audio and images stored as base64 data URLs inside File documents
+//    into GridFS, the way POST /api/files/upload stores new uploads.
+// 2. Raises users still on the old 10 MB permissions.maxFileSize default to
+//    the new 50 MB one. The limit is now enforced, and without this step
+//    every existing account would stay capped at 10 MB. A value an admin set
+//    to anything else is left alone; one set to exactly 10 MB can't be told
+//    apart from the old default and is raised too.
 //
 // Usage:
 //   MONGODB_URI=mongodb://... node scripts/migrate-files-to-gridfs.js --dry-run
 //   MONGODB_URI=mongodb://... node scripts/migrate-files-to-gridfs.js
 //
-// --dry-run lists what would move and changes nothing. The real run is safe
+// --dry-run lists what would change and changes nothing. The real run is safe
 // to repeat and to stop halfway: a file is only switched once its bytes are
 // fully in GridFS, and only if nobody saved it in the meantime. Until a file
 // is moved, GET /api/files/:id keeps reading its base64 content.
@@ -18,6 +24,10 @@ const mongoose = require('mongoose');
 
 // Same bucket as src/lib/gridfs.js.
 const BUCKET_NAME = 'files';
+
+// Same values as src/lib/uploadLimits.js.
+const OLD_DEFAULT_MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 const DATA_URL = /^data:([^;,]+)(;[^,]*)?;base64,(.*)$/s;
 const BINARY_TYPE = /^(audio|image)\/[\w.+-]+$/i;
@@ -92,6 +102,28 @@ async function migrateBase64Files(
   return stats;
 }
 
+/**
+ * Raises users on the old 10 MB default to 50 MB. Resolves to the number of
+ * users concerned (to raise, in a dry run).
+ */
+async function raiseOldFileSizeLimit(
+  db,
+  { dryRun = false, log = console.log } = {},
+) {
+  const users = db.collection('users');
+  const filter = { 'permissions.maxFileSize': OLD_DEFAULT_MAX_FILE_SIZE };
+  if (dryRun) {
+    const count = await users.countDocuments(filter);
+    log(`would raise ${count} user(s) from 10 MB to 50 MB`);
+    return count;
+  }
+  const { modifiedCount } = await users.updateMany(filter, {
+    $set: { 'permissions.maxFileSize': MAX_UPLOAD_BYTES },
+  });
+  log(`raised ${modifiedCount} user(s) from 10 MB to 50 MB`);
+  return modifiedCount;
+}
+
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
   if (!process.env.MONGODB_URI) {
@@ -100,11 +132,13 @@ async function main() {
   }
   await mongoose.connect(process.env.MONGODB_URI);
   try {
-    const stats = await migrateBase64Files(mongoose.connection.db, { dryRun });
+    const { db } = mongoose.connection;
+    const stats = await migrateBase64Files(db, { dryRun });
+    const users = await raiseOldFileSizeLimit(db, { dryRun });
     console.log(
       dryRun
-        ? `Dry run: ${stats.found} file(s) would move, ${stats.skipped} skipped. Nothing changed.`
-        : `Done: ${stats.moved} file(s) moved (${stats.bytes} bytes), ${stats.skipped} skipped.`,
+        ? `Dry run: ${stats.found} file(s) would move, ${stats.skipped} skipped, ${users} user(s) would go to 50 MB. Nothing changed.`
+        : `Done: ${stats.moved} file(s) moved (${stats.bytes} bytes), ${stats.skipped} skipped, ${users} user(s) raised to 50 MB.`,
     );
   } finally {
     await mongoose.disconnect();
@@ -118,4 +152,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { migrateBase64Files };
+module.exports = { migrateBase64Files, raiseOldFileSizeLimit };

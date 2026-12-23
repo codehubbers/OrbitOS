@@ -9,7 +9,10 @@ import File from '@/models/File';
 import { MAX_UPLOAD_BYTES } from '@/lib/uploadLimits';
 import { createClient, startApiServer } from './helpers/apiServer';
 
-const { migrateBase64Files } = require('../../scripts/migrate-files-to-gridfs');
+const {
+  migrateBase64Files,
+  raiseOldFileSizeLimit,
+} = require('../../scripts/migrate-files-to-gridfs');
 
 let api;
 let alice;
@@ -325,5 +328,78 @@ describe('files saved before GridFS', () => {
       bytes: 0,
       skipped: 1,
     });
+  });
+});
+
+describe("a user's own permissions.maxFileSize", () => {
+  const MB = 1024 * 1024;
+  let carol;
+  const setLimit = (bytes) =>
+    db()
+      .collection('users')
+      .updateOne(
+        { username: 'carol' },
+        { $set: { 'permissions.maxFileSize': bytes } },
+      );
+
+  beforeAll(async () => {
+    carol = await register('carol');
+    await setLimit(1 * MB);
+  });
+
+  it('lets a file up to the limit through', async () => {
+    await upload(carol, randomBytes(1 * MB), 'exactly-1mb.mp3');
+  });
+
+  it('refuses one byte more, says the limit and stores nothing', async () => {
+    const before = await stored();
+    const res = await carol.postForm(
+      '/api/files/upload',
+      audioForm(randomBytes(1 * MB + 1)),
+    );
+    expect(res.status).toBe(413);
+    expect(res.body).toMatchObject({
+      error: 'File is too large: the limit is 1 MB',
+      maxBytes: 1 * MB,
+    });
+    expect(await stored()).toEqual(before);
+  });
+
+  it('applies to files saved as JSON too', async () => {
+    const big = `data:audio/mpeg;base64,${randomBytes(1 * MB + 1).toString('base64')}`;
+    const res = await carol.post('/api/files', {
+      name: 'big.mp3',
+      content: big,
+    });
+    expect(res.status).toBe(413);
+    expect(res.body.maxBytes).toBe(1 * MB);
+    expect(
+      (await carol.post('/api/files', { name: 'small.txt', content: 'hello' }))
+        .status,
+    ).toBe(201);
+  });
+
+  it('is raised from the old 10 MB default by the migration, and only that value', async () => {
+    const dave = await register('dave');
+    expect(dave.hasSession()).toBe(true);
+    await db()
+      .collection('users')
+      .updateOne(
+        { username: 'dave' },
+        { $set: { 'permissions.maxFileSize': 10 * MB } },
+      );
+    const lines = [];
+    const log = (line) => lines.push(line);
+    const limitOf = async (username) =>
+      (await db().collection('users').findOne({ username })).permissions
+        .maxFileSize;
+
+    expect(await raiseOldFileSizeLimit(db(), { dryRun: true, log })).toBe(1);
+    expect(await limitOf('dave')).toBe(10 * MB);
+
+    expect(await raiseOldFileSizeLimit(db(), { log })).toBe(1);
+    expect(await limitOf('dave')).toBe(MAX_UPLOAD_BYTES);
+    expect(await limitOf('carol')).toBe(1 * MB);
+    expect(await raiseOldFileSizeLimit(db(), { log })).toBe(0);
   });
 });

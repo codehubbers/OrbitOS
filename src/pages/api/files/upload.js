@@ -10,7 +10,11 @@ import dbConnect from '@/lib/mongodb';
 import { verifyToken } from '@/lib/auth';
 import { isAuthError } from '@/lib/authErrors';
 import { deleteStoredBytes, gridfsStorage } from '@/lib/gridfs';
-import { MAX_UPLOAD_BYTES } from '@/lib/uploadLimits';
+import {
+  formatMegabytes,
+  isBinaryUploadType,
+  maxUploadBytesFor,
+} from '@/lib/uploadLimits';
 import File from '@/models/File';
 import { isValidMimeType } from './index';
 
@@ -18,25 +22,39 @@ export const config = {
   api: { bodyParser: false },
 };
 
-// Text files keep going through POST /api/files, where they stay editable.
-const BINARY_TYPE = /^(audio|image)\//i;
-
 const MAX_NAME_LENGTH = 255;
 
-const receive = multer({
-  storage: gridfsStorage(),
-  limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0, parts: 1 },
-  fileFilter(req, file, accept) {
-    accept(
-      null,
-      isValidMimeType(file.mimetype) && BINARY_TYPE.test(file.mimetype),
-    );
-  },
-}).single('file');
+// Room for the multipart boundaries and part headers around the file.
+const MULTIPART_OVERHEAD = 64 * 1024;
 
-function readUpload(req, res) {
+const storage = gridfsStorage();
+
+/**
+ * Reads the one "file" part into GridFS. The size limit is the user's own
+ * (permissions.maxFileSize), so the multer instance is built per request.
+ * Text files are refused here: they keep going through POST /api/files,
+ * where they stay editable.
+ */
+function readUpload(req, res, maxBytes) {
+  const receive = multer({
+    storage,
+    limits: { fileSize: maxBytes, files: 1, fields: 0, parts: 1 },
+    fileFilter(request, file, accept) {
+      accept(
+        null,
+        isValidMimeType(file.mimetype) && isBinaryUploadType(file.mimetype),
+      );
+    },
+  }).single('file');
   return new Promise((resolve, reject) => {
     receive(req, res, (error) => (error ? reject(error) : resolve(req.file)));
+  });
+}
+
+function tooLarge(res, maxBytes) {
+  return res.status(413).json({
+    error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
+    maxBytes,
   });
 }
 
@@ -65,18 +83,20 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Failed to verify session' });
   }
 
-  // A declared size over the cap is refused before anything is stored.
+  const maxBytes = maxUploadBytesFor(user);
+
+  // A declared size over the limit is refused before anything is stored.
   const declared = Number(req.headers['content-length']);
-  if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES + 64 * 1024) {
-    return res.status(413).json({ error: 'File is too large' });
+  if (Number.isFinite(declared) && declared > maxBytes + MULTIPART_OVERHEAD) {
+    return tooLarge(res, maxBytes);
   }
 
   let file;
   try {
-    file = await readUpload(req, res);
+    file = await readUpload(req, res, maxBytes);
   } catch (error) {
     if (error.code === 'LIMIT_FILE_SIZE') {
-      return res.status(413).json({ error: 'File is too large' });
+      return tooLarge(res, maxBytes);
     }
     if (
       error.name === 'MulterError' ||
