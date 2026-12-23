@@ -5,7 +5,6 @@ import { useNotification } from '@/system/services/NotificationRegistry';
 export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
   const { showNotification } = useNotification();
   const [selectedImage, setSelectedImage] = useState(null);
-  const [crop, setCrop] = useState({ x: 0, y: 0, width: 200, height: 200 });
   const [rotation, setRotation] = useState(0);
   const [scale, setScale] = useState(1);
   const fileInputRef = useRef(null);
@@ -13,6 +12,8 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
+    // So picking the same file again still fires a change event.
+    e.target.value = '';
     if (!file) return;
 
     // Validate file type
@@ -41,29 +42,45 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
       const canvas = canvasRef.current;
       const ctx = canvas.getContext('2d');
       const img = new Image();
-      
+
       img.onload = async () => {
         canvas.width = 200;
         canvas.height = 200;
-        
+
         ctx.save();
         ctx.translate(100, 100);
         ctx.rotate((rotation * Math.PI) / 180);
         ctx.scale(scale, scale);
-        ctx.drawImage(img, -crop.width/2, -crop.height/2, crop.width, crop.height);
+        // Fill the square and keep the proportions, like the object-cover
+        // preview; drawing at 200x200 squashed photos that aren't square.
+        const cover = Math.max(200 / img.width, 200 / img.height);
+        const width = img.width * cover;
+        const height = img.height * cover;
+        ctx.drawImage(img, -width / 2, -height / 2, width, height);
         ctx.restore();
-        
+
         const dataURL = canvas.toDataURL('image/jpeg', 0.8);
-        
+
         try {
           await onSave(dataURL);
           showNotification('Avatar updated successfully!', 'success');
         } catch (error) {
-          showNotification('Failed to update avatar. Please try again.', 'error');
+          showNotification(
+            'Failed to update avatar. Please try again.',
+            'error',
+          );
           onClose();
         }
       };
-      
+
+      img.onerror = () => {
+        showNotification(
+          'That file is not an image OrbitOS can read.',
+          'error',
+        );
+        setSelectedImage(null);
+      };
+
       img.src = selectedImage;
     } catch (error) {
       showNotification('Error processing image. Please try again.', 'error');
@@ -89,12 +106,25 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
           </button>
         </div>
 
+        {/* Always mounted: "Change Image" needs it as much as "Choose Image". */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+
         <div className="space-y-4">
           {!selectedImage ? (
             <div className="text-center">
               <div className="w-32 h-32 mx-auto mb-4 bg-gray-700 rounded-full flex items-center justify-center">
                 {currentAvatar ? (
-                  <img src={currentAvatar} alt="Current" className="w-full h-full rounded-full object-cover" />
+                  <img
+                    src={currentAvatar}
+                    alt="Current"
+                    className="w-full h-full rounded-full object-cover"
+                  />
                 ) : (
                   <span className="text-4xl text-gray-400">📷</span>
                 )}
@@ -105,13 +135,6 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
               >
                 Choose Image
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileSelect}
-                className="hidden"
-              />
             </div>
           ) : (
             <div className="space-y-4">
@@ -123,7 +146,7 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
                     className="w-full h-full object-cover"
                     style={{
                       transform: `rotate(${rotation}deg) scale(${scale})`,
-                      transformOrigin: 'center'
+                      transformOrigin: 'center',
                     }}
                   />
                 </div>
@@ -131,7 +154,9 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Rotation</label>
+                  <label className="block text-sm text-gray-300 mb-1">
+                    Rotation
+                  </label>
                   <input
                     type="range"
                     min="-180"
@@ -144,7 +169,9 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Scale</label>
+                  <label className="block text-sm text-gray-300 mb-1">
+                    Scale
+                  </label>
                   <input
                     type="range"
                     min="0.5"
