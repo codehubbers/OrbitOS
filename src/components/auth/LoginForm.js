@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { getThemePresentation } from '@/themes/themePresentation';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
@@ -17,19 +18,20 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
   const [showPassword, setShowPassword] = useState(false);
 
   const { login, loginLocalAdmin } = useAuth();
+  const { t } = useI18n();
   const { form } = getThemePresentation(theme.id).auth;
 
   const validateForm = () => {
     const newErrors = {};
 
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('auth.common.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = t('auth.common.emailInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('auth.common.passwordRequired');
     }
 
     setErrors(newErrors);
@@ -129,10 +131,10 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             ←
           </button>
           <h2 className="mb-2 text-3xl font-bold text-[color:var(--auth-heading)]">
-            Welcome Back
+            {t('auth.login.title')}
           </h2>
           <p className="text-[color:var(--auth-muted)]">
-            Sign in to continue to OrbitOS
+            {t('auth.login.subtitle')}
           </p>
         </div>
 
@@ -146,7 +148,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 htmlFor={emailId}
                 className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
               >
-                Email Address
+                {t('auth.common.emailLabel')}
               </label>
               <input
                 id={emailId}
@@ -159,7 +161,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   color: form.fieldText,
                 }}
                 className={inputClass(errors.email && 'error')}
-                placeholder="Enter your email"
+                placeholder={t('auth.common.emailPlaceholder')}
               />
               {errors.email && (
                 <motion.p
@@ -178,7 +180,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 htmlFor={passwordId}
                 className="mb-2 block text-sm font-medium text-[color:var(--auth-label)]"
               >
-                Password
+                {t('auth.common.passwordLabel')}
               </label>
 
               {/* Input Wrapper with Icon */}
@@ -194,14 +196,18 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                     color: form.fieldText,
                   }}
                   className={`${inputClass(errors.password && 'error')} pr-10`}
-                  placeholder="Enter your password"
+                  placeholder={t('auth.login.passwordPlaceholder')}
                 />
 
                 {/* Eye Icon */}
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={`${showPassword ? 'Hide' : 'Show'} password`}
+                  aria-label={t(
+                    showPassword
+                      ? 'auth.common.hidePassword'
+                      : 'auth.common.showPassword',
+                  )}
                   aria-pressed={showPassword}
                   className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[color:var(--auth-muted)] transition-colors hover:text-[color:var(--auth-heading)]"
                 >
@@ -238,14 +244,14 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                 style={{ background: form.fieldBackground }}
               />
               <span className="ml-2 text-sm text-[color:var(--auth-muted)]">
-                Remember me
+                {t('auth.login.rememberMe')}
               </span>
             </label>
             <button
               type="button"
               className="text-sm text-[color:var(--auth-link)] transition-colors hover:text-[color:var(--auth-heading)]"
             >
-              Forgot password?
+              {t('auth.login.forgotPassword')}
             </button>
           </div>
 
@@ -277,10 +283,10 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             {isLoading ? (
               <div className="flex items-center justify-center">
                 <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                Signing in...
+                {t('auth.login.submitting')}
               </div>
             ) : (
-              'Sign In'
+              t('auth.login.submit')
             )}
           </motion.button>
         </form>
@@ -301,10 +307,12 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
                   color: form.successText,
                 }}
               >
-                {isLoading ? 'Signing in...' : 'Continue as Local Admin'}
+                {isLoading
+                  ? t('auth.login.submitting')
+                  : t('auth.login.localAdmin')}
               </motion.button>
               <p className="mt-2 text-xs text-[color:var(--auth-muted)]">
-                Local development only. No account or password required.
+                {t('auth.login.localAdminNote')}
               </p>
             </div>
           )}

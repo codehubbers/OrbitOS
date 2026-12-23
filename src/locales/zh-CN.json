@@ -369,5 +369,55 @@
     "blockedTitle": "无法在此处显示 {{host}}",
     "blockedDescription": "该网站禁止浏览器将其嵌入其他网站中显示。",
     "openHostInNewTab": "在新标签页中打开 {{host}}"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "电子邮箱",
+      "emailPlaceholder": "请输入你的电子邮箱",
+      "passwordLabel": "密码",
+      "showPassword": "显示密码",
+      "hidePassword": "隐藏密码",
+      "emailRequired": "请输入电子邮箱",
+      "emailInvalid": "电子邮箱格式不正确",
+      "passwordRequired": "请输入密码"
+    },
+    "login": {
+      "title": "欢迎回来",
+      "subtitle": "登录后继续使用 OrbitOS",
+      "passwordPlaceholder": "请输入你的密码",
+      "rememberMe": "记住我",
+      "forgotPassword": "忘记密码？",
+      "submit": "登录",
+      "submitting": "正在登录...",
+      "localAdmin": "以本地管理员身份继续",
+      "localAdminNote": "仅限本地开发，无需账号和密码。"
+    },
+    "register": {
+      "title": "加入 OrbitOS",
+      "subtitle": "创建你的数字工作空间",
+      "usernameLabel": "用户名",
+      "usernamePlaceholder": "请选择用户名",
+      "usernameRequired": "请输入用户名",
+      "usernameTooShort": "用户名至少需要 {{min}} 个字符",
+      "usernameTaken": "该用户名已被占用",
+      "usernameAvailable": "✓ 用户名可用",
+      "displayNameLabel": "显示名称（可选）",
+      "displayNamePlaceholder": "你希望我们如何显示你的名字？",
+      "passwordPlaceholder": "请创建一个高强度密码",
+      "passwordTooShort": "密码至少需要 {{min}} 个字符",
+      "strengthLabel": "密码强度：",
+      "strengthWeak": "弱",
+      "strengthMedium": "中",
+      "strengthStrong": "强",
+      "confirmPasswordLabel": "确认密码",
+      "confirmPasswordPlaceholder": "请再次输入密码",
+      "passwordsMismatch": "两次输入的密码不一致",
+      "termsAgreement": "我同意{{terms}}和{{privacy}}",
+      "termsOfService": "服务条款",
+      "privacyPolicy": "隐私政策",
+      "termsRequired": "你必须接受条款和条件",
+      "submit": "创建账号",
+      "submitting": "正在创建账号..."
+    }
   }
 }

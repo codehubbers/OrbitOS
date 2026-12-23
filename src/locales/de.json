@@ -369,5 +369,55 @@
     "blockedTitle": "{{host}} kann hier nicht angezeigt werden",
     "blockedDescription": "Diese Website weist Browser an, sie nicht innerhalb anderer Websites anzuzeigen.",
     "openHostInNewTab": "{{host}} in neuem Tab öffnen"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "E-Mail-Adresse",
+      "emailPlaceholder": "Gib deine E-Mail-Adresse ein",
+      "passwordLabel": "Passwort",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen",
+      "emailRequired": "E-Mail-Adresse ist erforderlich",
+      "emailInvalid": "E-Mail-Adresse ist ungültig",
+      "passwordRequired": "Passwort ist erforderlich"
+    },
+    "login": {
+      "title": "Willkommen zurück",
+      "subtitle": "Melde dich an, um mit OrbitOS fortzufahren",
+      "passwordPlaceholder": "Gib dein Passwort ein",
+      "rememberMe": "Angemeldet bleiben",
+      "forgotPassword": "Passwort vergessen?",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft...",
+      "localAdmin": "Als lokaler Admin fortfahren",
+      "localAdminNote": "Nur für die lokale Entwicklung. Kein Konto und kein Passwort nötig."
+    },
+    "register": {
+      "title": "Tritt OrbitOS bei",
+      "subtitle": "Erstelle deinen digitalen Arbeitsbereich",
+      "usernameLabel": "Benutzername",
+      "usernamePlaceholder": "Wähle einen Benutzernamen",
+      "usernameRequired": "Benutzername ist erforderlich",
+      "usernameTooShort": "Der Benutzername muss mindestens {{min}} Zeichen lang sein",
+      "usernameTaken": "Dieser Benutzername ist bereits vergeben",
+      "usernameAvailable": "✓ Benutzername ist verfügbar",
+      "displayNameLabel": "Anzeigename (optional)",
+      "displayNamePlaceholder": "Wie sollen wir deinen Namen anzeigen?",
+      "passwordPlaceholder": "Erstelle ein sicheres Passwort",
+      "passwordTooShort": "Das Passwort muss mindestens {{min}} Zeichen lang sein",
+      "strengthLabel": "Passwortstärke:",
+      "strengthWeak": "Schwach",
+      "strengthMedium": "Mittel",
+      "strengthStrong": "Stark",
+      "confirmPasswordLabel": "Passwort bestätigen",
+      "confirmPasswordPlaceholder": "Bestätige dein Passwort",
+      "passwordsMismatch": "Die Passwörter stimmen nicht überein",
+      "termsAgreement": "Ich stimme den {{terms}} und der {{privacy}} zu",
+      "termsOfService": "Nutzungsbedingungen",
+      "privacyPolicy": "Datenschutzerklärung",
+      "termsRequired": "Du musst die Nutzungsbedingungen akzeptieren",
+      "submit": "Konto erstellen",
+      "submitting": "Konto wird erstellt..."
+    }
   }
 }

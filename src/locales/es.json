@@ -369,5 +369,55 @@
     "blockedTitle": "{{host}} no se puede mostrar aquí",
     "blockedDescription": "Este sitio indica a los navegadores que no lo muestren dentro de otros sitios web.",
     "openHostInNewTab": "Abrir {{host}} en una pestaña nueva"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "Introduce tu correo electrónico",
+      "passwordLabel": "Contraseña",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "emailRequired": "El correo electrónico es obligatorio",
+      "emailInvalid": "El correo electrónico no es válido",
+      "passwordRequired": "La contraseña es obligatoria"
+    },
+    "login": {
+      "title": "Hola de nuevo",
+      "subtitle": "Inicia sesión para continuar en OrbitOS",
+      "passwordPlaceholder": "Introduce tu contraseña",
+      "rememberMe": "Recuérdame",
+      "forgotPassword": "¿Has olvidado tu contraseña?",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión...",
+      "localAdmin": "Continuar como administrador local",
+      "localAdminNote": "Solo para desarrollo local. No hace falta cuenta ni contraseña."
+    },
+    "register": {
+      "title": "Únete a OrbitOS",
+      "subtitle": "Crea tu espacio de trabajo digital",
+      "usernameLabel": "Nombre de usuario",
+      "usernamePlaceholder": "Elige un nombre de usuario",
+      "usernameRequired": "El nombre de usuario es obligatorio",
+      "usernameTooShort": "El nombre de usuario debe tener al menos {{min}} caracteres",
+      "usernameTaken": "Ese nombre de usuario ya está en uso",
+      "usernameAvailable": "✓ El nombre de usuario está disponible",
+      "displayNameLabel": "Nombre visible (opcional)",
+      "displayNamePlaceholder": "¿Cómo quieres que mostremos tu nombre?",
+      "passwordPlaceholder": "Crea una contraseña segura",
+      "passwordTooShort": "La contraseña debe tener al menos {{min}} caracteres",
+      "strengthLabel": "Seguridad de la contraseña:",
+      "strengthWeak": "Débil",
+      "strengthMedium": "Media",
+      "strengthStrong": "Fuerte",
+      "confirmPasswordLabel": "Confirmar contraseña",
+      "confirmPasswordPlaceholder": "Confirma tu contraseña",
+      "passwordsMismatch": "Las contraseñas no coinciden",
+      "termsAgreement": "Acepto los {{terms}} y la {{privacy}}",
+      "termsOfService": "Términos del servicio",
+      "privacyPolicy": "Política de privacidad",
+      "termsRequired": "Debes aceptar los términos y condiciones",
+      "submit": "Crear cuenta",
+      "submitting": "Creando cuenta..."
+    }
   }
 }

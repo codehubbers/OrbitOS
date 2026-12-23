@@ -369,5 +369,55 @@
     "blockedTitle": "{{host}} can't be shown here",
     "blockedDescription": "This site tells browsers not to display it inside other websites.",
     "openHostInNewTab": "Open {{host}} in a new tab"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "Enter your email",
+      "passwordLabel": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Email is invalid",
+      "passwordRequired": "Password is required"
+    },
+    "login": {
+      "title": "Welcome Back",
+      "subtitle": "Sign in to continue to OrbitOS",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign In",
+      "submitting": "Signing in...",
+      "localAdmin": "Continue as Local Admin",
+      "localAdminNote": "Local development only. No account or password required."
+    },
+    "register": {
+      "title": "Join OrbitOS",
+      "subtitle": "Create your digital workspace",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "Choose a username",
+      "usernameRequired": "Username is required",
+      "usernameTooShort": "Username must be at least {{min}} characters",
+      "usernameTaken": "Username is already taken",
+      "usernameAvailable": "✓ Username is available",
+      "displayNameLabel": "Display Name (Optional)",
+      "displayNamePlaceholder": "How should we display your name?",
+      "passwordPlaceholder": "Create a strong password",
+      "passwordTooShort": "Password must be at least {{min}} characters",
+      "strengthLabel": "Password strength:",
+      "strengthWeak": "Weak",
+      "strengthMedium": "Medium",
+      "strengthStrong": "Strong",
+      "confirmPasswordLabel": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "passwordsMismatch": "Passwords do not match",
+      "termsAgreement": "I agree to the {{terms}} and {{privacy}}",
+      "termsOfService": "Terms of Service",
+      "privacyPolicy": "Privacy Policy",
+      "termsRequired": "You must accept the terms and conditions",
+      "submit": "Create Account",
+      "submitting": "Creating Account..."
+    }
   }
 }
