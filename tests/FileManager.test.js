@@ -141,6 +141,67 @@ describe('File Manager upload and download (#176)', () => {
     expect(body.content).toMatch(/^data:text\/plain;base64,/);
   });
 
+  it('streams audio and images to POST /api/files/upload as multipart (#128)', async () => {
+    const fetchMock = jest.fn((url, options = {}) => {
+      if (url === '/api/files/upload') {
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          json: async () => ({}),
+        });
+      }
+      if (url === '/api/files') return listFilesResponse();
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    global.fetch = fetchMock;
+
+    await renderLocalFiles();
+
+    const input = document.getElementById('fileUpload');
+    const song = new File(['ID3'], 'song.mp3', { type: 'audio/mpeg' });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [song] } });
+    });
+
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([url]) => url === '/api/files/upload'),
+      ).toBe(true);
+    });
+    const [, options] = fetchMock.mock.calls.find(
+      ([url]) => url === '/api/files/upload',
+    );
+    expect(options.method).toBe('POST');
+    expect(options.body).toBeInstanceOf(FormData);
+    expect(options.body.get('file').name).toBe('song.mp3');
+    expect(
+      fetchMock.mock.calls.some(
+        ([url, o]) => url === '/api/files' && o?.method === 'POST',
+      ),
+    ).toBe(false);
+  });
+
+  it('refuses a file over the limit without sending it', async () => {
+    const fetchMock = jest.fn((url) => {
+      if (url === '/api/files') return listFilesResponse();
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+    global.fetch = fetchMock;
+
+    await renderLocalFiles();
+
+    const input = document.getElementById('fileUpload');
+    const big = new File(['x'], 'big.wav', { type: 'audio/wav' });
+    Object.defineProperty(big, 'size', { value: 50 * 1024 * 1024 + 1 });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [big] } });
+    });
+
+    expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(
+      false,
+    );
+  });
+
   it('downloads a file from GET /api/files/[id] as a blob', async () => {
     const blob = new Blob(['binary'], { type: 'audio/mpeg' });
     const fetchMock = jest.fn((url) => {
