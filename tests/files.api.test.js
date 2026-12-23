@@ -167,13 +167,26 @@ describe('GET /api/files/:id', () => {
 
   it('returns 401 instead of crashing when not signed in', async () => {
     const { verifyToken } = jest.requireMock('@/lib/auth');
-    verifyToken.mockRejectedValueOnce(new Error('No token provided'));
+    verifyToken.mockRejectedValueOnce(new AuthError('No token provided'));
     const res = createResponse();
     await fileHandler(
       { method: 'GET', query: { id: FILE_ID }, headers: {} },
       res,
     );
     expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it('returns 503 when the database is down, not 401', async () => {
+    jest
+      .requireMock('@/lib/mongodb')
+      .default.mockRejectedValueOnce(new Error('no server'));
+    jest.spyOn(console, 'error').mockImplementationOnce(() => {});
+    const res = createResponse();
+    await fileHandler(
+      { method: 'GET', query: { id: FILE_ID }, headers: {} },
+      res,
+    );
+    expect(res.status).toHaveBeenCalledWith(503);
   });
 
   it('returns 404 for malformed ids without querying MongoDB', async () => {
