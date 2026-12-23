@@ -22,6 +22,7 @@ const COMMANDS = new Map([
   ls         - List files and directories
   cd         - Change directory
   open       - Launch an application
+  theme      - Change OrbitOS theme
   about      - About OrbitOS Terminal
   history    - Show command history
 
@@ -159,16 +160,29 @@ File operations are demonstrations only.`;
     'open',
     {
       description: 'Launch an application',
-      execute: (args, user, cwd, history, theme, apps, dispatch) => {
+      execute: (args, user, cwd, history, theme, switchTheme, dispatch) => {
         if (!args[0]) return 'open: missing operand';
 
-        const app = apps.find((app) => app.id === args[0].trim());
+        const app = appRegistry
+          .getAllApps()
+          .find((app) => app.id === args[0].trim());
         if (app === undefined) return `open: app '${args[0]}' does not exist`;
 
         dispatch({
           type: 'OPEN_APP',
           payload: app,
         });
+      },
+    },
+  ],
+  [
+    'theme',
+    {
+      description: 'Launch an application',
+      execute: (args, user, cwd, history, theme, switchTheme) => {
+        if (!args[0]) return `Current theme: ${theme}`;
+
+        if (!switchTheme(args[0])) return 'Invalid theme';
       },
     },
   ],
@@ -205,7 +219,7 @@ Commands simulate a filesystem but do not perform real operations.`;
 ]);
 
 export default function Terminal() {
-  const { theme } = useTheme();
+  const { theme, switchTheme } = useTheme();
   const { user } = useAuth();
   const { dispatch } = useApp();
   const appTheme = theme.app;
@@ -294,7 +308,7 @@ export default function Terminal() {
       currentDir,
       updatedHistory,
       theme.id,
-      appRegistry.getAllApps(),
+      switchTheme,
       dispatch,
     );
 

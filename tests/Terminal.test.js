@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Terminal from '@/pages/apps/terminal';
 
 const mockDispatch = jest.fn();
+const mockSwitchTheme = jest.fn();
 
 jest.mock('@/context/AppContext', () => ({
   useApp: () => ({
@@ -19,6 +20,11 @@ jest.mock('@/context/ThemeContext', () => ({
         text_subtle: 'text-gray-400',
       },
     },
+    switchTheme: mockSwitchTheme,
+    themes: () => ({
+      light: { id: 'light' },
+      dark: { id: 'dark' },
+    }),
   }),
 }));
 
@@ -219,6 +225,24 @@ describe('Terminal', () => {
     expect(
       screen.getByText("open: app 'unknown' does not exist"),
     ).toBeInTheDocument();
+  });
+
+  it('prints current theme when no theme is supplied to theme command', () => {
+    typeCommand('theme');
+    expect(mockSwitchTheme).not.toHaveBeenCalled();
+    expect(screen.getByText('Current theme: dark')).toBeInTheDocument();
+  });
+
+  it('changes theme with theme command', () => {
+    typeCommand('theme light');
+    expect(mockSwitchTheme).toHaveBeenCalled();
+  });
+
+  it('detects invalid themes', () => {
+    typeCommand('theme unknown');
+    // switchTheme gets called and returns false if the theme is not found
+    expect(mockSwitchTheme).toHaveBeenCalled();
+    expect(screen.getByText('Invalid theme')).toBeInTheDocument();
   });
 
   it('navigates history with arrow keys', () => {
