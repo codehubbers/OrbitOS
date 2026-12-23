@@ -9,22 +9,8 @@ import React, { useState, useCallback } from 'react';
 import { useApp } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Import app components for tab content rendering
-import NotesApp from '@/pages/apps/notes';
-import BrowserApp from '@/pages/apps/browser';
-import SettingsApp from '@/pages/apps/settings';
-import MonitorApp from '@/pages/apps/monitor';
-import FilemanagerApp from '@/pages/apps/filemanager';
-import Calculator from '@/pages/apps/calculator';
-
-const appComponents = {
-  notes: NotesApp,
-  browser: BrowserApp,
-  settings: SettingsApp,
-  monitor: MonitorApp,
-  filemanager: FilemanagerApp,
-  calculator: Calculator,
-};
+import appComponents from './appComponents';
+import DynamicApp from './DynamicApp';
 
 const TabManager = ({ groupId, onClose }) => {
   const { state, dispatch } = useApp();
@@ -103,6 +89,10 @@ const TabManager = ({ groupId, onClose }) => {
     }
 
     const AppComponent = appComponents[activeApp.component];
+    // Apps installed from the App Store, as in Desktop.
+    if (!AppComponent && activeApp.component) {
+      return <DynamicApp key={activeApp.id} appId={activeApp.component} />;
+    }
     if (!AppComponent) {
       return (
         <div className="flex items-center justify-center h-full text-red-500">
@@ -124,10 +114,11 @@ const TabManager = ({ groupId, onClose }) => {
       <div className="flex items-center bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
         <div className="flex-1 flex overflow-x-auto">
           {tabs.map((tab) => (
-            <motion.button
+            // Two buttons side by side: a button inside a button is invalid
+            // HTML, and keyboard users couldn't reach the inner one.
+            <motion.div
               key={tab.id}
-              onClick={() => switchTab(tab.id)}
-              className={`flex items-center space-x-2 px-4 py-2 border-r border-gray-200 dark:border-gray-600 whitespace-nowrap ${
+              className={`flex items-center border-r border-gray-200 dark:border-gray-600 whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400'
                   : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600'
@@ -135,18 +126,30 @@ const TabManager = ({ groupId, onClose }) => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
-              <span className="text-lg">{tab.icon}</span>
-              <span className="text-sm font-medium">{tab.name}</span>
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeTab(tab.id);
-                }}
-                className="ml-2 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
+                type="button"
+                onClick={() => switchTab(tab.id)}
+                aria-current={activeTab === tab.id ? 'true' : undefined}
+                className="flex items-center space-x-2 py-2 pl-4 pr-2"
+              >
+                {typeof tab.icon === 'string' && tab.icon.startsWith('/') ? (
+                  <img src={tab.icon} alt="" className="h-5 w-5" />
+                ) : (
+                  <span className="text-lg" aria-hidden="true">
+                    {tab.icon || '📱'}
+                  </span>
+                )}
+                <span className="text-sm font-medium">{tab.name}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => removeTab(tab.id)}
+                aria-label={`Remove ${tab.name} from this group`}
+                className="py-2 pl-1 pr-4 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
               >
                 ×
               </button>
-            </motion.button>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -25,24 +25,9 @@ import WindowTopBarKeyShortcutRegistrationService from '@/system/services/Window
 import AppRegistry from '@/system/services/AppRegistry';
 import SettingsAppDefinition from '@/system/apps/SettingsApp';
 
-// App component imports for the mapping
-import NotesApp from '@/pages/apps/notes';
-import BrowserApp from '@/pages/apps/browser';
-import SettingsApp from '@/pages/apps/settings';
-import MonitorApp from '@/pages/apps/monitor';
-import FilemanagerApp from '@/pages/apps/filemanager';
-import Calculator from '@/pages/apps/calculator';
-import AppStoreApp from '@/pages/apps/appstore';
-import WeatherApp from '@/pages/apps/weather';
-import MusicPlayerApp from '@/pages/apps/musicplayer';
-import PhotosApp from '@/pages/apps/photos';
-import PaintApp from '@/pages/apps/paint';
-import GamesApp from '@/pages/apps/games';
-import TextEditor from '@/pages/apps/texteditor';
-import Terminal from '@/pages/apps/terminal';
-import TodoApp from '@/pages/apps/todo';
+import builtInApps from './appComponents';
+import DynamicApp from './DynamicApp';
 import TaskReminders from './TaskReminders';
-import CalendarApp from '@/pages/apps/calendar';
 import CalendarReminders from './CalendarReminders';
 
 import TabManager from './TabManager';
@@ -50,82 +35,8 @@ import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
 
 const appComponents = {
-  notes: NotesApp,
-  browser: BrowserApp,
-  settings: SettingsApp,
-  monitor: MonitorApp,
-  filemanager: FilemanagerApp,
-  calculator: Calculator,
-  appstore: AppStoreApp,
-  weather: WeatherApp,
-  musicplayer: MusicPlayerApp,
-  photos: PhotosApp,
-  paint: PaintApp,
-  games: GamesApp,
-  texteditor: TextEditor,
-  terminal: Terminal,
-  todo: TodoApp,
-  calendar: CalendarApp,
-
+  ...builtInApps,
   'tab-manager': TabManager,
-};
-
-// Dynamic app component for installed apps
-const DynamicApp = ({ appId }) => {
-  const [AppComponent, setAppComponent] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const loadApp = async () => {
-      try {
-        // Get app code from GitHub
-        const response = await fetch(
-          `https://raw.githubusercontent.com/codehubbers/OrbitOSPackages/main/${appId}/App.jsx`,
-        );
-        const appCode = await response.text();
-
-        // Create sandboxed component
-        const componentFactory = new Function(
-          'React',
-          `
-          ${appCode}
-          return App;
-        `,
-        );
-
-        const Component = componentFactory(React);
-        setAppComponent(() => Component);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadApp();
-  }, [appId]);
-
-  if (loading)
-    return React.createElement(
-      'div',
-      { style: { padding: '20px' } },
-      'Loading app...',
-    );
-  if (error)
-    return React.createElement(
-      'div',
-      { style: { padding: '20px', color: 'red' } },
-      `Error: ${error}`,
-    );
-  if (!AppComponent)
-    return React.createElement(
-      'div',
-      { style: { padding: '20px' } },
-      'App not found',
-    );
-
-  return React.createElement(AppComponent);
 };
 
 export default function Desktop() {
