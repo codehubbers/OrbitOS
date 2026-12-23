@@ -116,7 +116,7 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
         <div
           role="menu"
           aria-label={t('taskbar.startMenu')}
-          className={`absolute bottom-16 start-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56`}
+          className={`absolute bottom-16 start-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain`}
         >
           {apps.map((app) => (
             <button
@@ -131,7 +131,7 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
               <IconDisplay
                 icon={app.icon}
                 alt={appName(app)}
-                className="w-8 h-8"
+                className="w-8 h-8 shrink-0"
               />
               <span>{appName(app)}</span>
             </button>
