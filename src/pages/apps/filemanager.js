@@ -204,7 +204,7 @@ export default function FileManagerApp() {
     setIsLoadingLocal(true);
     setError(null);
     try {
-      const res = await fetch('/api/files');
+      const res = await fetch('/api/files?meta=1');
       if (!res.ok) {
         // Expected states (signed out, no database in local dev): show a
         // message instead of throwing, which Next.js dev turns into an overlay.

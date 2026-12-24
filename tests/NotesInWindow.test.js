@@ -165,3 +165,137 @@ it('File › Save As Local downloads the note with the prompted name', async () 
     else delete URL.revokeObjectURL;
   }
 });
+
+describe('which file Save writes to', () => {
+  const SAVED = { _id: 'a'.repeat(24), name: 'old.txt', content: 'old text' };
+
+  const menuItem = (services, label) =>
+    services.dropdownService
+      .getDropdowns()
+      .find((d) => d.label === 'File')
+      .items.find((i) => i.label === label);
+
+  const saves = () =>
+    global.fetch.mock.calls
+      .filter(([url, o]) => url === '/api/files' && o?.method === 'POST')
+      .map(([, o]) => JSON.parse(o.body));
+
+  const openSaved = async () => {
+    localStorage.setItem('orbitos-notes', '[]');
+    localStorage.setItem('orbitos-current-note', JSON.stringify(SAVED));
+    const services = createServices();
+    const view = renderNotes(services);
+    await act(async () => {});
+    return { services, ...view };
+  };
+
+  it('updates the open file', async () => {
+    const { services, container } = await openSaved();
+    expect(editor(container).value).toBe('old text');
+    expect(menuItem(services, 'Save').disabled).toBe(true);
+
+    fireEvent.change(editor(container), { target: { value: 'edited' } });
+    await act(async () => menuItem(services, 'Save').action());
+    expect(saves()).toEqual([
+      { id: SAVED._id, name: 'old.txt', content: 'edited' },
+    ]);
+  });
+
+  it('creates a new file after File > New instead of overwriting the old one', async () => {
+    const { services, container } = await openSaved();
+    act(() => menuItem(services, 'New').action());
+    fireEvent.change(editor(container), { target: { value: 'brand new' } });
+    await act(async () => menuItem(services, 'Save').action());
+
+    expect(saves()).toHaveLength(1);
+    expect(saves()[0]).toEqual({ name: 'new.txt', content: 'brand new' });
+  });
+
+  it('ignores a note another browser tab opened meanwhile', async () => {
+    const { services, container } = await openSaved();
+    localStorage.setItem(
+      'orbitos-current-note',
+      JSON.stringify({ _id: 'b'.repeat(24), name: 'other.txt' }),
+    );
+    fireEvent.change(editor(container), { target: { value: 'edited' } });
+    await act(async () => menuItem(services, 'Save').action());
+    expect(saves()[0].id).toBe(SAVED._id);
+  });
+
+  it('keeps a new note separate from a save that finishes late', async () => {
+    const { services, container } = await openSaved();
+    fireEvent.change(editor(container), { target: { value: 'edited' } });
+    let finish;
+    global.fetch.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = resolve)),
+    );
+    await act(async () => {
+      menuItem(services, 'Save').action();
+    });
+    act(() => menuItem(services, 'New').action());
+    await act(async () =>
+      finish({ ok: true, json: () => Promise.resolve({ file: SAVED }) }),
+    );
+    fireEvent.change(editor(container), { target: { value: 'second' } });
+    await act(async () => menuItem(services, 'Save').action());
+    expect(saves()[1].id).toBeUndefined();
+  });
+
+  it('updates a file the launcher opened while Notes was running', async () => {
+    const { services, container } = await openSaved();
+    const note = { _id: 'c'.repeat(24), name: 'found.txt', content: 'found' };
+    act(() => {
+      window.dispatchEvent(new CustomEvent('notes-load', { detail: { note } }));
+    });
+    fireEvent.change(editor(container), { target: { value: 'found it' } });
+    await act(async () => menuItem(services, 'Save').action());
+    expect(saves()).toEqual([
+      { id: note._id, name: 'found.txt', content: 'found it' },
+    ]);
+  });
+
+  it('shows the file the launcher picked on the very first start', async () => {
+    localStorage.setItem('orbitos-current-note', JSON.stringify(SAVED));
+    const { container } = renderNotes();
+    await act(async () => {});
+    expect(editor(container).value).toBe('old text');
+  });
+
+  it.each(['{not json', '[]', 'null'])(
+    'opens when the stored notes are %s',
+    async (stored) => {
+      localStorage.setItem('orbitos-notes', stored);
+      const { container } = renderNotes();
+      await act(async () => {});
+      expect(editor(container)).toBeInTheDocument();
+    },
+  );
+});
+
+describe('Replace All', () => {
+  const open = async (text) => {
+    const services = createServices();
+    const { container } = renderNotes(services);
+    await act(async () => {});
+    fireEvent.change(editor(container), { target: { value: text } });
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent('toggle-find-replace', { detail: { show: true } }),
+      );
+    });
+    return container;
+  };
+  const find = (text) =>
+    fireEvent.change(screen.getByPlaceholderText('Find'), {
+      target: { value: text },
+    });
+  it('inserts $ signs in the replacement as they are', async () => {
+    const textarea = editor(await open('price price'));
+    find('price');
+    fireEvent.change(screen.getByPlaceholderText('Replace with'), {
+      target: { value: '$& $$5' },
+    });
+    fireEvent.click(screen.getByText('Replace All'));
+    expect(textarea.value).toBe('$& $$5 $& $$5');
+  });
+});

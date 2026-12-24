@@ -46,7 +46,9 @@ async function handleGet(req, res) {
   let user;
   try {
     user = await verifyToken(req);
-  } catch {
+  } catch (error) {
+    // The caller answers 500 for anything that isn't a missing session.
+    if (!isAuthError(error)) throw error;
     return res.status(401).json({ error: 'Unauthorized' });
   }
   const { id } = req.query;
@@ -107,7 +109,12 @@ async function handleGet(req, res) {
 }
 
 export default async function handler(req, res) {
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch (error) {
+    console.error('File API: database unavailable:', error.message);
+    return res.status(503).json({ error: 'File storage is unavailable' });
+  }
 
   if (req.method === 'GET') {
     try {

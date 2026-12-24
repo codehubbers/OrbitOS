@@ -129,7 +129,7 @@ export default function Monitor() {
                     >
                       <td className="px-4 py-3 font-medium">{displayName}</td>
                       <td className="px-4 py-3 tabular-nums">
-                        {app.processId}
+                        {app.processId ?? '—'}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button

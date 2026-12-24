@@ -1,5 +1,4 @@
-import dbConnect from '../../../lib/mongodb';
-import { verifyToken } from '../../../lib/auth';
+import { getRequestUser } from '../../../lib/requestUser';
 import User from '../../../models/User';
 import { body } from 'express-validator';
 import { withValidation } from '../../../middleware/withValidation';
@@ -18,14 +17,14 @@ const rules = [
 ];
 
 async function handler(req, res) {
-  await dbConnect();
-
   if (req.method !== 'PUT') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const user = await getRequestUser(req, res);
+  if (!user) return;
+
   try {
-    const user = await verifyToken(req);
     const { avatar } = req.body;
 
     if (!avatar) {
@@ -37,7 +36,8 @@ async function handler(req, res) {
 
     res.json({ message: 'Avatar updated successfully' });
   } catch (error) {
-    res.status(401).json({ error: 'Unauthorized' });
+    console.error('Avatar API: save failed:', error.message);
+    res.status(500).json({ error: 'Failed to save avatar' });
   }
 }
 

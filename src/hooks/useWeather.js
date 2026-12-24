@@ -14,6 +14,7 @@ export default function useWeather() {
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const initialized = useRef(false);
+  const latestLoad = useRef(0);
 
   useEffect(() => {
     if (savedWeather?.unit === 'C' || savedWeather?.unit === 'F') {
@@ -47,6 +48,9 @@ export default function useWeather() {
   );
 
   const loadWeather = useCallback(async (nextLocation) => {
+    // Only the newest request counts: a slow reply for the previous city must
+    // not replace the forecast of the one just picked.
+    const load = ++latestLoad.current;
     setLoading(true);
     setError('');
     try {
@@ -59,14 +63,16 @@ export default function useWeather() {
       if (!response.ok) {
         throw new Error(data.error || 'Unable to load the weather.');
       }
+      if (load !== latestLoad.current) return;
       setLocation(nextLocation);
       setForecast(data);
     } catch (loadError) {
+      if (load !== latestLoad.current) return;
       setError(
         loadError.message || 'Unable to load the weather. Please try again.',
       );
     } finally {
-      setLoading(false);
+      if (load === latestLoad.current) setLoading(false);
     }
   }, []);
 

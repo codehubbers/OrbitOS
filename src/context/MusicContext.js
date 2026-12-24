@@ -115,8 +115,9 @@ export function MusicProvider({ children }) {
     const onError = () => {
       setIsPlaying(false);
       if (!audio.getAttribute('src')) return;
+      const track = playlistRef.current[currentIndexRef.current];
       setError(
-        `Couldn't play "${currentTrack?.title || 'this track'}". The file may be missing or in an unsupported format.`,
+        `Couldn't play "${track?.title || 'this track'}". The file may be missing or in an unsupported format.`,
       );
     };
     const onEnded = () => {
@@ -144,6 +145,16 @@ export function MusicProvider({ children }) {
           return;
         }
       }
+      if (nextIndex === currentIndexRef.current) {
+        // A playlist of one on repeat: the track doesn't change, so nothing
+        // else would start it again.
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+        return;
+      }
+      // The browser fires `pause` just before `ended`, so without this the
+      // track-change effect would load the next track but not play it.
+      setIsPlaying(true);
       setCurrentIndex(nextIndex);
     };
 
