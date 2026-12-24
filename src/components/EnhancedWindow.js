@@ -6,6 +6,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import SnapLayoutPicker from '@/system/components/SnapLayoutPicker';
+import { focusRing } from '@/system/components/WindowTitleBar';
 import getSnapLayoutPicker from '@/lib/snapLayoutPicker';
 import { TASKBAR_HEIGHT } from '@/system/config/window';
 
@@ -172,14 +173,15 @@ export default function EnhancedWindow({
               </span>
             </div>
             <div
-              className="flex items-center gap-1"
+              className={`flex items-center gap-1 ${theme.window.text}`}
+              data-testid="window-controls"
               onMouseDown={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}
             >
               {snapPicker && <SnapLayoutPicker theme={theme} {...snapPicker} />}
               <button
                 onClick={handleToggleAlwaysOnTop}
-                className={`w-3 h-3 rounded-full transition-colors ${
+                className={`w-3 h-3 rounded-full transition-colors ${focusRing} ${
                   app.alwaysOnTop === true
                     ? 'bg-green-500 hover:bg-green-600'
                     : 'bg-gray-400 hover:bg-gray-500'
@@ -197,19 +199,19 @@ export default function EnhancedWindow({
               />
               <button
                 onClick={handleMinimize}
-                className="w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors"
+                className={`w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors ${focusRing}`}
                 title="Minimize"
                 aria-label="Minimize window"
               />
               <button
                 onClick={handleToggleMaximize}
-                className="w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600"
+                className={`w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600 ${focusRing}`}
                 title={isMaximized ? 'Restore' : 'Maximize'}
                 aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
               />
               <button
                 onClick={handleClose}
-                className="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600"
+                className={`w-3 h-3 bg-red-500 rounded-full hover:bg-red-600 ${focusRing}`}
                 title="Close"
                 aria-label="Close window"
               />

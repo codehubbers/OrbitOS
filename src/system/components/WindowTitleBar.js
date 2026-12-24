@@ -6,9 +6,10 @@ import React, { memo } from 'react';
 import SnapLayoutPicker from './SnapLayoutPicker';
 
 // Visible keyboard focus for the title-bar controls (#81). `outline-current`
-// follows the active theme's title-bar text colour, so the ring stays
-// visible in every theme (including High Contrast).
-const focusRing =
+// draws the ring in the button's text colour, so the controls' container
+// must carry the theme's window text colour (`theme.window.text`) for the
+// ring to stay visible in every theme, including the dark ones.
+export const focusRing =
   'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 
 const WindowTitleBar = ({
@@ -39,7 +40,10 @@ const WindowTitleBar = ({
       >
         {app.name}
       </span>
-      <div className="flex items-center gap-1">
+      <div
+        className={`flex items-center gap-1 ${theme.window.text}`}
+        data-testid="window-controls"
+      >
         {snapPicker && <SnapLayoutPicker theme={theme} {...snapPicker} />}
         <button
           onClick={(e) => {
