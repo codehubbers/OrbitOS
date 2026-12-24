@@ -1,6 +1,6 @@
 // src/components/EnhancedWindow.js
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,6 +20,8 @@ export default function EnhancedWindow({
   keyShortcutService,
 }) {
   const { state, dispatch } = useApp();
+  // Labels the window (role="dialog") with its title bar text (#81).
+  const titleId = useId();
   const [size, setSize] = useState(DEFAULT_SIZE);
   const { theme } = useTheme();
   const [position, setPosition] = useState({
@@ -134,6 +136,8 @@ export default function EnhancedWindow({
           transition={{ duration: 0.2, ease: 'easeOut' }}
           className={`absolute ${theme.window.bg} ${theme.window.border} border rounded-lg shadow-lg overflow-hidden`}
           data-testid={`app-window-${app.id}`}
+          role="dialog"
+          aria-labelledby={titleId}
           style={{
             left: isMaximized ? 0 : position.x,
             top: isMaximized ? 0 : position.y,
@@ -160,7 +164,10 @@ export default function EnhancedWindow({
               {topBarService?.icon && (
                 <img src={topBarService.icon} alt="" className="w-4 h-4" />
               )}
-              <span className={`font-medium text-sm ${theme.window.text}`}>
+              <span
+                id={titleId}
+                className={`font-medium text-sm ${theme.window.text}`}
+              >
                 {topBarService?.getDisplayTitle() || app.name}
               </span>
             </div>

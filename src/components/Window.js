@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,6 +18,8 @@ export default function Window({ app, children }) {
   const { theme } = useTheme();
 
   const [isMaximized, setIsMaximized] = useState(false);
+  // Labels the window (role="dialog") with its title bar text (#81).
+  const titleId = useId();
 
   const savedState = useRef({
     position: null,
@@ -227,6 +229,8 @@ export default function Window({ app, children }) {
             }}
             className={`absolute ${theme.window.bg} ${theme.window.border} border rounded-lg shadow-lg overflow-hidden`}
             data-testid={`app-window-${app.id}`}
+            role="dialog"
+            aria-labelledby={titleId}
             style={{
               left: position.x,
               top: position.y,
@@ -240,6 +244,7 @@ export default function Window({ app, children }) {
             {/* Window title bar */}
             <WindowTitleBar
               app={app}
+              titleId={titleId}
               snapPicker={snapPicker}
               theme={theme}
               isMaximized={isMaximized}

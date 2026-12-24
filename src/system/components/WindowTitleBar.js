@@ -13,6 +13,7 @@ const focusRing =
 
 const WindowTitleBar = ({
   app,
+  titleId,
   snapPicker,
   theme,
   isMaximized,
@@ -32,6 +33,7 @@ const WindowTitleBar = ({
       onDoubleClick={onDoubleClick}
     >
       <span
+        id={titleId}
         className={`font-medium text-sm ${theme.window.text} select-none`}
         style={{ userSelect: 'none' }}
       >
