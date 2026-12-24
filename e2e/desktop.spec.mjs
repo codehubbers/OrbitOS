@@ -346,7 +346,10 @@ test('saves and restores a named window arrangement per signed-in user', async (
   await expect(calculator).toBeVisible();
 
   await page.getByRole('button', { name: 'Saved window arrangements' }).click();
-  const dialog = page.getByRole('dialog');
+  // Open windows are dialogs too (#81), so pick this one by its name.
+  const dialog = page.getByRole('dialog', {
+    name: 'Saved window arrangements',
+  });
   await dialog.getByLabel('Arrangement name').fill('Work setup');
   await dialog.getByRole('button', { name: 'Save current windows' }).click();
   await expect(dialog.getByRole('status')).toHaveText('Arrangement saved.');
@@ -359,10 +362,7 @@ test('saves and restores a named window arrangement per signed-in user', async (
   await expect(calculator).toBeHidden();
 
   await page.getByRole('button', { name: 'Saved window arrangements' }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Restore Work setup' })
-    .click();
+  await dialog.getByRole('button', { name: 'Restore Work setup' }).click();
   await expect(calculator).toBeVisible();
   await expect(calculator).toHaveCount(1);
 
@@ -378,11 +378,6 @@ test('saves and restores a named window arrangement per signed-in user', async (
   await expect(calculator).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Saved window arrangements' }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Delete Work setup' })
-    .click();
-  await expect(
-    page.getByRole('dialog').getByText('No saved arrangements yet.'),
-  ).toBeVisible();
+  await dialog.getByRole('button', { name: 'Delete Work setup' }).click();
+  await expect(dialog.getByText('No saved arrangements yet.')).toBeVisible();
 });
