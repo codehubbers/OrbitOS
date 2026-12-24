@@ -1,6 +1,19 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Weather from '@/pages/apps/weather';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 const mockRefreshUser = jest.fn();
 const mockUser = {
   preferences: {
@@ -56,6 +69,7 @@ const forecast = {
 
 describe('Weather app', () => {
   beforeEach(() => {
+    mockLocale = 'en';
     jest.clearAllMocks();
     Object.defineProperty(navigator, 'geolocation', {
       configurable: true,
@@ -198,5 +212,31 @@ describe('Weather app', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('renders localized weather labels, errors, and forecast in another locale', async () => {
+    mockLocale = 'de';
+    render(<Weather />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Standortzugriff wurde verweigert. Suchen Sie stattdessen nach einer Stadt.',
+    );
+
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: 'Nach einer Stadt suchen' }),
+      {
+        target: { value: 'London' },
+      },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /London.*United Kingdom/ }),
+    );
+
+    expect(await screen.findByText('Klarer Himmel')).toBeInTheDocument();
+    expect(screen.getByText('Luftfeuchtigkeit')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '5-Tage-Vorhersage' }),
+    ).toBeInTheDocument();
   });
 });

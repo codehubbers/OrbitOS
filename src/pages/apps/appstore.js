@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { fetchSession } from '@/lib/session';
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,6 +15,7 @@ const AppCard = ({
   onViewDetails,
   isInstalled,
   theme,
+  t,
 }) => (
   <motion.div
     className={`p-6 rounded-xl border ${theme.app.table} hover:shadow-lg transition-all cursor-pointer`}
@@ -50,9 +52,9 @@ const AppCard = ({
                 onOpen(app);
               }}
               className={`px-4 py-2 rounded-lg text-sm ${theme.app.button} hover:scale-105 transition-transform`}
-              title="Open App"
+              title={t('appStore.openApp')}
             >
-              🚀 Open
+              🚀 {t('appStore.open')}
             </button>
             <button
               onClick={(e) => {
@@ -60,7 +62,8 @@ const AppCard = ({
                 onUninstall(app);
               }}
               className="px-4 py-2 rounded-lg text-sm bg-red-500 hover:bg-red-600 text-white hover:scale-105 transition-transform"
-              title="Uninstall App"
+              title={t('appStore.uninstallApp')}
+              aria-label={t('appStore.uninstallApp')}
             >
               🗑️
             </button>
@@ -73,7 +76,7 @@ const AppCard = ({
             }}
             className={`px-6 py-2 rounded-lg text-sm ${theme.app.button} hover:scale-105 transition-transform`}
           >
-            Install
+            {t('appStore.install')}
           </button>
         )}
       </div>
@@ -90,6 +93,7 @@ const AppModal = ({
   onOpen,
   isInstalled,
   theme,
+  t,
 }) => {
   if (!isOpen || !app) return null;
 
@@ -115,12 +119,15 @@ const AppModal = ({
               <div>
                 <h2 className="text-3xl font-bold">{app.manifest.name}</h2>
                 {app.manifest.author && (
-                  <p className="text-lg opacity-75">by {app.manifest.author}</p>
+                  <p className="text-lg opacity-75">
+                    {t('appStore.byAuthor', { author: app.manifest.author })}
+                  </p>
                 )}
               </div>
             </div>
             <button
               onClick={onClose}
+              aria-label={t('appStore.close')}
               className="text-2xl hover:bg-white/10 rounded-full p-2 transition-colors"
             >
               ✕
@@ -129,19 +136,21 @@ const AppModal = ({
 
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-semibold mb-2">Description</h3>
+              <h3 className="text-xl font-semibold mb-2">
+                {t('appStore.description')}
+              </h3>
               <p className="opacity-75">{app.manifest.description}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <h4 className="font-semibold mb-2">Version</h4>
+                <h4 className="font-semibold mb-2">{t('appStore.version')}</h4>
                 <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
                   v{app.manifest.version}
                 </span>
               </div>
               <div>
-                <h4 className="font-semibold mb-2">Category</h4>
+                <h4 className="font-semibold mb-2">{t('appStore.category')}</h4>
                 <span className={`px-3 py-1 rounded-full ${theme.app.badge}`}>
                   {app.manifest.category}
                 </span>
@@ -149,7 +158,9 @@ const AppModal = ({
             </div>
 
             <div>
-              <h4 className="font-semibold mb-2">Permissions</h4>
+              <h4 className="font-semibold mb-2">
+                {t('appStore.permissions')}
+              </h4>
               <div className="flex gap-2 flex-wrap">
                 {app.manifest.permissions?.map((permission) => (
                   <span
@@ -170,13 +181,13 @@ const AppModal = ({
                   onClick={() => onOpen(app)}
                   className={`flex-1 px-6 py-3 rounded-lg ${theme.app.button} hover:scale-105 transition-transform`}
                 >
-                  🚀 Open App
+                  🚀 {t('appStore.openApp')}
                 </button>
                 <button
                   onClick={() => onUninstall(app)}
                   className="px-6 py-3 rounded-lg bg-red-500 hover:bg-red-600 text-white hover:scale-105 transition-transform"
                 >
-                  🗑️ Uninstall
+                  🗑️ {t('appStore.uninstall')}
                 </button>
               </>
             ) : (
@@ -184,7 +195,7 @@ const AppModal = ({
                 onClick={() => onInstall(app)}
                 className={`flex-1 px-6 py-3 rounded-lg ${theme.app.button} hover:scale-105 transition-transform`}
               >
-                Install App
+                {t('appStore.installApp')}
               </button>
             )}
           </div>
@@ -195,6 +206,7 @@ const AppModal = ({
 };
 
 export default function AppStoreApp() {
+  const { t } = useI18n();
   const { theme } = useTheme();
   const { dispatch } = useApp();
   const [apps, setApps] = useState([]);
@@ -301,7 +313,7 @@ export default function AppStoreApp() {
       } else {
         const errorData = await installResponse.json();
         console.error('Install failed:', errorData);
-        alert('Failed to install app. Please make sure you are logged in.');
+        alert(t('appStore.installFailed'));
       }
     } catch (error) {
       console.error('Failed to install app:', error);
@@ -329,7 +341,7 @@ export default function AppStoreApp() {
       } else {
         const errorData = await response.json();
         console.error('Uninstall failed:', errorData);
-        alert('Failed to uninstall app.');
+        alert(t('appStore.uninstallFailed'));
       }
     } catch (error) {
       console.error('Failed to uninstall app:', error);
@@ -370,10 +382,25 @@ export default function AppStoreApp() {
         >
           🔄
         </motion.div>
-        <p className="text-lg">Loading App Store...</p>
+        <p className="text-lg">{t('appStore.loading')}</p>
       </div>
     );
   }
+
+  const countText = t(
+    filteredApps.length === 1
+      ? 'appStore.appCountOne'
+      : 'appStore.appCountOther',
+    { count: filteredApps.length },
+  );
+  const summaryParts = [
+    countText,
+    searchQuery ? t('appStore.forQuery', { query: searchQuery }) : null,
+    selectedCategory !== 'all'
+      ? t('appStore.inCategory', { category: selectedCategory })
+      : null,
+    showInstalledOnly ? t('appStore.installedOnlySuffix') : null,
+  ].filter(Boolean);
 
   return (
     <div className={`h-full ${theme.app.bg} ${theme.app.text} force-scrollbar`}>
@@ -381,13 +408,13 @@ export default function AppStoreApp() {
       <div className="p-6 border-b border-white/10">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold flex items-center gap-3">
-            🏪 App Store
+            🏪 {t('appStore.title')}
           </h1>
           <button
             onClick={loadApps}
             className={`px-4 py-2 rounded-lg ${theme.app.button} hover:scale-105 transition-transform`}
           >
-            🔄 Refresh
+            🔄 {t('appStore.refresh')}
           </button>
         </div>
 
@@ -396,7 +423,7 @@ export default function AppStoreApp() {
           <div className="flex-1 relative">
             <input
               type="text"
-              placeholder="Search apps..."
+              placeholder={t('appStore.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`w-full px-4 py-3 pl-12 rounded-lg ${theme.app.table} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
@@ -408,12 +435,13 @@ export default function AppStoreApp() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
+            aria-label={t('appStore.category')}
             className={`px-4 py-3 rounded-lg ${theme.app.table} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
           >
             {categories.map((category) => (
               <option key={category} value={category}>
                 {category === 'all'
-                  ? 'All Categories'
+                  ? t('appStore.allCategories')
                   : category.charAt(0).toUpperCase() + category.slice(1)}
               </option>
             ))}
@@ -425,17 +453,14 @@ export default function AppStoreApp() {
               onChange={(e) => setShowInstalledOnly(e.target.checked)}
               className="w-4 h-4 rounded"
             />
-            <span className="text-sm whitespace-nowrap">📦 Installed Only</span>
+            <span className="text-sm whitespace-nowrap">
+              📦 {t('appStore.installedOnly')}
+            </span>
           </label>
         </div>
 
         {/* Results Info */}
-        <div className="text-sm opacity-75">
-          {filteredApps.length} app{filteredApps.length !== 1 ? 's' : ''} found
-          {searchQuery && ` for "${searchQuery}"`}
-          {selectedCategory !== 'all' && ` in ${selectedCategory}`}
-          {showInstalledOnly && ' (installed only)'}
-        </div>
+        <div className="text-sm opacity-75">{summaryParts.join(' ')}</div>
       </div>
 
       {/* App Grid */}
@@ -458,6 +483,7 @@ export default function AppStoreApp() {
                 onViewDetails={handleViewDetails}
                 isInstalled={installedApps.has(app.id)}
                 theme={theme}
+                t={t}
               />
             ))}
           </motion.div>
@@ -471,7 +497,7 @@ export default function AppStoreApp() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg ${theme.app.button} disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transition-transform`}
             >
-              ← Back
+              ← {t('appStore.back')}
             </button>
 
             <div className="flex gap-2">
@@ -499,7 +525,7 @@ export default function AppStoreApp() {
               disabled={currentPage === totalPages}
               className={`px-4 py-2 rounded-lg ${theme.app.button} disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transition-transform`}
             >
-              Forward →
+              {t('appStore.forward')} →
             </button>
           </div>
         )}
@@ -512,11 +538,13 @@ export default function AppStoreApp() {
             className="text-center py-16"
           >
             <div className="text-6xl mb-4">📱</div>
-            <h3 className="text-xl font-semibold mb-2">No apps found</h3>
+            <h3 className="text-xl font-semibold mb-2">
+              {t('appStore.noAppsFound')}
+            </h3>
             <p className="text-gray-500 mb-4">
               {searchQuery || selectedCategory !== 'all'
-                ? 'Try adjusting your search or filters'
-                : 'No apps are currently available'}
+                ? t('appStore.tryAdjusting')
+                : t('appStore.noAppsAvailable')}
             </p>
             {(searchQuery ||
               selectedCategory !== 'all' ||
@@ -529,7 +557,7 @@ export default function AppStoreApp() {
                 }}
                 className={`px-6 py-3 rounded-lg ${theme.app.button} hover:scale-105 transition-transform`}
               >
-                Clear Filters
+                {t('appStore.clearFilters')}
               </button>
             )}
           </motion.div>
@@ -555,6 +583,7 @@ export default function AppStoreApp() {
         }}
         isInstalled={selectedApp && installedApps.has(selectedApp.id)}
         theme={theme}
+        t={t}
       />
     </div>
   );

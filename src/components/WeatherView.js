@@ -1,3 +1,4 @@
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 import {
   formatForecastDay,
@@ -7,6 +8,7 @@ import {
 } from '@/lib/weather';
 
 export default function WeatherView({ weather, compact = false, onOpen }) {
+  const { t, locale } = useI18n();
   const { theme } = useTheme();
   const {
     unit,
@@ -28,6 +30,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
   const condition = current
     ? getWeatherCondition(current.weather_code, current.is_day === 1)
     : null;
+  const conditionLabel = condition ? t(condition.labelKey) : '';
   const forecastDays = forecast?.daily
     ? forecast.daily.time.slice(1, 6).map((date, index) => ({
         date,
@@ -44,7 +47,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className={`${compact ? 'text-base' : 'text-xl'} font-semibold`}>
-            {location?.name || 'Weather'}
+            {location?.name || t('apps.weather')}
           </h2>
           {location?.country && (
             <p
@@ -57,7 +60,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
         <div className="flex items-center gap-1">
           <div
             className={`flex rounded-md p-0.5 ${compact ? 'bg-white/10' : 'bg-gray-200'}`}
-            aria-label="Temperature unit"
+            aria-label={t('weather.temperatureUnit')}
           >
             {['C', 'F'].map((item) => (
               <button
@@ -83,7 +86,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
               onClick={onOpen}
               className="rounded px-2 py-1 text-xs text-blue-300 hover:bg-white/10"
             >
-              Open
+              {t('weather.open')}
             </button>
           )}
         </div>
@@ -95,8 +98,8 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
             type="search"
             value={cityQuery}
             onChange={(event) => setCityQuery(event.target.value)}
-            placeholder="Search for a city"
-            aria-label="Search for a city"
+            placeholder={t('weather.searchPlaceholder')}
+            aria-label={t('weather.searchPlaceholder')}
             className={`min-w-0 flex-1 rounded-md border px-3 py-1.5 text-sm ${
               compact
                 ? 'border-white/20 bg-white/10 text-white placeholder-slate-300'
@@ -108,7 +111,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
             disabled={searching || !cityQuery.trim()}
             className="rounded-md bg-blue-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50"
           >
-            {searching ? 'Searching…' : 'Search'}
+            {searching ? t('weather.searching') : t('weather.search')}
           </button>
         </div>
         {searchResults.length > 0 && (
@@ -116,7 +119,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
             className={`absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-md border shadow-lg ${
               compact ? 'border-white/20 bg-slate-800' : theme.app.dropdown_bg
             }`}
-            aria-label="City search results"
+            aria-label={t('weather.searchResults')}
           >
             {searchResults.map((result) => (
               <li key={result.id}>
@@ -150,7 +153,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
         onClick={requestLocation}
         className={`mt-2 text-xs ${compact ? 'text-blue-300' : 'text-blue-600'} hover:underline`}
       >
-        Use my current location
+        {t('weather.useCurrentLocation')}
       </button>
 
       {error && (
@@ -167,8 +170,8 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
       {(loading || locationStatus === 'locating') && !current && (
         <p className="py-12 text-center text-sm" role="status">
           {locationStatus === 'locating'
-            ? 'Finding your location…'
-            : 'Loading weather…'}
+            ? t('weather.locating')
+            : t('weather.loading')}
         </p>
       )}
 
@@ -181,18 +184,19 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
               >
                 {formatTemperature(current.temperature_2m, unit)}
               </div>
-              <p className="mt-1 text-sm font-medium">{condition.label}</p>
+              <p className="mt-1 text-sm font-medium">{conditionLabel}</p>
               <p
                 className={`mt-1 text-xs ${compact ? 'text-slate-300' : theme.app.text_subtle}`}
               >
-                Feels like{' '}
-                {formatTemperature(current.apparent_temperature, unit)}
+                {t('weather.feelsLike', {
+                  temp: formatTemperature(current.apparent_temperature, unit),
+                })}
               </p>
             </div>
             <span
               className={`${compact ? 'text-5xl' : 'text-6xl'}`}
               role="img"
-              aria-label={condition.label}
+              aria-label={conditionLabel}
             >
               {condition.icon}
             </span>
@@ -205,7 +209,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
               className={`rounded-lg p-2 ${compact ? 'bg-white/5' : theme.app.table}`}
             >
               <p className={compact ? 'text-slate-300' : theme.app.text_subtle}>
-                Humidity
+                {t('weather.humidity')}
               </p>
               <p className="mt-1 font-semibold">
                 {current.relative_humidity_2m}%
@@ -215,7 +219,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
               className={`rounded-lg p-2 ${compact ? 'bg-white/5' : theme.app.table}`}
             >
               <p className={compact ? 'text-slate-300' : theme.app.text_subtle}>
-                Wind
+                {t('weather.wind')}
               </p>
               <p className="mt-1 font-semibold">
                 {formatWindSpeed(current.wind_speed_10m, unit)}
@@ -225,7 +229,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
               className={`rounded-lg p-2 ${compact ? 'bg-white/5' : theme.app.table}`}
             >
               <p className={compact ? 'text-slate-300' : theme.app.text_subtle}>
-                Precipitation
+                {t('weather.precipitation')}
               </p>
               <p className="mt-1 font-semibold">{current.precipitation} mm</p>
             </div>
@@ -233,30 +237,36 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
 
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-semibold">5-day forecast</h3>
+              <h3 className="text-sm font-semibold">
+                {t('weather.forecastTitle')}
+              </h3>
               {loading && (
                 <span className="text-xs" role="status">
-                  Refreshing…
+                  {t('weather.refreshing')}
                 </span>
               )}
             </div>
             <div className={compact ? 'space-y-1' : 'grid grid-cols-5 gap-2'}>
               {forecastDays.map((day, index) => {
                 const dayCondition = getWeatherCondition(day.code);
+                const dayLabel = formatForecastDay(
+                  day.date,
+                  index,
+                  locale,
+                  t('weather.tomorrow'),
+                );
                 return (
                   <div
                     key={day.date}
-                    aria-label={`Forecast for ${formatForecastDay(day.date, index)}`}
+                    aria-label={t('weather.forecastFor', { day: dayLabel })}
                     className={`flex items-center rounded-lg text-xs ${
                       compact
                         ? 'justify-between bg-white/5 px-3 py-1.5'
                         : 'flex-col gap-1 bg-blue-500/5 p-2 text-center'
                     }`}
                   >
-                    <span className="font-medium">
-                      {formatForecastDay(day.date, index)}
-                    </span>
-                    <span role="img" aria-label={dayCondition.label}>
+                    <span className="font-medium">{dayLabel}</span>
+                    <span role="img" aria-label={t(dayCondition.labelKey)}>
                       {dayCondition.icon}
                     </span>
                     <span>

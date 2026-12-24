@@ -1,4 +1,5 @@
 import { useApp } from '@/context/AppContext';
+import { useI18n } from '@/context/I18nContext';
 import WeatherApp from '@/system/apps/WeatherApp';
 import useWeather from '@/hooks/useWeather';
 import WeatherView from './WeatherView';
@@ -8,6 +9,7 @@ const REFRESH_INTERVAL = 15 * 60 * 1000;
 
 export default function WeatherWidget() {
   const { dispatch } = useApp();
+  const { t } = useI18n();
   const weather = useWeather();
   const openWeather = () => {
     dispatch({ type: 'OPEN_APP', payload: WeatherApp });
@@ -17,7 +19,7 @@ export default function WeatherWidget() {
   return (
     <Widget
       id="weather"
-      title="Weather"
+      title={t('apps.weather')}
       icon="⛅"
       defaultPosition={() => ({
         x: Math.max(16, window.innerWidth - 356),
