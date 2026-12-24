@@ -11,6 +11,19 @@ import {
   toPngName,
 } from '@/lib/paint';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     theme: {
@@ -64,6 +77,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  mockLocale = 'en';
   contexts = new Map();
   jest
     .spyOn(HTMLCanvasElement.prototype, 'getContext')
@@ -311,6 +325,27 @@ describe('Paint saving', () => {
     expect(global.fetch).toHaveBeenCalledWith('/api/files?meta=1');
     expect(screen.queryByText('notes.txt')).not.toBeInTheDocument();
     expect(screen.queryByText('song.mp3')).not.toBeInTheDocument();
+  });
+
+  it('renders localized toolbar controls and status errors in another locale', async () => {
+    mockLocale = 'de';
+    global.fetch.mockResolvedValue({ ok: false, status: 401 });
+    render(<Paint />);
+
+    expect(
+      screen.getByRole('toolbar', { name: 'Paint-Werkzeuge' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pinsel' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Als PNG speichern' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Als PNG speichern' }));
+    expect(
+      await screen.findByText(
+        'Melden Sie sich an, um Ihre Zeichnung zu speichern.',
+      ),
+    ).toBeInTheDocument();
   });
 });
 

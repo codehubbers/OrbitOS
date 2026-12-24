@@ -1,6 +1,19 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Terminal from '@/pages/apps/terminal';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     theme: {
@@ -21,6 +34,10 @@ jest.mock('@/context/AuthContext', () => ({
 }));
 
 describe('Terminal', () => {
+  beforeEach(() => {
+    mockLocale = 'en';
+  });
+
   const typeCommand = (command) => {
     const input = screen.getByRole('textbox');
     fireEvent.change(input, { target: { value: command } });
@@ -245,5 +262,21 @@ describe('Terminal', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(input);
     });
+  });
+
+  it('renders localized welcome, help, and error output in another locale', () => {
+    mockLocale = 'de';
+    render(<Terminal />);
+
+    expect(
+      screen.getByText(/Willkommen bei OrbitOS Terminal/),
+    ).toBeInTheDocument();
+    typeCommand('help');
+    expect(screen.getByText(/Verfügbare Befehle:/)).toBeInTheDocument();
+
+    typeCommand('unknowncmd');
+    expect(
+      screen.getByText(/unknowncmd: Befehl nicht gefunden/),
+    ).toBeInTheDocument();
   });
 });

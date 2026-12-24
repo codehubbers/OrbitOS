@@ -6,6 +6,7 @@
 // through src/system/services/FileAssociations.js.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import {
@@ -50,19 +51,19 @@ function fromCentre(el, clientX, clientY) {
   ];
 }
 
-const errorMessage = (status) =>
+const errorMessage = (status, t) =>
   status === 401
-    ? 'Sign in to see your photos.'
+    ? t('photos.errors.signIn')
     : status === 503
-      ? "File storage isn't available right now."
-      : `Couldn't load your photos (error ${status}).`;
+      ? t('photos.errors.storageUnavailable')
+      : t('photos.errors.loadFailed', { status });
 
-function Gallery({ files, theme, onOpen, thumbRefs }) {
+function Gallery({ files, theme, t, onOpen, thumbRefs }) {
   return (
     <ul
       className="grid gap-2 p-1"
       style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))' }}
-      aria-label="Photos"
+      aria-label={t('photos.galleryLabel')}
     >
       {files.map((file, index) => (
         <li
@@ -82,7 +83,7 @@ function Gallery({ files, theme, onOpen, thumbRefs }) {
             }}
             onClick={() => onOpen(index)}
             className={`block w-full aspect-square overflow-hidden rounded-lg border ${theme.app.table} focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
-            aria-label={`Open ${file.name}`}
+            aria-label={t('photos.openPhoto', { name: file.name })}
             title={file.name}
           >
             <img
@@ -104,6 +105,7 @@ function Viewer({
   files,
   index,
   theme,
+  t,
   onIndexChange,
   onClose,
   onSetWallpaper,
@@ -234,24 +236,24 @@ function Viewer({
     <div
       ref={rootRef}
       role="region"
-      aria-label={`Image viewer: ${file.name}`}
-      aria-roledescription="image viewer"
+      aria-label={t('photos.viewerLabel', { name: file.name })}
+      aria-roledescription={t('photos.viewerRoleDescription')}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       className="flex flex-col h-full min-h-0 focus:outline-none"
     >
       <div
         role="toolbar"
-        aria-label="Viewer controls"
+        aria-label={t('photos.viewerControls')}
         className="flex flex-wrap items-center gap-1 pb-2"
       >
         <button
           type="button"
           className={btn}
           onClick={close}
-          aria-label="Back to gallery"
+          aria-label={t('photos.backToGalleryLabel')}
         >
-          ← Gallery
+          {t('photos.backToGallery')}
         </button>
         <span
           className={`flex-1 min-w-0 px-2 text-sm truncate ${theme.app.text_subtle}`}
@@ -264,7 +266,7 @@ function Viewer({
           className={btn}
           onClick={prev}
           disabled={count < 2}
-          aria-label="Previous photo"
+          aria-label={t('photos.previousPhoto')}
         >
           ‹
         </button>
@@ -273,7 +275,7 @@ function Viewer({
           className={btn}
           onClick={next}
           disabled={count < 2}
-          aria-label="Next photo"
+          aria-label={t('photos.nextPhoto')}
         >
           ›
         </button>
@@ -282,7 +284,7 @@ function Viewer({
           className={btn}
           onClick={() => zoomBy(1 / ZOOM_STEP)}
           disabled={view.zoom <= MIN_ZOOM}
-          aria-label="Zoom out"
+          aria-label={t('photos.zoomOut')}
         >
           −
         </button>
@@ -297,7 +299,7 @@ function Viewer({
           className={btn}
           onClick={() => zoomBy(ZOOM_STEP)}
           disabled={view.zoom >= MAX_ZOOM}
-          aria-label="Zoom in"
+          aria-label={t('photos.zoomIn')}
         >
           +
         </button>
@@ -305,15 +307,15 @@ function Viewer({
           type="button"
           className={btn}
           onClick={() => setView(RESET_VIEW)}
-          aria-label="Reset zoom and rotation"
+          aria-label={t('photos.resetViewLabel')}
         >
-          Fit
+          {t('photos.fit')}
         </button>
         <button
           type="button"
           className={btn}
           onClick={() => rotate(-90)}
-          aria-label="Rotate left"
+          aria-label={t('photos.rotateLeft')}
         >
           ⟲
         </button>
@@ -321,7 +323,7 @@ function Viewer({
           type="button"
           className={btn}
           onClick={() => rotate(90)}
-          aria-label="Rotate right"
+          aria-label={t('photos.rotateRight')}
         >
           ⟳
         </button>
@@ -331,7 +333,9 @@ function Viewer({
           onClick={() => setPlaying((p) => !p)}
           disabled={count < 2}
           aria-pressed={playing}
-          aria-label={playing ? 'Pause slideshow' : 'Start slideshow'}
+          aria-label={t(
+            playing ? 'photos.pauseSlideshow' : 'photos.startSlideshow',
+          )}
         >
           {playing ? '⏸' : '▶'}
         </button>
@@ -339,9 +343,9 @@ function Viewer({
           type="button"
           className={btn}
           onClick={() => onSetWallpaper(file)}
-          aria-label="Set as wallpaper"
+          aria-label={t('photos.setAsWallpaper')}
         >
-          Set as wallpaper
+          {t('photos.setAsWallpaper')}
         </button>
       </div>
 
@@ -379,12 +383,13 @@ function Viewer({
 }
 
 export default function PhotosApp() {
+  const { t } = useI18n();
   const { theme } = useTheme();
   const { changeWallpaper } = useSettings() || {};
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(null);
   const [viewIndex, setViewIndex] = useState(null);
   // A file id File Manager asked us to show; opened once the list is loaded.
   const [pendingId, setPendingId] = useState(null);
@@ -398,7 +403,7 @@ export default function PhotosApp() {
       // Metadata only: thumbnails stream from /api/files/[id] as needed.
       const res = await fetch('/api/files?meta=1');
       if (!res.ok) {
-        setError(errorMessage(res.status));
+        setError({ status: res.status });
         setFiles([]);
         return;
       }
@@ -406,7 +411,7 @@ export default function PhotosApp() {
       setFiles((data.files || []).filter(isImageFile));
     } catch (err) {
       console.warn('Failed to load photos:', err);
-      setError("Couldn't reach the server to load your photos.");
+      setError({ network: true });
       setFiles([]);
     } finally {
       setLoading(false);
@@ -451,32 +456,37 @@ export default function PhotosApp() {
 
   useEffect(() => {
     if (!status) return undefined;
-    const timer = setTimeout(() => setStatus(''), 3000);
+    const timer = setTimeout(() => setStatus(null), 3000);
     return () => clearTimeout(timer);
   }, [status]);
 
   const setAsWallpaper = async (file) => {
     if (!changeWallpaper) return;
     await changeWallpaper(imageUrl(file));
-    setStatus(`"${file.name}" is now your wallpaper.`);
+    setStatus({ key: 'photos.wallpaperUpdated', vars: { name: file.name } });
   };
 
   const renderBody = () => {
     if (loading && files.length === 0) {
       return (
         <p className={`p-4 text-sm ${theme.app.text_subtle}`}>
-          Loading photos…
+          {t('photos.loading')}
         </p>
       );
     }
     if (error) {
-      return <p className={`p-4 text-sm ${theme.app.text_subtle}`}>{error}</p>;
+      return (
+        <p className={`p-4 text-sm ${theme.app.text_subtle}`}>
+          {error.network
+            ? t('photos.errors.loadNetwork')
+            : errorMessage(error.status, t)}
+        </p>
+      );
     }
     if (files.length === 0) {
       return (
         <p className={`p-4 text-sm ${theme.app.text_subtle}`}>
-          No photos yet. Upload PNG, JPEG, GIF, WebP or AVIF images in the File
-          Manager and they&apos;ll show up here.
+          {t('photos.empty')}
         </p>
       );
     }
@@ -486,6 +496,7 @@ export default function PhotosApp() {
           files={files}
           index={viewIndex}
           theme={theme}
+          t={t}
           onIndexChange={setViewIndex}
           onClose={() => setViewIndex(null)}
           onSetWallpaper={setAsWallpaper}
@@ -497,12 +508,15 @@ export default function PhotosApp() {
         <Gallery
           files={files}
           theme={theme}
+          t={t}
           onOpen={setViewIndex}
           thumbRefs={thumbRefs}
         />
       </div>
     );
   };
+
+  const statusText = status ? t(status.key, status.vars) : '';
 
   return (
     <div
@@ -511,7 +525,7 @@ export default function PhotosApp() {
       {viewIndex === null && (
         <div className="flex items-center justify-between pb-2">
           <h2 className="text-lg font-semibold">
-            Photos
+            {t('photos.title')}
             {files.length > 0 && (
               <span className={`ml-2 text-sm ${theme.app.text_subtle}`}>
                 {files.length}
@@ -522,7 +536,7 @@ export default function PhotosApp() {
             type="button"
             onClick={loadFiles}
             className={`px-2 py-1 rounded text-sm ${theme.app.button}`}
-            aria-label="Refresh photos"
+            aria-label={t('photos.refresh')}
           >
             🔄
           </button>
@@ -532,12 +546,12 @@ export default function PhotosApp() {
         role="status"
         aria-live="polite"
         className={
-          status
+          statusText
             ? 'mb-2 px-3 py-1.5 rounded bg-green-600 text-white text-sm'
             : ''
         }
       >
-        {status}
+        {statusText}
       </div>
       <div className="flex-1 min-h-0 flex flex-col">{renderBody()}</div>
     </div>
