@@ -61,8 +61,8 @@ export function readHeapMemory() {
 
 function Sparkline({ values, maxValue, label }) {
   const width = 240;
-  const height = 44;
-  const padding = 3;
+  const height = 48;
+  const padding = 4;
   const safeMax = maxValue > 0 ? maxValue : 1;
   const series = values.length === 1 ? [values[0], values[0]] : values;
   const usableWidth = width - padding * 2;
@@ -87,10 +87,25 @@ function Sparkline({ values, maxValue, label }) {
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={label}
-      className="h-11 w-full overflow-visible"
+      className="h-12 w-full overflow-visible"
       preserveAspectRatio="none"
     >
-      <polygon points={areaPoints} fill="currentColor" fillOpacity="0.14" />
+      {[0.25, 0.5, 0.75].map((fraction) => {
+        const guideY = padding + usableHeight * fraction;
+        return (
+          <line
+            key={fraction}
+            x1={padding}
+            y1={guideY}
+            x2={width - padding}
+            y2={guideY}
+            stroke="currentColor"
+            strokeOpacity="0.12"
+            strokeDasharray="3 3"
+          />
+        );
+      })}
+      <polygon points={areaPoints} fill="currentColor" fillOpacity="0.12" />
       <polyline
         fill="none"
         stroke="currentColor"
@@ -284,94 +299,109 @@ export default function Monitor() {
     .filter((value) => typeof value === 'number');
   const appSeries = history.map((point) => point.openApps);
   const maxAppsObserved = Math.max(1, ...appSeries);
+  const appSparklineScale = Math.max(4, maxAppsObserved + 1);
 
   return (
     <div className={`${theme.app.bg} ${theme.app.text} h-full overflow-y-auto`}>
       <div className="relative flex flex-col gap-6 p-4">
         <section aria-label={t('monitor.resourceUsageLabel')}>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
             <div
-              className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
+              className={`flex min-w-0 flex-col justify-between gap-2 rounded-xl border p-4 shadow-sm ${theme.app.table}`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div>
                 <p
-                  className={`text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
+                  className={`truncate text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
                 >
                   {t('monitor.storageUsed')}
+                </p>
+                <p className="mt-2 truncate text-2xl font-semibold tabular-nums">
+                  {storageValue}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <p
+                  className={`truncate text-xs ${monitorPresentation.mutedText}`}
+                >
+                  {storageDetail}
                 </p>
                 <button
                   type="button"
                   onClick={fetchStorage}
                   disabled={storageState.status === 'loading'}
                   aria-label={t('monitor.refreshStorage')}
-                  className={`rounded px-2 py-0.5 text-xs font-medium transition-colors disabled:opacity-50 ${theme.app.button}`}
+                  className={`shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors disabled:opacity-50 ${theme.app.button}`}
                 >
                   {t('monitor.refresh')}
                 </button>
               </div>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">
-                {storageValue}
-              </p>
-              <p className={`mt-1 text-xs ${monitorPresentation.mutedText}`}>
-                {storageDetail}
-              </p>
             </div>
 
             <div
-              className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
+              className={`flex min-w-0 flex-col justify-between gap-2 rounded-xl border p-4 shadow-sm ${theme.app.table}`}
             >
+              <div>
+                <p
+                  className={`truncate text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
+                >
+                  {t('monitor.heapMemory')}
+                </p>
+                <p className="mt-2 truncate text-2xl font-semibold tabular-nums">
+                  {heapValue}
+                </p>
+              </div>
               <p
-                className={`text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
+                className={`truncate text-xs ${monitorPresentation.mutedText}`}
               >
-                {t('monitor.heapMemory')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">
-                {heapValue}
-              </p>
-              <p className={`mt-1 text-xs ${monitorPresentation.mutedText}`}>
                 {heapDetail}
               </p>
             </div>
 
             <div
-              className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
+              className={`flex min-w-0 flex-col justify-between gap-2 rounded-xl border p-4 shadow-sm ${theme.app.table}`}
             >
+              <div>
+                <p
+                  className={`truncate text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
+                >
+                  {t('monitor.workspaceActivity')}
+                </p>
+                <p className="mt-2 truncate text-2xl font-semibold tabular-nums whitespace-nowrap">
+                  {processCountText}
+                </p>
+              </div>
               <p
-                className={`text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
+                className={`truncate text-xs ${monitorPresentation.mutedText}`}
               >
-                {t('monitor.workspaceActivity')}
-              </p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums">
-                {processCountText}
-              </p>
-              <p className={`mt-1 text-xs ${monitorPresentation.mutedText}`}>
                 {groupsCountText}
               </p>
             </div>
 
             <div
-              className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
+              className={`flex min-w-0 flex-col justify-between gap-2 rounded-xl border p-4 shadow-sm ${theme.app.table}`}
             >
-              <p
-                className={`text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
-              >
-                {t('monitor.collaborationStatus')}
-              </p>
-              <div className="mt-2 flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                    isSocketConnected ? 'bg-emerald-500' : 'bg-amber-500'
-                  }`}
-                />
-                <p className="text-xl font-semibold">
-                  {isSocketConnected
-                    ? t('monitor.connected')
-                    : t('monitor.disconnected')}
+              <div>
+                <p
+                  className={`truncate text-xs font-medium uppercase tracking-wide ${monitorPresentation.mutedText}`}
+                >
+                  {t('monitor.collaborationStatus')}
                 </p>
+                <div className="mt-2 flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                      isSocketConnected ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  />
+                  <p className="truncate text-xl font-semibold">
+                    {isSocketConnected
+                      ? t('monitor.connected')
+                      : t('monitor.disconnected')}
+                  </p>
+                </div>
               </div>
               <p
-                className={`mt-1 text-xs tabular-nums ${monitorPresentation.mutedText}`}
+                className={`truncate text-xs tabular-nums ${monitorPresentation.mutedText}`}
               >
                 {t('monitor.uptimeLabel', {
                   duration: formatDuration(uptimeSeconds),
@@ -382,7 +412,7 @@ export default function Monitor() {
         </section>
 
         <section aria-labelledby="live-history-heading">
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h4 id="live-history-heading" className="text-lg font-semibold">
               {t('monitor.liveHistory')}
             </h4>
@@ -391,16 +421,16 @@ export default function Monitor() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
             <div
-              className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
+              className={`min-w-0 rounded-xl border p-4 shadow-sm ${theme.app.table}`}
             >
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">
+                <span className="truncate text-sm font-medium">
                   {t('monitor.heapHistoryTitle')}
                 </span>
                 <span
-                  className={`rounded px-2 py-0.5 text-xs tabular-nums ${theme.app.badge}`}
+                  className={`shrink-0 rounded px-2 py-0.5 text-xs tabular-nums ${theme.app.badge}`}
                 >
                   {heapMemory.supported
                     ? `${heapMemory.percent.toFixed(1)}%`
@@ -439,35 +469,35 @@ export default function Monitor() {
             </div>
 
             <div
-              className={`rounded-xl border p-4 shadow-sm ${theme.app.table}`}
+              className={`min-w-0 rounded-xl border p-4 shadow-sm ${theme.app.table}`}
             >
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">
+                <span className="truncate text-sm font-medium">
                   {t('monitor.appsHistoryTitle')}
                 </span>
                 <span
-                  className={`rounded px-2 py-0.5 text-xs tabular-nums ${theme.app.badge}`}
+                  className={`shrink-0 rounded px-2 py-0.5 text-xs tabular-nums ${theme.app.badge}`}
                 >
                   {openApps.length}
                 </span>
               </div>
               <Sparkline
                 values={appSeries}
-                maxValue={maxAppsObserved}
+                maxValue={appSparklineScale}
                 label={t('monitor.appsSparklineLabel')}
               />
               <div
                 role="progressbar"
                 aria-label={t('monitor.appsProgressLabel')}
                 aria-valuemin={0}
-                aria-valuemax={maxAppsObserved}
+                aria-valuemax={appSparklineScale}
                 aria-valuenow={openApps.length}
                 className={`mt-2 h-2 w-full overflow-hidden rounded-full ${theme.app.badge}`}
               >
                 <div
                   className="h-full bg-current transition-all duration-300"
                   style={{
-                    width: `${Math.min(100, (openApps.length / maxAppsObserved) * 100)}%`,
+                    width: `${Math.min(100, (openApps.length / appSparklineScale) * 100)}%`,
                   }}
                 />
               </div>
@@ -476,7 +506,7 @@ export default function Monitor() {
         </section>
 
         <section aria-labelledby="running-processes-heading">
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h4
               id="running-processes-heading"
               className="text-lg font-semibold"
