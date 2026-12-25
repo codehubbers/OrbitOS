@@ -38,18 +38,41 @@ describe('evaluateExpression', () => {
     expect(evaluateExpression('8 × 3 − 4 ÷ 2')).toBe(22);
   });
 
+  test('accepts numbers in exponent notation, as results are formatted', () => {
+    expect(evaluateExpression('1e-7 + 1')).toBe(1.0000001);
+
+    expect(evaluateExpression('9.9999999998e+21 * 2')).toBe(1.99999999996e22);
+
+    expect(evaluateExpression('2E3')).toBe(2000);
+  });
+
+  test('can continue from any formatted result', () => {
+    const result = formatCalculatorResult(1 / 10000000);
+
+    expect(result).toBe('1e-7');
+    expect(evaluateExpression(`${result} * 2`)).toBe(2e-7);
+  });
+
   test('throws an error when dividing by zero', () => {
     expect(() => evaluateExpression('10 / 0')).toThrow('Cannot divide by zero');
   });
 
-  test.each(['', '1 +', '* 2', '1..2', '1 + abc', '1; alert(1)', '1 2'])(
-    'rejects invalid expression: %s',
-    (expression) => {
-      expect(() => evaluateExpression(expression)).toThrow(
-        'Invalid expression',
-      );
-    },
-  );
+  test.each([
+    '',
+    '1 +',
+    '* 2',
+    '1..2',
+    '1 + abc',
+    '1; alert(1)',
+    '1 2',
+    '1e',
+    '1e+',
+    'e5',
+    '1e5e2',
+    '1e999',
+  ])('rejects invalid expression: %s', (expression) => {
+    expect(() => evaluateExpression(expression)).toThrow('Invalid expression');
+  });
 
   test('formats floating-point results', () => {
     expect(formatCalculatorResult(0.1 + 0.2)).toBe('0.3');

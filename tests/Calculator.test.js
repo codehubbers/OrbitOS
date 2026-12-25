@@ -89,4 +89,18 @@ describe('Calculator', () => {
       'Division durch null nicht möglich',
     );
   });
+
+  it('keeps calculating from a result shown in exponent notation', () => {
+    render(<Calculator />);
+
+    const press = (name) =>
+      fireEvent.click(screen.getByRole('button', { name }));
+
+    ['1', '÷', '1', '0', '0', '0', '0', '0', '0', '0', '='].forEach(press);
+    expect(screen.getAllByText('1e-7').length).toBeGreaterThan(0);
+
+    ['+', '1', '='].forEach(press);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getAllByText('1.0000001').length).toBeGreaterThan(0);
+  });
 });
