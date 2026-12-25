@@ -17,7 +17,7 @@ if [ ! -f deploy/.env ]; then
   echo "Created deploy/.env (chmod 600). Add optional keys there (GOOGLE_CLIENT_ID, ...)."
 fi
 
-docker compose -f deploy/docker-compose.yml up -d --build --remove-orphans
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build --remove-orphans
 docker image prune -f >/dev/null
 
 PORT="${ORBITOS_PORT:-4100}"

@@ -13,6 +13,7 @@ JWT_SECRET=your-secure-32-char-random-string
 
 # Environment
 NODE_ENV=production
+ORBITOS_PUBLIC_URL=https://your-domain.example
 ```
 
 ## MongoDB Atlas Setup
@@ -37,4 +38,9 @@ vercel --prod
 vercel env add MONGODB_URI
 vercel env add JWT_SECRET
 vercel env add NODE_ENV
+vercel env add ORBITOS_PUBLIC_URL
 ```
+
+Set `ORBITOS_PUBLIC_URL` to the app's public origin (scheme and host only).
+The self-hosted Docker deployment defaults to `https://orbitos.codehubbers.com`;
+set it in `deploy/.env` when deploying another domain.
