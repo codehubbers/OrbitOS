@@ -8,6 +8,9 @@
     "selectMonthYear": "Seleccionar mes - {{year}}",
     "label": "Barra de tareas",
     "startMenu": "Menú de inicio",
+    "openLauncher": "Abrir lanzador",
+    "openApps": "Aplicaciones abiertas",
+    "moreWidgets": "Más widgets de la barra",
     "calendar": "Abrir calendario"
   },
   "settings": {
@@ -35,7 +38,17 @@
     "reduceMotion": "Reducir movimiento",
     "privacy": "Privacidad",
     "analytics": "Analíticas",
-    "errorReporting": "Informes de errores"
+    "errorReporting": "Informes de errores",
+    "keyboardShortcuts": "Atajos de teclado",
+    "keyboardShortcutsDescription": "Controla ventanas, lanzador y pantalla de bloqueo con el teclado",
+    "shortcutActions": {
+      "launcher": "Abrir lanzador",
+      "lock": "Bloquear pantalla",
+      "close": "Cerrar ventana activa",
+      "minimize": "Minimizar ventana activa",
+      "maximize": "Maximizar o restaurar ventana activa",
+      "cycle": "Cambiar entre ventanas abiertas"
+    }
   },
   "apps": {
     "appstore": "App Store",

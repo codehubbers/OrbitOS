@@ -362,4 +362,20 @@ describe('SettingsApp', () => {
     });
     expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
   });
+
+  it('documents window and desktop keyboard shortcuts in System settings', () => {
+    expect(searchSettings('keyboard').map((s) => s.id)).toContain(
+      'keyboard-shortcuts',
+    );
+
+    render(<SettingsApp />);
+    openCategory('System');
+
+    expect(screen.getByText('Ctrl+Space')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+W')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+M')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+Enter')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+ArrowLeft')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+ArrowRight')).toBeInTheDocument();
+  });
 });

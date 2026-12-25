@@ -15,6 +15,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
+import { WINDOW_SHORTCUTS } from '@/hooks/useWindowShortcuts';
 import ChangePasswordForm from '@/components/settings/ChangePasswordForm';
 import { usePalette } from '@/components/settings/palette';
 import {
@@ -685,6 +686,50 @@ function SearchResults({ query, go }) {
 
 /* ---------------------------------------------------------------- shell */
 
+function KeyboardShortcutsGroup({ highlight }) {
+  const p = usePalette();
+  const { t } = useI18n();
+  const shortcutsInfo = setting('keyboard-shortcuts');
+
+  return (
+    <SettingGroup title={t('settings.keyboardShortcuts')}>
+      <SettingRow
+        id="keyboard-shortcuts"
+        icon={shortcutsInfo.icon}
+        title={t('settings.keyboardShortcuts')}
+        description={t('settings.keyboardShortcutsDescription')}
+        highlighted={highlight === 'keyboard-shortcuts'}
+      />
+      {WINDOW_SHORTCUTS.map(({ id, combos }) => (
+        <div
+          key={id}
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm"
+        >
+          <span className="min-w-0 flex-1 basis-40">
+            {t(`settings.shortcutActions.${id}`)}
+          </span>
+          <div className="flex max-w-full flex-wrap items-center justify-end gap-1.5">
+            {combos.map((combo, index) => (
+              <span key={combo} className="inline-flex items-center gap-1.5">
+                {index > 0 && (
+                  <span aria-hidden="true" className={`text-xs ${p.muted}`}>
+                    /
+                  </span>
+                )}
+                <kbd
+                  className={`max-w-full break-words rounded-md px-2 py-1 font-mono text-xs ${p.secondary}`}
+                >
+                  {combo}
+                </kbd>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </SettingGroup>
+  );
+}
+
 export default function SettingsApp() {
   const p = usePalette();
   const { user } = useAuth();
@@ -746,18 +791,21 @@ export default function SettingsApp() {
     accounts: <AccountsPage {...pageProps} />,
     sound: <SoundPage {...pageProps} />,
     system: (
-      <SettingGroup>
-        <ToggleRows
-          ids={[
-            'auto-save',
-            'window-animations',
-            'transparency',
-            'hardware-acceleration',
-            'reduce-motion',
-          ]}
-          {...pageProps}
-        />
-      </SettingGroup>
+      <>
+        <SettingGroup>
+          <ToggleRows
+            ids={[
+              'auto-save',
+              'window-animations',
+              'transparency',
+              'hardware-acceleration',
+              'reduce-motion',
+            ]}
+            {...pageProps}
+          />
+        </SettingGroup>
+        <KeyboardShortcutsGroup highlight={highlight} />
+      </>
     ),
     integrations: <IntegrationsPage {...pageProps} />,
     privacy: <PrivacyPage {...pageProps} />,

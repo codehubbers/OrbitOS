@@ -7,6 +7,7 @@ import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import useStartupSound from '@/hooks/useStartupSound';
 import useDesktopLayout from '@/hooks/useDesktopLayout';
+import useWindowShortcuts from '@/hooks/useWindowShortcuts';
 import { useI18n } from '@/context/I18nContext';
 import { useContextMenu } from '@/context/ContextMenuContext';
 
@@ -141,6 +142,13 @@ export default function Desktop() {
   // LockContext so the user menu can lock too; the idle timeout comes from
   // Settings → Security (see LockContent in _app.js).
   const { locked, unlock } = useLock();
+  useWindowShortcuts({
+    openApps: state.openApps,
+    activeApp: state.activeApp,
+    windowGroups: state.windowGroups,
+    dispatch,
+    disabled: locked,
+  });
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
   const { t } = useI18n();
 
