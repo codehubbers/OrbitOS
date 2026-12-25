@@ -13,7 +13,8 @@ import {
 } from '@/system/launcher/search';
 import LauncherRegistry from '@/system/launcher';
 import commandsProvider from '@/system/launcher/providers/commands';
-import filesProvider, { isTextFile } from '@/system/launcher/providers/files';
+import filesProvider from '@/system/launcher/providers/files';
+import { isTextFile } from '@/lib/fileTypes';
 import Launcher from '@/components/Launcher';
 import filesHandler, { escapeRegex } from '@/pages/api/files/index';
 import en from '@/locales/en.json';

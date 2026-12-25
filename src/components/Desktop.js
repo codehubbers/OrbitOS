@@ -44,6 +44,7 @@ import TodoApp from '@/pages/apps/todo';
 import TaskReminders from './TaskReminders';
 import CalendarApp from '@/pages/apps/calendar';
 import CalendarReminders from './CalendarReminders';
+import CodeEditor from '@/pages/apps/code-editor';
 
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
@@ -66,6 +67,7 @@ const appComponents = {
   terminal: Terminal,
   todo: TodoApp,
   calendar: CalendarApp,
+  'code-editor': CodeEditor,
 
   'tab-manager': TabManager,
 };
