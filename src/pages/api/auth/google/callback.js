@@ -1,23 +1,10 @@
-import { OAuth2Client } from 'google-auth-library';
 import * as cookie from 'cookie';
-
-function getCallbackUrl(req) {
-  const protocol =
-    req.headers['x-forwarded-proto'] ||
-    (req.connection.encrypted ? 'https' : 'http');
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return `${protocol}://${host}/api/auth/google/callback`;
-}
+import { createGoogleOAuthClient } from '../../../../lib/googleOAuth';
 
 export default async function handler(req, res) {
-  const oauth2Client = new OAuth2Client(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    getCallbackUrl(req),
-  );
-
   const { code } = req.query;
   try {
+    const oauth2Client = createGoogleOAuthClient();
     const { tokens } = await oauth2Client.getToken(code);
     res.setHeader(
       'Set-Cookie',
@@ -29,9 +16,9 @@ export default async function handler(req, res) {
         path: '/',
       }),
     );
-    res.redirect('/');
+    return res.redirect('/');
   } catch (error) {
     console.error('Error authenticating with Google:', error);
-    res.redirect('/?error=google_auth_failed');
+    return res.redirect('/google-auth-error?reason=failed');
   }
 }
