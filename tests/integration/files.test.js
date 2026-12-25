@@ -149,6 +149,7 @@ describe('?meta=1 (#236)', () => {
         _id: expect.any(String),
         name: 'song.mp3',
         mimeType: 'audio/mpeg',
+        size: Buffer.byteLength(song, 'utf8'),
         lastModified: expect.any(String),
         owner: { _id: expect.any(String), username: 'alice' },
       }),
