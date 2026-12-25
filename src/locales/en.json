@@ -8,6 +8,9 @@
     "selectMonthYear": "Select Month - {{year}}",
     "label": "Taskbar",
     "startMenu": "Start menu",
+    "openLauncher": "Open launcher",
+    "openApps": "Open apps",
+    "moreWidgets": "More taskbar widgets",
     "calendar": "Open calendar"
   },
   "settings": {
@@ -35,7 +38,17 @@
     "reduceMotion": "Reduce Motion",
     "privacy": "Privacy",
     "analytics": "Analytics",
-    "errorReporting": "Error Reporting"
+    "errorReporting": "Error Reporting",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "keyboardShortcutsDescription": "Control windows, launcher, and lock screen from the keyboard",
+    "shortcutActions": {
+      "launcher": "Open launcher",
+      "lock": "Lock screen",
+      "close": "Close active window",
+      "minimize": "Minimize active window",
+      "maximize": "Maximize or restore active window",
+      "cycle": "Switch between open windows"
+    }
   },
   "apps": {
     "appstore": "App Store",

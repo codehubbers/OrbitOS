@@ -8,6 +8,7 @@ import {
   DocumentCheckIcon,
   HomeIcon,
   KeyIcon,
+  CommandLineIcon,
   LanguageIcon,
   LockClosedIcon,
   MusicalNoteIcon,
@@ -158,6 +159,14 @@ export const SETTINGS_INDEX = [
     description: 'Fewer animations across OrbitOS',
     keywords: 'accessibility animations motion',
     icon: PauseCircleIcon,
+  },
+  {
+    id: 'keyboard-shortcuts',
+    category: 'system',
+    title: 'Keyboard shortcuts',
+    description: 'Window, launcher, and lock screen shortcuts',
+    keywords: 'keyboard shortcuts window close minimize maximize cycle',
+    icon: CommandLineIcon,
   },
   {
     id: 'google-drive',

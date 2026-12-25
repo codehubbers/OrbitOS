@@ -124,4 +124,35 @@ describe('Taskbar accessibility (#81)', () => {
     const button = screen.getByRole('button', { name: 'Notes' });
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
+
+  test('renders a launcher trigger button and dispatches the toggle event', () => {
+    const onToggleLauncher = jest.fn();
+    window.addEventListener('orbitos:toggle-launcher', onToggleLauncher);
+
+    render(React.createElement(Taskbar));
+
+    const launcherButton = screen.getByRole('button', {
+      name: 'taskbar.openLauncher',
+    });
+    expect(launcherButton).toHaveClass('focus-visible:outline-current');
+    fireEvent.click(launcherButton);
+    expect(onToggleLauncher).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener('orbitos:toggle-launcher', onToggleLauncher);
+  });
+
+  test('exposes an overflow toggle for narrow screens and a scrollable open-apps tray', () => {
+    mockState.openApps = [{ id: 'notes', name: 'Notes', icon: '/x.svg' }];
+    render(React.createElement(Taskbar));
+
+    const tray = screen.getByLabelText('taskbar.openApps');
+    expect(tray).toHaveClass('overflow-x-auto', 'min-w-0');
+
+    const overflowBtn = screen.getByRole('button', {
+      name: 'taskbar.moreWidgets',
+    });
+    expect(overflowBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(overflowBtn);
+    expect(overflowBtn).toHaveAttribute('aria-expanded', 'true');
+  });
 });

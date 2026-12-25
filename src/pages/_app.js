@@ -1,6 +1,7 @@
 // src/pages/_app.js
 
 import '@/styles/globals.css';
+import { MotionConfig } from 'framer-motion';
 import { AppProvider } from '@/context/AppContext';
 import { CollaborationProvider } from '@/context/CollaborationContext';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -39,29 +40,31 @@ function AccountNotifications({ children }) {
 // We will use one function for our app wrapper
 export default function MyApp({ Component, pageProps }) {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <I18nProvider>
-          <AppProvider>
-            <LockContent>
-              <AccountNotifications>
-                <PwaManager />
-                <CollaborationProvider>
-                  <SettingsProvider>
-                    <DriveProvider>
-                      <MusicProvider>
-                        <ContextMenuProvider>
-                          <Component {...pageProps} />
-                        </ContextMenuProvider>
-                      </MusicProvider>
-                    </DriveProvider>
-                  </SettingsProvider>
-                </CollaborationProvider>
-              </AccountNotifications>
-            </LockContent>
-          </AppProvider>
-        </I18nProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <I18nProvider>
+            <AppProvider>
+              <LockContent>
+                <AccountNotifications>
+                  <PwaManager />
+                  <CollaborationProvider>
+                    <SettingsProvider>
+                      <DriveProvider>
+                        <MusicProvider>
+                          <ContextMenuProvider>
+                            <Component {...pageProps} />
+                          </ContextMenuProvider>
+                        </MusicProvider>
+                      </DriveProvider>
+                    </SettingsProvider>
+                  </CollaborationProvider>
+                </AccountNotifications>
+              </LockContent>
+            </AppProvider>
+          </I18nProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

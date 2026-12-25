@@ -8,6 +8,9 @@
     "selectMonthYear": "Monat auswählen - {{year}}",
     "label": "Taskleiste",
     "startMenu": "Startmenü",
+    "openLauncher": "Launcher öffnen",
+    "openApps": "Geöffnete Apps",
+    "moreWidgets": "Weitere Taskleisten-Widgets",
     "calendar": "Kalender öffnen"
   },
   "settings": {
@@ -35,7 +38,17 @@
     "reduceMotion": "Bewegung reduzieren",
     "privacy": "Datenschutz",
     "analytics": "Analyse",
-    "errorReporting": "Fehlerberichte"
+    "errorReporting": "Fehlerberichte",
+    "keyboardShortcuts": "Tastenkürzel",
+    "keyboardShortcutsDescription": "Fenster, Launcher und Sperrbildschirm per Tastatur steuern",
+    "shortcutActions": {
+      "launcher": "Launcher öffnen",
+      "lock": "Bildschirm sperren",
+      "close": "Aktives Fenster schließen",
+      "minimize": "Aktives Fenster minimieren",
+      "maximize": "Aktives Fenster maximieren oder wiederherstellen",
+      "cycle": "Zwischen geöffneten Fenstern wechseln"
+    }
   },
   "apps": {
     "appstore": "App Store",

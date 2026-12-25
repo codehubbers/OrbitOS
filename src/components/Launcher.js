@@ -21,6 +21,7 @@ import {
 } from '@/system/launcher/search';
 
 const LISTBOX_ID = 'launcher-results';
+export const TOGGLE_LAUNCHER_EVENT = 'orbitos:toggle-launcher';
 
 export default function Launcher({ disabled = false }) {
   const { state, dispatch } = useApp();
@@ -92,6 +93,19 @@ export default function Launcher({ disabled = false }) {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [shortcut, open, disabled, close]);
+
+  useEffect(() => {
+    const onToggle = () => {
+      if (disabled) return;
+      if (open) close();
+      else {
+        restoreFocus.current = document.activeElement;
+        setOpen(true);
+      }
+    };
+    window.addEventListener(TOGGLE_LAUNCHER_EVENT, onToggle);
+    return () => window.removeEventListener(TOGGLE_LAUNCHER_EVENT, onToggle);
+  }, [open, disabled, close]);
 
   useEffect(() => {
     if (disabled && open) close();
