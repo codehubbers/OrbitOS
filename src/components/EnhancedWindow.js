@@ -8,6 +8,7 @@ import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import SnapLayoutPicker from '@/system/components/SnapLayoutPicker';
 import getSnapLayoutPicker from '@/lib/snapLayoutPicker';
 import { TASKBAR_HEIGHT } from '@/system/config/window';
+import { WINDOW_TOGGLE_MAXIMIZE_EVENT } from '@/hooks/useWindowShortcuts';
 
 const DEFAULT_SIZE = { width: 700, height: 500 };
 
@@ -122,6 +123,23 @@ export default function EnhancedWindow({
       keyShortcutService.windowElement = windowRef.current;
     }
   }, [keyShortcutService]);
+
+  const toggleMaximizeRef = useRef(handleToggleMaximize);
+  toggleMaximizeRef.current = handleToggleMaximize;
+
+  useEffect(() => {
+    const onToggleMaximize = (event) => {
+      if (event.detail?.appId === app.id) {
+        toggleMaximizeRef.current();
+      }
+    };
+    window.addEventListener(WINDOW_TOGGLE_MAXIMIZE_EVENT, onToggleMaximize);
+    return () =>
+      window.removeEventListener(
+        WINDOW_TOGGLE_MAXIMIZE_EVENT,
+        onToggleMaximize,
+      );
+  }, [app.id]);
 
   return (
     <AnimatePresence>

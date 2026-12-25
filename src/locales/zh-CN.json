@@ -8,6 +8,9 @@
     "selectMonthYear": "选择月份 - {{year}}",
     "label": "任务栏",
     "startMenu": "开始菜单",
+    "openLauncher": "打开启动器",
+    "openApps": "已打开的应用",
+    "moreWidgets": "更多任务栏小组件",
     "calendar": "打开日历"
   },
   "settings": {
@@ -35,7 +38,17 @@
     "reduceMotion": "减弱动态效果",
     "privacy": "隐私",
     "analytics": "分析",
-    "errorReporting": "错误报告"
+    "errorReporting": "错误报告",
+    "keyboardShortcuts": "键盘快捷键",
+    "keyboardShortcutsDescription": "使用键盘控制窗口、启动器和锁屏",
+    "shortcutActions": {
+      "launcher": "打开启动器",
+      "lock": "锁定屏幕",
+      "close": "关闭当前窗口",
+      "minimize": "最小化当前窗口",
+      "maximize": "最大化或还原当前窗口",
+      "cycle": "在已打开的窗口间切换"
+    }
   },
   "apps": {
     "appstore": "应用商店",

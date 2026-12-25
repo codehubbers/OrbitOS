@@ -12,6 +12,7 @@ import useWindowSnap from '@/hooks/useWindowSnap';
 import ResizeHandles from '@/system/components/ResizeHandles';
 import TabManagerService from '@/system/services/TabManagerService';
 import { TASKBAR_HEIGHT } from '@/system/config/window';
+import { WINDOW_TOGGLE_MAXIMIZE_EVENT } from '@/hooks/useWindowShortcuts';
 
 export default function Window({ app, children }) {
   const { state, dispatch } = useApp();
@@ -198,6 +199,23 @@ export default function Window({ app, children }) {
       setIsMaximized(true);
     }
   };
+
+  const toggleMaximizeRef = useRef(handleToggleMaximize);
+  toggleMaximizeRef.current = handleToggleMaximize;
+
+  useEffect(() => {
+    const onToggleMaximize = (event) => {
+      if (event.detail?.appId === app.id) {
+        toggleMaximizeRef.current();
+      }
+    };
+    window.addEventListener(WINDOW_TOGGLE_MAXIMIZE_EVENT, onToggleMaximize);
+    return () =>
+      window.removeEventListener(
+        WINDOW_TOGGLE_MAXIMIZE_EVENT,
+        onToggleMaximize,
+      );
+  }, [app.id]);
 
   return (
     <>

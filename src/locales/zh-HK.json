@@ -8,6 +8,9 @@
     "selectMonthYear": "揀月份 - {{year}}",
     "label": "工作列",
     "startMenu": "開始選單",
+    "openLauncher": "開啟啟動器",
+    "openApps": "已開啟的應用程式",
+    "moreWidgets": "更多工作列小工具",
     "calendar": "開啟日曆"
   },
   "settings": {
@@ -35,7 +38,17 @@
     "reduceMotion": "減少動態效果",
     "privacy": "私隱",
     "analytics": "分析",
-    "errorReporting": "錯誤報告"
+    "errorReporting": "錯誤報告",
+    "keyboardShortcuts": "鍵盤快捷鍵",
+    "keyboardShortcutsDescription": "使用鍵盤控制視窗、啟動器及鎖定畫面",
+    "shortcutActions": {
+      "launcher": "開啟啟動器",
+      "lock": "鎖定畫面",
+      "close": "關閉目前視窗",
+      "minimize": "最小化目前視窗",
+      "maximize": "最大化或還原目前視窗",
+      "cycle": "切換已開啟的視窗"
+    }
   },
   "apps": {
     "appstore": "應用程式商店",
