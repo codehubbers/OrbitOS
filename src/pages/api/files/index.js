@@ -22,6 +22,11 @@ export const SEARCH_LIMIT = 20;
 export const escapeRegex = (text) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Returns the UTF-8 byte length of stored file content. */
+export function getContentByteSize(content) {
+  return typeof content === 'string' ? Buffer.byteLength(content, 'utf8') : 0;
+}
+
 export default async function handler(req, res) {
   try {
     await dbConnect();
@@ -78,6 +83,29 @@ export default async function handler(req, res) {
       // the database or get hydrated into Mongoose documents (#236).
       if (req.query.meta === '1') {
         const files = await query.select('-content').lean();
+        const missingIds = files
+          .filter((file) => typeof file.size !== 'number' && file._id)
+          .map((file) => file._id);
+
+        if (missingIds.length > 0 && typeof File.aggregate === 'function') {
+          const sizes = await File.aggregate([
+            { $match: { _id: { $in: missingIds } } },
+            {
+              $project: {
+                size: { $strLenBytes: { $ifNull: ['$content', ''] } },
+              },
+            },
+          ]);
+          const sizeById = new Map(
+            sizes.map((entry) => [String(entry._id), entry.size]),
+          );
+          for (const file of files) {
+            if (typeof file.size !== 'number') {
+              file.size = sizeById.get(String(file._id)) ?? 0;
+            }
+          }
+        }
+
         return res.json({ files });
       }
 
@@ -122,6 +150,9 @@ export default async function handler(req, res) {
           {
             content,
             lastModified: new Date(),
+            ...(content !== undefined
+              ? { size: getContentByteSize(content) }
+              : {}),
             ...(mimeType ? { mimeType } : {}),
           },
           { new: true },
@@ -137,6 +168,7 @@ export default async function handler(req, res) {
         const newFile = new File({
           name,
           content,
+          size: getContentByteSize(content),
           owner: user._id,
           ...(mimeType ? { mimeType } : {}),
         });

@@ -17,6 +17,7 @@ const FileSchema = new mongoose.Schema({
   lastModified: { type: Date, default: Date.now },
   isPublic: { type: Boolean, default: false },
   mimeType: { type: String, default: 'text/plain' },
+  size: { type: Number },
 });
 
 // Every listing and launcher search filters on owner OR collaborator and

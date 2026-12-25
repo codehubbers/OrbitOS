@@ -2,7 +2,10 @@ import fileHandler, {
   getSafeMimeType,
   parseRange,
 } from '@/pages/api/files/[id]';
-import filesHandler, { isValidMimeType } from '@/pages/api/files/index';
+import filesHandler, {
+  getContentByteSize,
+  isValidMimeType,
+} from '@/pages/api/files/index';
 import File from '@/models/File';
 import { AuthError } from '@/lib/authErrors';
 
@@ -12,8 +15,10 @@ jest.mock('@/lib/auth', () => ({
 }));
 jest.mock('@/models/File', () => {
   const File = jest.fn();
+  File.find = jest.fn();
   File.findOne = jest.fn();
   File.findOneAndUpdate = jest.fn();
+  File.aggregate = jest.fn();
   return { __esModule: true, default: File };
 });
 
@@ -302,5 +307,55 @@ describe('POST /api/files update permission', () => {
       ],
     });
     expect(res.status).toHaveBeenCalledWith(404);
+  });
+
+  it('stores updated byte size when content changes', async () => {
+    File.findOneAndUpdate.mockResolvedValueOnce({ _id: FILE_ID });
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'héllo' },
+        headers: {},
+      },
+      res,
+    );
+
+    const [, update] = File.findOneAndUpdate.mock.calls[0];
+    expect(update.size).toBe(Buffer.byteLength('héllo', 'utf8'));
+    expect(getContentByteSize(undefined)).toBe(0);
+    expect(res.json).toHaveBeenCalledWith({
+      message: 'File saved',
+      file: { _id: FILE_ID },
+    });
+  });
+
+  it('backfills byte size on GET /api/files?meta=1 for legacy files without size', async () => {
+    const lean = jest.fn().mockResolvedValueOnce([
+      { _id: FILE_ID, name: 'legacy.txt' },
+      { _id: '6b0682d5ed108c432cf4685e', name: 'modern.txt', size: 42 },
+    ]);
+    const select = jest.fn(() => ({ lean }));
+    const populate = jest.fn(() => ({ select }));
+    File.find.mockReturnValueOnce({ populate });
+    File.aggregate.mockResolvedValueOnce([{ _id: FILE_ID, size: 128 }]);
+
+    const res = createResponse();
+    await filesHandler(
+      { method: 'GET', query: { meta: '1' }, headers: {} },
+      res,
+    );
+
+    expect(select).toHaveBeenCalledWith('-content');
+    expect(File.aggregate).toHaveBeenCalledWith([
+      { $match: { _id: { $in: [FILE_ID] } } },
+      { $project: { size: { $strLenBytes: { $ifNull: ['$content', ''] } } } },
+    ]);
+    expect(res.json).toHaveBeenCalledWith({
+      files: [
+        { _id: FILE_ID, name: 'legacy.txt', size: 128 },
+        { _id: '6b0682d5ed108c432cf4685e', name: 'modern.txt', size: 42 },
+      ],
+    });
   });
 });
