@@ -143,7 +143,7 @@ export default function WindowLayouts({
         onClick={open}
         aria-label={t('windowLayouts.title')}
         title={t('windowLayouts.title')}
-        className="rounded p-2 text-white hover:bg-white/10 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+        className="flex h-9 w-9 items-center justify-center rounded-lg p-2 text-white hover:bg-white/10 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
       >
         <LayoutTemplate aria-hidden="true" size={19} />
       </button>

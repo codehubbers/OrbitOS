@@ -375,8 +375,7 @@ describe('SettingsApp', () => {
     expect(screen.getByText('Alt+Shift+W')).toBeInTheDocument();
     expect(screen.getByText('Alt+Shift+M')).toBeInTheDocument();
     expect(screen.getByText('Alt+Shift+Enter')).toBeInTheDocument();
-    expect(
-      screen.getByText('Alt+Shift+ArrowLeft / ArrowRight'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+ArrowLeft')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+ArrowRight')).toBeInTheDocument();
   });
 });
