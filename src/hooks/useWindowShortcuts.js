@@ -5,12 +5,12 @@ import TabManagerService from '@/system/services/TabManagerService';
 export const WINDOW_TOGGLE_MAXIMIZE_EVENT = 'orbitos:window-toggle-maximize';
 
 export const WINDOW_SHORTCUTS = [
-  { id: 'launcher', combo: 'Ctrl+Space' },
-  { id: 'lock', combo: 'Ctrl+Alt+L' },
-  { id: 'close', combo: 'Alt+Shift+W' },
-  { id: 'minimize', combo: 'Alt+Shift+M' },
-  { id: 'maximize', combo: 'Alt+Shift+Enter' },
-  { id: 'cycle', combo: 'Alt+Shift+ArrowLeft / ArrowRight' },
+  { id: 'launcher', combos: ['Ctrl+Space'] },
+  { id: 'lock', combos: ['Ctrl+Alt+L'] },
+  { id: 'close', combos: ['Alt+Shift+W'] },
+  { id: 'minimize', combos: ['Alt+Shift+M'] },
+  { id: 'maximize', combos: ['Alt+Shift+Enter'] },
+  { id: 'cycle', combos: ['Alt+Shift+ArrowLeft', 'Alt+Shift+ArrowRight'] },
 ];
 
 /**
@@ -76,7 +76,13 @@ export default function useWindowShortcuts({
     if (disabled) return undefined;
 
     const handleKeyDown = (event) => {
-      if (isEditableTarget(event.target)) return;
+      if (event.defaultPrevented || isEditableTarget(event.target)) return;
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('dialog[open]')
+      ) {
+        return;
+      }
       const action = getWindowShortcutAction(event);
       if (!action) return;
 
@@ -95,6 +101,7 @@ export default function useWindowShortcuts({
         );
         if (!nextWindow) return;
         event.preventDefault();
+        event.stopPropagation();
         if (nextWindow.isMinimized) {
           runDispatch({
             type: 'RESTORE_APP',
@@ -110,6 +117,7 @@ export default function useWindowShortcuts({
       if (!activeWindow) return;
 
       event.preventDefault();
+      event.stopPropagation();
 
       if (action === 'close') {
         if (TabManagerService.isTabManager(activeWindow)) {

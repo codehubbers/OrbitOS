@@ -207,6 +207,30 @@ describe('useWindowShortcuts', () => {
       }),
     );
     expect(dispatch).not.toHaveBeenCalled();
+
+    rerender(
+      <ShortcutHarness
+        openApps={[{ id: 'notes', isMinimized: false }]}
+        activeApp="notes"
+        dispatch={dispatch}
+      />,
+    );
+
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.appendChild(dialog);
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'W',
+        code: 'KeyW',
+        altKey: true,
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+    expect(dispatch).not.toHaveBeenCalled();
+    document.body.removeChild(dialog);
+
     expect(TOGGLE_LAUNCHER_EVENT).toBe('orbitos:toggle-launcher');
   });
 });

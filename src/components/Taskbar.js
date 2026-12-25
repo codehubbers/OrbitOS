@@ -340,7 +340,11 @@ export default function Taskbar({ onAvatarEdit }) {
           <div
             className={
               showOverflow
-                ? 'flex flex-wrap items-center gap-2 absolute bottom-16 end-0 z-50 rounded-xl border border-white/20 bg-black/90 px-3 py-2 shadow-xl md:static md:flex md:border-0 md:bg-transparent md:p-0 md:shadow-none'
+                ? `flex w-max flex-nowrap items-center gap-2 whitespace-nowrap absolute bottom-16 end-0 z-50 rounded-xl border p-2 shadow-xl md:static md:w-auto md:flex md:gap-3 md:border-0 md:bg-transparent md:p-0 md:shadow-none ${
+                    theme.id === 'highContrast'
+                      ? 'bg-black border-white'
+                      : 'bg-black/90 border-white/20'
+                  }`
                 : 'hidden md:flex md:items-center md:gap-3'
             }
           >
@@ -351,15 +355,18 @@ export default function Taskbar({ onAvatarEdit }) {
                 setShowOverflow(false);
                 setShowWindowGroupManager(true);
               }}
-              className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-white hover:bg-white/10 transition-colors ${focusRing}`}
+              className={`flex h-9 min-w-9 items-center justify-center gap-2 rounded-lg p-2 lg:px-3 text-white hover:bg-white/10 transition-colors ${focusRing}`}
               title={t('taskbar.windowGroupManager')}
               aria-label={t('taskbar.windowGroupManager')}
               aria-haspopup="dialog"
             >
-              <span className="text-white text-lg" aria-hidden="true">
+              <span
+                className="flex h-5 w-5 items-center justify-center text-base leading-none text-white"
+                aria-hidden="true"
+              >
                 📁
               </span>
-              <span className="text-white text-sm font-medium hidden lg:block">
+              <span className="text-white text-sm font-medium hidden lg:inline">
                 {t('taskbar.groups')}
               </span>
             </button>
