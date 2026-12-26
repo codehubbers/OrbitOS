@@ -5,7 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 const PALETTES = {
   light: {
     root: 'bg-[#fafafc] text-slate-900',
-    sidebar: 'bg-[#f2f1f8] border-r border-slate-200/80',
+    sidebar: 'bg-[#f2f1f8] border-e border-slate-200/80',
     card: 'bg-white border border-slate-200/80 shadow-sm',
     cardHover: 'hover:bg-slate-50',
     divider: 'divide-slate-100',
@@ -34,7 +34,7 @@ const PALETTES = {
   },
   dark: {
     root: 'bg-[#0f1118] text-slate-100',
-    sidebar: 'bg-[#151722] border-r border-white/5',
+    sidebar: 'bg-[#151722] border-e border-white/5',
     card: 'bg-[#1a1d29] border border-white/[0.06]',
     cardHover: 'hover:bg-[#202435]',
     divider: 'divide-white/5',
@@ -63,7 +63,7 @@ const PALETTES = {
   },
   highContrast: {
     root: 'bg-black text-white',
-    sidebar: 'bg-black border-r-2 border-white',
+    sidebar: 'bg-black border-e-2 border-white',
     card: 'bg-black border-2 border-white',
     cardHover: 'hover:bg-gray-900',
     divider: 'divide-white/40',
@@ -92,7 +92,7 @@ const PALETTES = {
   },
   nord: {
     root: 'bg-[#2e3440] text-[#eceff4]',
-    sidebar: 'bg-[#272c36] border-r border-[#3b4252]',
+    sidebar: 'bg-[#272c36] border-e border-[#3b4252]',
     card: 'bg-[#3b4252] border border-[#434c5e]',
     cardHover: 'hover:bg-[#434c5e]',
     divider: 'divide-[#434c5e]',
@@ -121,7 +121,7 @@ const PALETTES = {
   },
   solarized: {
     root: 'bg-[#fdf6e3] text-[#073642]',
-    sidebar: 'bg-[#eee8d5] border-r border-[#e4ddc8]',
+    sidebar: 'bg-[#eee8d5] border-e border-[#e4ddc8]',
     card: 'bg-[#fffbee] border border-[#e4ddc8] shadow-sm',
     cardHover: 'hover:bg-[#f5efdc]',
     divider: 'divide-[#eee8d5]',
@@ -150,7 +150,7 @@ const PALETTES = {
   },
   dracula: {
     root: 'bg-[#282a36] text-[#f8f8f2]',
-    sidebar: 'bg-[#21222c] border-r border-[#44475a]/60',
+    sidebar: 'bg-[#21222c] border-e border-[#44475a]/60',
     card: 'bg-[#303241] border border-[#44475a]',
     cardHover: 'hover:bg-[#383a4a]',
     divider: 'divide-[#44475a]',

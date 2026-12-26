@@ -107,7 +107,7 @@ export default function TaskDetails({
       data-task-details
       role="group"
       aria-label={t('todo.details')}
-      className="grid grid-cols-2 gap-3 px-3 pb-3 pl-9 pt-1"
+      className="grid grid-cols-2 gap-3 px-3 pb-3 ps-9 pt-1"
     >
       <Field
         label={t('todo.title')}

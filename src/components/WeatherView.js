@@ -113,7 +113,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
         </div>
         {searchResults.length > 0 && (
           <ul
-            className={`absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-md border shadow-lg ${
+            className={`absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-md border shadow-lg ${
               compact ? 'border-white/20 bg-slate-800' : theme.app.dropdown_bg
             }`}
             aria-label="City search results"
@@ -123,7 +123,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
                 <button
                   type="button"
                   onClick={() => selectLocation(result)}
-                  className={`w-full px-3 py-2 text-left text-sm ${
+                  className={`w-full px-3 py-2 text-start text-sm ${
                     compact
                       ? 'hover:bg-white/10'
                       : theme.app.dropdown_item_hover
