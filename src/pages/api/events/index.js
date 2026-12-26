@@ -4,9 +4,11 @@
 // POST { title, start, end, allDay?, color?, reminder? }
 import Event from '../../../models/Event';
 import {
+  atEventLimit,
   getEventsUser,
   sendEventsError,
   sendInvalid,
+  withEventsRateLimit,
 } from '../../../lib/eventsApi';
 import {
   EVENTS_LIST_LIMIT,
@@ -54,11 +56,12 @@ async function createEvent(req, res, user) {
   const { value, errors } = parseEventInput(req.body);
   if (errors.length) return sendInvalid(res, errors);
 
+  if (await atEventLimit(res, Event, user, EVENTS_LIST_LIMIT)) return;
   const event = await Event.create({ ...value, userId: user._id });
   return res.status(201).json({ event });
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method not allowed' });
@@ -74,3 +77,5 @@ export default async function handler(req, res) {
     return sendEventsError(res, error, 'Failed to process events');
   }
 }
+
+export default withEventsRateLimit(handler);

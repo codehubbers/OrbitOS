@@ -6,6 +6,7 @@ import {
   getEventsUser,
   sendEventsError,
   sendInvalid,
+  withEventsRateLimit,
 } from '../../../lib/eventsApi';
 import { parseEventInput } from '../../../lib/calendarEvents';
 import { OBJECT_ID } from '../../../middleware/withValidation';
@@ -33,7 +34,7 @@ async function updateEvent(req, res, filter) {
   return res.status(200).json({ event });
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (!['GET', 'PUT', 'DELETE'].includes(req.method)) {
     res.setHeader('Allow', 'GET, PUT, DELETE');
     return res.status(405).json({ error: 'Method not allowed' });
@@ -63,3 +64,5 @@ export default async function handler(req, res) {
     return sendEventsError(res, error, 'Failed to process event');
   }
 }
+
+export default withEventsRateLimit(handler);
