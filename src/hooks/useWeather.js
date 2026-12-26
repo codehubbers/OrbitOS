@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 
 export default function useWeather() {
   const { user, isLoading: authLoading, refreshUser } = useAuth();
+  const { t } = useI18n();
   const savedWeather = user?.preferences?.weather;
   const [unit, setUnit] = useState(savedWeather?.unit === 'F' ? 'F' : 'C');
   const [location, setLocation] = useState(null);
@@ -37,46 +39,43 @@ export default function useWeather() {
         body: JSON.stringify({ preferences }),
       });
       if (!response.ok) {
-        throw new Error(
-          'Your weather preference could not be saved. It will reset on reload.',
-        );
+        throw new Error(t('weather.errors.savePreference'));
       }
       await refreshUser();
     },
-    [user, refreshUser],
+    [user, refreshUser, t],
   );
 
-  const loadWeather = useCallback(async (nextLocation) => {
-    setLoading(true);
-    setError('');
-    try {
-      const params = new URLSearchParams({
-        latitude: String(nextLocation.latitude),
-        longitude: String(nextLocation.longitude),
-      });
-      const response = await fetch(`/api/weather?${params}`);
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Unable to load the weather.');
+  const loadWeather = useCallback(
+    async (nextLocation) => {
+      setLoading(true);
+      setError('');
+      try {
+        const params = new URLSearchParams({
+          latitude: String(nextLocation.latitude),
+          longitude: String(nextLocation.longitude),
+        });
+        const response = await fetch(`/api/weather?${params}`);
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || t('weather.errors.loadFailed'));
+        }
+        setLocation(nextLocation);
+        setForecast(data);
+      } catch (loadError) {
+        setError(loadError.message || t('weather.errors.loadRetry'));
+      } finally {
+        setLoading(false);
       }
-      setLocation(nextLocation);
-      setForecast(data);
-    } catch (loadError) {
-      setError(
-        loadError.message || 'Unable to load the weather. Please try again.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [t],
+  );
 
   const requestLocation = useCallback(() => {
     setError('');
     if (!navigator.geolocation) {
       setLocationStatus('unavailable');
-      setError(
-        'Location is not supported by this browser. Search for a city instead.',
-      );
+      setError(t('weather.errors.locationUnsupported'));
       return;
     }
 
@@ -84,8 +83,8 @@ export default function useWeather() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const nextLocation = {
-          name: 'Current location',
-          city: 'Current location',
+          name: t('weather.currentLocation'),
+          city: t('weather.currentLocation'),
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
@@ -99,13 +98,13 @@ export default function useWeather() {
         setLocationStatus('denied');
         setError(
           locationError.code === 1
-            ? 'Location access was denied. Search for a city instead.'
-            : 'Your location could not be determined. Search for a city instead.',
+            ? t('weather.errors.locationDenied')
+            : t('weather.errors.locationUnavailable'),
         );
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 900000 },
     );
-  }, [loadWeather, saveWeatherPreferences]);
+  }, [loadWeather, saveWeatherPreferences, t]);
 
   useEffect(() => {
     if (initialized.current || authLoading) return;
@@ -115,7 +114,7 @@ export default function useWeather() {
       typeof savedWeather?.longitude === 'number'
     ) {
       loadWeather({
-        name: savedWeather.city || 'Saved location',
+        name: savedWeather.city || t('weather.savedLocation'),
         latitude: savedWeather.latitude,
         longitude: savedWeather.longitude,
       });
@@ -137,11 +136,11 @@ export default function useWeather() {
       );
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'City search is unavailable.');
+        throw new Error(data.error || t('weather.errors.searchUnavailable'));
       }
       setSearchResults(data.results || []);
     } catch (searchError) {
-      setError(searchError.message || 'City search is unavailable.');
+      setError(searchError.message || t('weather.errors.searchUnavailable'));
       setSearchResults([]);
     } finally {
       setSearching(false);
