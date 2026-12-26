@@ -25,6 +25,7 @@ const LISTBOX_ID = 'launcher-results';
 export default function Launcher({ disabled = false }) {
   const { state, dispatch } = useApp();
   const openApps = state?.openApps;
+  const windowGroups = state?.windowGroups;
   const { user, logout } = useAuth() || {};
   const { t } = useI18n();
   const lockContext = useLock() || {};
@@ -55,6 +56,7 @@ export default function Launcher({ disabled = false }) {
   ctxRef.current = {
     dispatch,
     openApps: openApps || [],
+    windowGroups: windowGroups || [],
     apps: AppRegistry.getAllApps(),
     signedIn: Boolean(userId),
     currentTheme,
@@ -144,7 +146,7 @@ export default function Launcher({ disabled = false }) {
       controller.abort();
       timers.forEach(clearTimeout);
     };
-  }, [open, query, userId, openApps]);
+  }, [open, query, userId, openApps, windowGroups]);
 
   const results = useMemo(() => {
     if (!open) return [];
@@ -170,7 +172,7 @@ export default function Launcher({ disabled = false }) {
       items: groups[provider.id] || [],
     }));
     return rankResults(list, query, translate);
-  }, [open, query, groups, translate, userId, openApps]);
+  }, [open, query, groups, translate, userId, openApps, windowGroups]);
 
   useEffect(() => setActive(0), [query]);
 
