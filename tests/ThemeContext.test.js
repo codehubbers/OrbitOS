@@ -1,11 +1,22 @@
 import React, { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import ThemeRegistry from '../src/themes/ThemeRegistry';
-import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
+import {
+  THEME_STORAGE_KEY,
+  ThemeProvider,
+  useTheme,
+} from '../src/context/ThemeContext';
 
-function ThemeContextProbe() {
-  const { theme, currentTheme, switchTheme } = useTheme();
+function ThemeContextProbe({ onPersist }) {
+  const { theme, currentTheme, switchTheme, registerThemePersister } =
+    useTheme();
   const [switchResult, setSwitchResult] = useState('not-run');
+
+  React.useEffect(() => {
+    if (onPersist) {
+      registerThemePersister(onPersist);
+    }
+  }, [onPersist, registerThemePersister]);
 
   const handleInvalidSwitch = () => {
     setSwitchResult(String(switchTheme('unknown-theme-for-test')));
@@ -31,13 +42,21 @@ function ThemeContextProbe() {
 }
 
 describe('ThemeContext', () => {
+  const originalMatchMedia = window.matchMedia;
+
   beforeEach(() => {
+    window.localStorage.clear();
     ThemeRegistry.setTheme('light');
+    document.documentElement.dataset.theme = '';
+    document.documentElement.classList.remove('dark');
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
   });
 
   afterEach(() => {
     cleanup();
+    window.localStorage.clear();
     ThemeRegistry.setTheme('light');
+    window.matchMedia = originalMatchMedia;
   });
 
   test('does not update context state when an unknown theme ID is requested', () => {
@@ -57,10 +76,11 @@ describe('ThemeContext', () => {
     expect(ThemeRegistry.getCurrentTheme().id).toBe('light');
   });
 
-  test('updates both registry and context state when a registered theme is selected', () => {
+  test('updates registry, context state, localStorage, html attrs, and persister on valid switch', () => {
+    const onPersist = jest.fn();
     render(
       <ThemeProvider>
-        <ThemeContextProbe />
+        <ThemeContextProbe onPersist={onPersist} />
       </ThemeProvider>,
     );
 
@@ -70,5 +90,54 @@ describe('ThemeContext', () => {
     expect(screen.getByTestId('current-theme').textContent).toBe('nord');
     expect(screen.getByTestId('theme-object-id').textContent).toBe('nord');
     expect(ThemeRegistry.getCurrentTheme().id).toBe('nord');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('nord');
+    expect(document.documentElement.dataset.theme).toBe('nord');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(onPersist).toHaveBeenCalledWith('nord');
+  });
+
+  test('restores saved theme from localStorage on mount', () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dracula');
+
+    render(
+      <ThemeProvider>
+        <ThemeContextProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('current-theme').textContent).toBe('dracula');
+    expect(document.documentElement.dataset.theme).toBe('dracula');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
+  test('falls back to prefers-color-scheme: dark when no theme is saved', () => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+
+    render(
+      <ThemeProvider>
+        <ThemeContextProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('current-theme').textContent).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
+  test('handles blocked localStorage gracefully', () => {
+    const getItemSpy = jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(() => {
+        throw new Error('SecurityError');
+      });
+
+    render(
+      <ThemeProvider>
+        <ThemeContextProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('current-theme').textContent).toBe('light');
+    getItemSpy.mockRestore();
   });
 });
