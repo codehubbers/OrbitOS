@@ -32,6 +32,7 @@ import SettingsApp from '@/pages/apps/settings';
 import MonitorApp from '@/pages/apps/monitor';
 import FilemanagerApp from '@/pages/apps/filemanager';
 import Calculator from '@/pages/apps/calculator';
+import ContactsApp from '@/pages/apps/contacts';
 import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
@@ -56,6 +57,7 @@ const appComponents = {
   monitor: MonitorApp,
   filemanager: FilemanagerApp,
   calculator: Calculator,
+  contacts: ContactsApp,
   appstore: AppStoreApp,
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,

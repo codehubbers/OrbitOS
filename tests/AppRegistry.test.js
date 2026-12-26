@@ -27,6 +27,7 @@ describe('AppRegistry.getAllApps', () => {
         'monitor',
         'filemanager',
         'calculator',
+        'contacts',
         'appstore',
         'weather',
         'music-player',
