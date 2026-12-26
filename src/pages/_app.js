@@ -3,7 +3,8 @@
 import '@/styles/globals.css';
 import { AppProvider } from '@/context/AppContext';
 import { CollaborationProvider } from '@/context/CollaborationContext';
-import { ThemeProvider } from '@/context/ThemeContext';
+import { useEffect } from 'react';
+import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { NotificationProvider } from '@/system/services/NotificationRegistry';
 import { SettingsProvider } from '@/context/SettingsContext';
 import { LockProvider } from '@/context/LockContext';
@@ -36,11 +37,49 @@ function AccountNotifications({ children }) {
   );
 }
 
+function ThemeSync() {
+  const { user, refreshUser } = useAuth();
+  const { applyTheme, registerThemePersister } = useTheme();
+  const accountTheme = user?.preferences?.theme;
+
+  useEffect(() => {
+    if (accountTheme) {
+      applyTheme(accountTheme);
+    }
+  }, [accountTheme, applyTheme]);
+
+  useEffect(() => {
+    if (!user) {
+      registerThemePersister(null);
+      return;
+    }
+    registerThemePersister(async (themeId) => {
+      try {
+        const res = await fetch('/api/users/preferences', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ preferences: { theme: themeId } }),
+        });
+        if (res.ok) {
+          await refreshUser();
+        }
+      } catch {
+        /* localStorage already keeps the choice on this device */
+      }
+    });
+    return () => registerThemePersister(null);
+  }, [user, refreshUser, registerThemePersister]);
+
+  return null;
+}
+
 // We will use one function for our app wrapper
 export default function MyApp({ Component, pageProps }) {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ThemeSync />
         <I18nProvider>
           <AppProvider>
             <LockContent>
