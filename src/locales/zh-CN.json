@@ -10,6 +10,21 @@
     "startMenu": "开始菜单",
     "calendar": "打开日历"
   },
+  "userProfile": {
+    "title": "用户资料",
+    "close": "关闭",
+    "editAvatar": "编辑头像",
+    "username": "用户名：",
+    "memberSince": "注册时间：",
+    "notAvailable": "暂无",
+    "lock": "锁定",
+    "signOut": "退出登录",
+    "signOutConfirm": "确定要退出登录吗？",
+    "signOutYes": "是，退出登录",
+    "lockConfirm": "确定要锁定屏幕吗？",
+    "lockYes": "是，锁定屏幕",
+    "cancel": "取消"
+  },
   "settings": {
     "title": "系统设置",
     "appearance": "外观",
