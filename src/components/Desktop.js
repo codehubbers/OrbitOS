@@ -43,6 +43,7 @@ import Terminal from '@/pages/apps/terminal';
 import TodoApp from '@/pages/apps/todo';
 import TaskReminders from './TaskReminders';
 import CalendarApp from '@/pages/apps/calendar';
+import ConverterApp from '@/pages/apps/converter';
 import CalendarReminders from './CalendarReminders';
 
 import TabManager from './TabManager';
@@ -66,6 +67,7 @@ const appComponents = {
   terminal: Terminal,
   todo: TodoApp,
   calendar: CalendarApp,
+  converter: ConverterApp,
 
   'tab-manager': TabManager,
 };
