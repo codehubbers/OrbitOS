@@ -277,7 +277,21 @@
     "lines": "行數：{{count}}",
     "words": "字數：{{count}}",
     "characters": "字元數：{{count}}",
-    "subtitle": "純文字編輯器"
+    "subtitle": "純文字編輯器",
+    "cancel": "取消",
+    "confirm": "確認",
+    "confirmTitle": "確認操作",
+    "openFromFiles": "檔案",
+    "openFromFilesTitle": "從 OrbitOS 檔案開啟",
+    "saveToFiles": "儲存到檔案",
+    "saveToFilesTitle": "儲存到 OrbitOS 檔案",
+    "savedToFiles": "已將 {{name}} 儲存到 OrbitOS 檔案",
+    "filesModalTitle": "從 OrbitOS 檔案開啟",
+    "loadingFiles": "正在載入檔案...",
+    "noFiles": "找不到已儲存的文字檔案。",
+    "filesLoadError": "載入 OrbitOS 檔案失敗",
+    "filesUnauthorized": "請先登入以存取 OrbitOS 檔案。",
+    "dismiss": "關閉"
   },
   "calculator": {
     "category": "OrbitOS / 工具程式",

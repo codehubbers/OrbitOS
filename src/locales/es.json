@@ -277,7 +277,21 @@
     "lines": "Líneas: {{count}}",
     "words": "Palabras: {{count}}",
     "characters": "Caracteres: {{count}}",
-    "subtitle": "Editor de texto plano"
+    "subtitle": "Editor de texto plano",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "confirmTitle": "Confirmar acción",
+    "openFromFiles": "Archivos",
+    "openFromFilesTitle": "Abrir desde Archivos de OrbitOS",
+    "saveToFiles": "Guardar en Archivos",
+    "saveToFilesTitle": "Guardar en Archivos de OrbitOS",
+    "savedToFiles": "{{name}} guardado en Archivos de OrbitOS",
+    "filesModalTitle": "Abrir desde Archivos de OrbitOS",
+    "loadingFiles": "Cargando archivos...",
+    "noFiles": "No se encontraron archivos de texto.",
+    "filesLoadError": "No se pudieron cargar los Archivos de OrbitOS",
+    "filesUnauthorized": "Inicia sesión para acceder a Archivos de OrbitOS.",
+    "dismiss": "Cerrar"
   },
   "calculator": {
     "category": "OrbitOS / Utilidades",
