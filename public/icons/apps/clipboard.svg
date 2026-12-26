@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Clipboard">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <rect x="17" y="18" width="30" height="32" rx="4" fill="#ffffff"/>
+  <rect x="24" y="13" width="16" height="8" rx="3" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <line x1="23" y1="29" x2="41" y2="29" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="23" y1="36" x2="37" y2="36" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="23" y1="43" x2="34" y2="43" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
