@@ -8,6 +8,28 @@ import { isAuthError } from '@/lib/authErrors';
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
+const SAFE_APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+
+function isValidHttpsUrl(value) {
+  if (typeof value !== 'string' || !value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function isValidManifest(manifest) {
+  return (
+    isPlainObject(manifest) &&
+    typeof manifest.name === 'string' &&
+    manifest.name.trim().length > 0 &&
+    typeof manifest.version === 'string' &&
+    manifest.version.trim().length > 0
+  );
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -30,6 +52,24 @@ export default async function handler(req, res) {
   ) {
     return res.status(400).json({
       error: 'appId, manifest and downloadUrl are required',
+    });
+  }
+
+  if (!SAFE_APP_ID.test(appId)) {
+    return res.status(400).json({
+      error: 'Invalid appId format',
+    });
+  }
+
+  if (!isValidHttpsUrl(downloadUrl)) {
+    return res.status(400).json({
+      error: 'downloadUrl must be a valid https URL',
+    });
+  }
+
+  if (!isValidManifest(manifest)) {
+    return res.status(400).json({
+      error: 'manifest must include non-empty name and version strings',
     });
   }
 
