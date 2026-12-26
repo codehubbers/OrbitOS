@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Contacts">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <circle cx="32" cy="25" r="8" fill="#ffffff"/>
+  <path d="M18 46c0-7.7 6.3-13 14-13s14 5.3 14 13v2H18z" fill="#ffffff"/>
+</svg>
