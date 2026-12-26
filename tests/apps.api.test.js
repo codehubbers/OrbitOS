@@ -146,9 +146,18 @@ describe('POST /api/apps/install', () => {
   it.each([
     ['a missing appId', install({ appId: undefined })],
     ['an object appId', install({ appId: { $ne: null } })],
+    ['a path-traversal appId', install({ appId: '../etc/passwd' })],
     ['a missing manifest', install({ manifest: undefined })],
     ['a string manifest', install({ manifest: 'nope' })],
+    ['a manifest missing version', install({ manifest: { name: 'Clock' } })],
+    ['a manifest missing name', install({ manifest: { version: '1.0.0' } })],
     ['a missing downloadUrl', install({ downloadUrl: '' })],
+    [
+      'a javascript downloadUrl',
+      install({ downloadUrl: 'javascript:alert(1)' }),
+    ],
+    ['an http downloadUrl', install({ downloadUrl: 'http://example.com/a' })],
+    ['a malformed downloadUrl', install({ downloadUrl: 'not-a-url' })],
   ])('returns 400 for %s', async (_name, body) => {
     const res = await call(installHandler, body);
     expect(res.statusCode).toBe(400);
