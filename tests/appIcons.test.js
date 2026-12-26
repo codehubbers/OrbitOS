@@ -14,6 +14,7 @@ import MonitorApp from '@/system/apps/MonitorApp';
 import MusicPlayerApp from '@/system/apps/MusicPlayerApp';
 import NotesApp from '@/system/apps/NotesApp';
 import PhotosApp from '@/system/apps/PhotosApp';
+import ReaderApp from '@/system/apps/ReaderApp';
 import PaintApp from '@/system/apps/PaintApp';
 import SettingsApp from '@/system/apps/SettingsApp';
 import TextEditorApp from '@/system/apps/TextEditorApp';
@@ -32,6 +33,7 @@ const apps = [
   MusicPlayerApp,
   NotesApp,
   PhotosApp,
+  ReaderApp,
   PaintApp,
   SettingsApp,
   TextEditorApp,

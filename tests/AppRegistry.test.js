@@ -31,6 +31,7 @@ describe('AppRegistry.getAllApps', () => {
         'weather',
         'music-player',
         'photos',
+        'reader',
         'paint',
         'games',
         'todo',
