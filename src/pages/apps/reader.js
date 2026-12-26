@@ -1,7 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
 export const READER_STORAGE_KEY = 'orbitos_news_reader';
+
+const FEED_SOURCES = [
+  { id: 'bbc', label: 'BBC' },
+  { id: 'cnn', label: 'CNN' },
+  { id: 'npr', label: 'NPR' },
+  { id: 'hn', label: 'HN' },
+  { id: 'techcrunch', label: 'TechCrunch' },
+];
 
 const STARTER_ARTICLES = [
   {
@@ -9,45 +17,24 @@ const STARTER_ARTICLES = [
     feed: 'OrbitOS Blog',
     title: 'Welcome to OrbitOS News Reader',
     summary:
-      'Keep your favorite articles, release notes, and reading-list bookmarks organized right inside your desktop workspace.',
+      'Pick a live news source above (BBC, CNN, NPR, Hacker News, or TechCrunch) to load current headlines, or save your own links.',
     url: 'https://github.com/codehubbers/OrbitOS',
     publishedAt: '2026-12-26',
     read: false,
     bookmarked: false,
   },
-  {
-    id: 'art-2',
-    feed: 'Web Platform',
-    title: 'Modern CSS & Accessibility Checklist',
-    summary:
-      'Practical reminders for WCAG AA contrast, keyboard navigation, reduced-motion preferences, and semantic landmarks.',
-    url: 'https://web.dev/learn/accessibility',
-    publishedAt: '2026-12-24',
-    read: false,
-    bookmarked: true,
-  },
-  {
-    id: 'art-3',
-    feed: 'MDN Docs',
-    title: 'Working with Timezones via Intl.DateTimeFormat',
-    summary:
-      'Format world clocks and relative offsets cleanly in any locale without shipping heavy timezone libraries.',
-    url: 'https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat',
-    publishedAt: '2026-12-20',
-    read: true,
-    bookmarked: false,
-  },
 ];
 
-function isSafeHttpsUrl(value) {
+function isSafeWebUrl(value) {
   try {
-    return new URL(value).protocol === 'https:';
+    const protocol = new URL(value).protocol;
+    return protocol === 'https:' || protocol === 'http:';
   } catch {
     return false;
   }
 }
 
-function loadArticles() {
+function loadSavedArticles() {
   try {
     const raw = window.localStorage.getItem(READER_STORAGE_KEY);
     if (!raw) return STARTER_ARTICLES;
@@ -64,9 +51,12 @@ export default function ReaderApp() {
 
   const [articles, setArticles] = useState(STARTER_ARTICLES);
   const [hydrated, setHydrated] = useState(false);
+  const [activeSource, setActiveSource] = useState('bbc');
   const [view, setView] = useState('all'); // 'all' | 'unread' | 'bookmarked'
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState(STARTER_ARTICLES[0].id);
+  const [loading, setLoading] = useState(false);
+  const [feedError, setFeedError] = useState('');
 
   // Add item form
   const [showAdd, setShowAdd] = useState(false);
@@ -77,7 +67,7 @@ export default function ReaderApp() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const loaded = loadArticles();
+    const loaded = loadSavedArticles();
     setArticles(loaded);
     if (loaded[0]) setSelectedId(loaded[0].id);
     setHydrated(true);
@@ -86,11 +76,45 @@ export default function ReaderApp() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(READER_STORAGE_KEY, JSON.stringify(articles));
+      // Persist only bookmarked/custom articles so storage stays compact.
+      const toKeep = articles.filter(
+        (a) => !a.sourceId || a.bookmarked || a.read,
+      );
+      window.localStorage.setItem(READER_STORAGE_KEY, JSON.stringify(toKeep));
     } catch {
       /* ignore blocked storage */
     }
   }, [articles, hydrated]);
+
+  const loadFeed = useCallback(async (sourceId) => {
+    setActiveSource(sourceId);
+    setLoading(true);
+    setFeedError('');
+    try {
+      const res = await fetch(
+        `/api/news?source=${encodeURIComponent(sourceId)}`,
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Could not load feed.');
+      }
+      const incoming = Array.isArray(data?.articles) ? data.articles : [];
+      setArticles((prev) => {
+        const preserved = prev.filter((a) => !a.sourceId || a.bookmarked);
+        const preservedIds = new Set(preserved.map((a) => a.id));
+        const merged = [
+          ...incoming.filter((a) => !preservedIds.has(a.id)),
+          ...preserved,
+        ];
+        return merged;
+      });
+      if (incoming[0]) setSelectedId(incoming[0].id);
+    } catch (err) {
+      setFeedError(err?.message || 'Could not load live news right now.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -131,7 +155,7 @@ export default function ReaderApp() {
       setError('Title is required.');
       return;
     }
-    if (cleanUrl && !isSafeHttpsUrl(cleanUrl)) {
+    if (cleanUrl && !isSafeWebUrl(cleanUrl)) {
       setError('URL must start with https://');
       return;
     }
@@ -143,7 +167,7 @@ export default function ReaderApp() {
       url: cleanUrl,
       publishedAt: new Date().toISOString().slice(0, 10),
       read: false,
-      bookmarked: false,
+      bookmarked: true,
     };
     setArticles((prev) => [created, ...prev]);
     setSelectedId(created.id);
@@ -160,19 +184,54 @@ export default function ReaderApp() {
     >
       {/* Feed / Article List */}
       <aside
-        className={`flex w-64 shrink-0 flex-col border-r ${theme.window?.border || ''}`}
+        className={`flex w-72 shrink-0 flex-col border-r ${theme.window?.border || ''}`}
       >
         <div className={`flex flex-col gap-2 border-b p-3 ${appTheme.toolbar}`}>
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-sm font-semibold">News Reader</h1>
-            <button
-              type="button"
-              onClick={() => setShowAdd((v) => !v)}
-              className={`rounded px-2 py-1 text-xs font-medium ${appTheme.button}`}
-            >
-              {showAdd ? 'Close' : '+ Add'}
-            </button>
+            <div className="flex gap-1">
+              <button
+                type="button"
+                onClick={() => loadFeed(activeSource)}
+                disabled={loading}
+                aria-label="Refresh feed"
+                className={`rounded px-2 py-1 text-xs font-medium disabled:opacity-50 ${appTheme.button}`}
+              >
+                {loading ? '...' : 'Refresh'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAdd((v) => !v)}
+                className={`rounded px-2 py-1 text-xs font-medium ${appTheme.button}`}
+              >
+                {showAdd ? 'Close' : '+ Add'}
+              </button>
+            </div>
           </div>
+
+          {/* Live Sources */}
+          <div
+            role="group"
+            aria-label="Live news sources"
+            className="flex flex-wrap gap-1"
+          >
+            {FEED_SOURCES.map((src) => (
+              <button
+                key={src.id}
+                type="button"
+                onClick={() => loadFeed(src.id)}
+                disabled={loading}
+                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                  activeSource === src.id
+                    ? appTheme.toolbar_button_active || 'bg-blue-600 text-white'
+                    : appTheme.button_subtle_hover
+                }`}
+              >
+                {src.label}
+              </button>
+            ))}
+          </div>
+
           <div className="flex gap-1 text-xs">
             {[
               { id: 'all', label: 'All' },
@@ -202,6 +261,11 @@ export default function ReaderApp() {
             aria-label="Search articles"
             className={`w-full rounded border px-2 py-1 text-xs ${appTheme.input}`}
           />
+          {feedError && (
+            <p role="alert" className="text-[11px] text-red-500">
+              {feedError}
+            </p>
+          )}
         </div>
 
         <ul className="flex-1 space-y-1 overflow-y-auto p-2">
@@ -313,7 +377,7 @@ export default function ReaderApp() {
               >
                 {selected.bookmarked ? 'Unsave' : 'Bookmark'}
               </button>
-              {selected.url && isSafeHttpsUrl(selected.url) && (
+              {selected.url && isSafeWebUrl(selected.url) && (
                 <a
                   href={selected.url}
                   target="_blank"
