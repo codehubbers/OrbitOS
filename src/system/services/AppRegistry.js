@@ -6,6 +6,7 @@ import BrowserApp from '../apps/BrowserApp';
 import MonitorApp from '../apps/MonitorApp';
 import FilemanagerApp from '../apps/FilemanagerApp';
 import Calculator from '../apps/Calculator';
+import ClipboardApp from '../apps/ClipboardApp';
 import AppStoreApp from '../apps/AppStoreApp';
 import WeatherApp from '../apps/WeatherApp';
 import MusicPlayerApp from '../apps/MusicPlayerApp';
@@ -31,6 +32,7 @@ class AppRegistry {
       MonitorApp,
       FilemanagerApp,
       Calculator,
+      ClipboardApp,
       AppStoreApp,
       WeatherApp,
       MusicPlayerApp,
