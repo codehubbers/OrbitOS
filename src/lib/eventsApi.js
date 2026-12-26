@@ -4,6 +4,30 @@
 import dbConnect from './mongodb';
 import { verifyToken } from './auth';
 import { isAuthError } from './authErrors';
+import { withRateLimit } from '../middleware/withRateLimit';
+
+// Writes across all /api/events routes share one bucket per client,
+// matching the pattern in /api/tasks.
+export const EVENTS_WRITE_LIMIT = { windowMs: 60 * 1000, max: 120 };
+
+/** Rate-limits the POST, PUT and DELETE requests of an events route. */
+export const withEventsRateLimit = (handler) =>
+  withRateLimit(handler, {
+    name: 'events-write',
+    methods: ['POST', 'PUT', 'DELETE'],
+    ...EVENTS_WRITE_LIMIT,
+  });
+
+/**
+ * Answers 409 when the user already has `limit` calendar events.
+ * @returns {Promise<boolean>} true when the user is at the limit.
+ */
+export async function atEventLimit(res, Model, user, limit) {
+  const count = await Model.countDocuments({ userId: user._id });
+  if (count < limit) return false;
+  res.status(409).json({ error: `You can keep at most ${limit} events` });
+  return true;
+}
 
 /**
  * Connects to the database and verifies the session.

@@ -68,6 +68,9 @@ jest.mock('@/models/Event', () => {
       return doc;
     },
     create: jest.fn(async (fields) => plain(Event.__insert(fields))),
+    countDocuments: jest.fn(
+      async (filter) => store.filter((doc) => matches(doc, filter)).length,
+    ),
     find: jest.fn((filter) =>
       query(
         store
@@ -222,6 +225,23 @@ describe('POST /api/events', () => {
     expect(res.body.error).toBe('Invalid request');
     expect(res.body.details.map((d) => d.field)).toContain(field);
     expect(Event.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects creating an event when the user is at the limit with 409', async () => {
+    Event.countDocuments.mockResolvedValueOnce(1000);
+    const res = await call(listHandler, { method: 'POST', body: validBody });
+
+    expect(res.statusCode).toBe(409);
+    expect(res.body).toEqual({ error: 'You can keep at most 1000 events' });
+    expect(Event.create).not.toHaveBeenCalled();
+  });
+
+  it('sets rate-limit headers on write requests', async () => {
+    const res = await call(listHandler, { method: 'POST', body: validBody });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.headers['ratelimit-limit']).toBe('120');
+    expect(res.headers['ratelimit-remaining']).toBeDefined();
   });
 });
 
