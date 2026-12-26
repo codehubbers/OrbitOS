@@ -2,6 +2,7 @@
 import dbConnect from '@/lib/mongodb';
 import { verifyToken } from '@/lib/auth';
 import { isAuthError } from '@/lib/authErrors';
+import { deleteStoredBytes, getBucket } from '@/lib/gridfs';
 import File from '@/models/File';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
@@ -37,9 +38,75 @@ export function parseRange(header, size) {
   return { start, end };
 }
 
+/** Headers shared by every file response, whatever the storage (#120). */
+function setFileHeaders(res, contentType) {
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'none'; media-src 'self'; img-src 'self'; sandbox",
+  );
+  res.setHeader('Cache-Control', 'private, no-cache');
+  res.setHeader('Accept-Ranges', 'bytes');
+  if (contentType.startsWith('text/plain')) {
+    res.setHeader('Content-Disposition', 'attachment');
+  }
+}
+
+/**
+ * Streams bytes kept in GridFS (#128). A Range request only reads the
+ * chunks it covers, so seeking in a 50 MB song reads a few hundred KB.
+ */
+async function streamFromGridfs(req, res, file) {
+  const bucket = getBucket();
+  const stored = await bucket.find({ _id: file.gridfsId }).next();
+  if (!stored) {
+    console.error(`File ${file._id}: GridFS bytes ${file.gridfsId} missing`);
+    return res.status(404).json({ error: 'File not found' });
+  }
+  const size = stored.length;
+  setFileHeaders(res, getSafeMimeType(file.mimeType));
+
+  let range = null;
+  if (req.headers.range) {
+    range = parseRange(req.headers.range, size);
+    if (!range) {
+      res.setHeader('Content-Range', `bytes */${size}`);
+      return res.status(416).end();
+    }
+    res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
+    res.setHeader('Content-Length', range.end - range.start + 1);
+    res.status(206);
+  } else {
+    res.setHeader('Content-Length', size);
+    res.status(200);
+  }
+
+  // GridFS's `end` is exclusive, HTTP's is inclusive.
+  const download = bucket.openDownloadStream(
+    file.gridfsId,
+    range ? { start: range.start, end: range.end + 1 } : {},
+  );
+  await new Promise((resolve) => {
+    download.once('error', (error) => {
+      // Headers are already out: the only honest signal left is to cut the
+      // connection, so the client sees a short body instead of a bad file.
+      console.error('File stream error:', error.message);
+      res.destroy(error);
+      resolve();
+    });
+    res.once('close', () => {
+      download.destroy();
+      resolve();
+    });
+    download.pipe(res);
+  });
+}
+
 /**
  * Streams a stored file's content so it can be used directly as an
- * <audio>/<img> source. Content saved as a base64 data URL is decoded.
+ * <audio>/<img> source. Bytes kept in GridFS are streamed from there; older
+ * content saved as a base64 data URL is decoded, until it is migrated.
  * Supports HTTP Range requests so the player's seek bar works.
  */
 async function handleGet(req, res) {
@@ -66,6 +133,10 @@ async function handleGet(req, res) {
     return res.status(404).json({ error: 'File not found' });
   }
 
+  if (file.gridfsId) {
+    return streamFromGridfs(req, res, file);
+  }
+
   const content = file.content || '';
   const dataUrlMatch = /^data:([^;,]+)(;[^,]*)?;base64,(.*)$/s.exec(content);
   const buffer = dataUrlMatch
@@ -75,17 +146,7 @@ async function handleGet(req, res) {
     dataUrlMatch ? dataUrlMatch[1] : file.mimeType,
   );
 
-  res.setHeader('Content-Type', contentType);
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'none'; media-src 'self'; img-src 'self'; sandbox",
-  );
-  res.setHeader('Cache-Control', 'private, no-cache');
-  res.setHeader('Accept-Ranges', 'bytes');
-  if (contentType.startsWith('text/plain')) {
-    res.setHeader('Content-Disposition', 'attachment');
-  }
+  setFileHeaders(res, contentType);
 
   if (req.headers.range) {
     const range = parseRange(req.headers.range, buffer.length);
@@ -143,8 +204,15 @@ export default async function handler(req, res) {
 
     // Check if user is the owner
     if (file.owner.toString() === user._id.toString()) {
-      // User is owner - delete the file completely
+      // User is owner - delete the file completely, bytes in GridFS too.
+      // The document goes first: if removing the bytes fails, they are only
+      // orphaned, never pointed at by a file that can't be read.
       await File.findByIdAndDelete(id);
+      try {
+        await deleteStoredBytes(file.gridfsId);
+      } catch (error) {
+        console.error(`File ${id}: GridFS bytes not removed:`, error.message);
+      }
       return res.status(200).json({
         message: 'File deleted successfully',
         deletedFile: file,

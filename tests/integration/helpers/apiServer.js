@@ -46,12 +46,16 @@ function addNextHelpers(res) {
 /**
  * Starts a server for the given routes, e.g.
  *   { '/api/auth/login': loginHandler, '/api/files/[id]': fileHandler }
+ * A route can also be the whole module (`import * as upload from ...`): its
+ * `config` is then honoured like Next does, so `bodyParser: false` leaves the
+ * request body as a raw stream for the handler.
  * Resolves to { url, close }.
  */
 export async function startApiServer(routes) {
-  const table = Object.entries(routes).map(([pattern, handler]) => ({
+  const table = Object.entries(routes).map(([pattern, route]) => ({
     ...compile(pattern),
-    handler,
+    handler: typeof route === 'function' ? route : route.default,
+    parseBody: route.config?.api?.bodyParser !== false,
   }));
 
   const server = http.createServer(async (req, res) => {
@@ -71,7 +75,7 @@ export async function startApiServer(routes) {
     req.cookies = parseCookies(req.headers.cookie || '');
     addNextHelpers(res);
     try {
-      req.body = await readJsonBody(req);
+      if (route.parseBody) req.body = await readJsonBody(req);
       await route.handler(req, res);
     } catch (error) {
       // Next would answer 500 for an exception that escapes the handler.
@@ -100,14 +104,17 @@ export function createClient(baseUrl) {
   const ip = `198.51.100.${nextClientIp++}`;
   let token = '';
 
-  async function request(method, path, body) {
-    const headers = { 'cf-connecting-ip': ip };
+  async function send(method, path, body, extraHeaders = {}) {
+    const headers = { 'cf-connecting-ip': ip, ...extraHeaders };
     if (token) headers.cookie = `token=${token}`;
-    if (body !== undefined) headers['content-type'] = 'application/json';
+    const isForm = body instanceof FormData;
+    if (body !== undefined && !isForm) {
+      headers['content-type'] = 'application/json';
+    }
     const response = await fetch(`${baseUrl}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     });
     for (const header of response.headers.getSetCookie()) {
       const [pair, ...attributes] = header.split(';');
@@ -116,6 +123,11 @@ export function createClient(baseUrl) {
       const expired = attributes.some((a) => /^\s*max-age=0\s*$/i.test(a));
       token = expired ? '' : value;
     }
+    return response;
+  }
+
+  async function request(method, path, body) {
+    const response = await send(method, path, body);
     const text = await response.text();
     let json;
     try {
@@ -130,6 +142,17 @@ export function createClient(baseUrl) {
     get: (path) => request('GET', path),
     post: (path, body) => request('POST', path, body ?? {}),
     delete: (path) => request('DELETE', path),
+    // multipart/form-data upload; fetch sets the boundary itself.
+    postForm: (path, form) => request('POST', path, form),
+    // Raw bytes and headers, e.g. getBytes(url, { range: 'bytes=0-9' }).
+    getBytes: async (path, headers) => {
+      const response = await send('GET', path, undefined, headers);
+      return {
+        status: response.status,
+        headers: response.headers,
+        bytes: Buffer.from(await response.arrayBuffer()),
+      };
+    },
     hasSession: () => Boolean(token),
   };
 }
