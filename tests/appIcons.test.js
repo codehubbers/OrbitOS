@@ -10,6 +10,7 @@ import Calculator from '@/system/apps/Calculator';
 import CalendarApp from '@/system/apps/CalendarApp';
 import FilemanagerApp from '@/system/apps/FilemanagerApp';
 import GamesApp from '@/system/apps/GamesApp';
+import MarkdownApp from '@/system/apps/MarkdownApp';
 import MonitorApp from '@/system/apps/MonitorApp';
 import MusicPlayerApp from '@/system/apps/MusicPlayerApp';
 import NotesApp from '@/system/apps/NotesApp';
@@ -28,6 +29,7 @@ const apps = [
   CalendarApp,
   FilemanagerApp,
   GamesApp,
+  MarkdownApp,
   MonitorApp,
   MusicPlayerApp,
   NotesApp,
