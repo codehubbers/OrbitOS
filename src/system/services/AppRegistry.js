@@ -16,6 +16,7 @@ import TextEditorApp from '../apps/TextEditorApp';
 import TerminalApp from '../apps/TerminalApp';
 import TodoApp from '../apps/TodoApp';
 import CalendarApp from '../apps/CalendarApp';
+import StickyNotesApp from '../apps/StickyNotesApp';
 
 /**
  * A central registry for all available applications.
@@ -41,6 +42,7 @@ class AppRegistry {
       TerminalApp,
       TodoApp,
       CalendarApp,
+      StickyNotesApp,
     ];
   }
 
