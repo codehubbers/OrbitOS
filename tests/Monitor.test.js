@@ -163,6 +163,31 @@ describe('Monitor', () => {
     expect(screen.getByText('1 file')).toBeInTheDocument();
   });
 
+  it('totals stored decoded GridFS size and aggregated legacy inline size from /api/files?meta=1', async () => {
+    global.fetch = jest.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        files: [
+          {
+            _id: '1',
+            name: 'migrated-track.mp3',
+            gridfsId: '6b0682d5ed108c432cf4685d',
+            size: 3072,
+          },
+          { _id: '2', name: 'legacy-note.txt', size: 1024 },
+        ],
+      }),
+    });
+
+    render(<Monitor />);
+
+    await waitFor(() => {
+      expect(screen.getByText('4.0 KB')).toBeInTheDocument();
+    });
+    expect(screen.getByText('2 files')).toBeInTheDocument();
+  });
+
   it('shows sign-in message when /api/files?meta=1 returns 401', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,

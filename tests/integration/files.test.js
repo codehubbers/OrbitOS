@@ -161,6 +161,77 @@ describe('?meta=1 (#236)', () => {
     const file = res.body.files.find((f) => f.name === 'song.mp3');
     expect(file.content).toBe(song);
   });
+
+  it('uses stored decoded size for migrated GridFS files and only aggregates missing size for legacy inline files', async () => {
+    const ownerClient = await register('gridfs-monitor');
+    const ownerDoc = await File.db
+      .collection('users')
+      .findOne({ username: 'gridfs-monitor' });
+
+    const gridfsFileId = new mongoose.Types.ObjectId();
+    const legacyFileId = new mongoose.Types.ObjectId();
+    const legacyContent = 'legacy inline note (UTF-8: héllo)';
+
+    await File.collection.insertMany([
+      {
+        _id: gridfsFileId,
+        name: 'migrated-track.mp3',
+        content: '',
+        gridfsId: new mongoose.Types.ObjectId(),
+        size: 3072,
+        mimeType: 'audio/mpeg',
+        owner: ownerDoc._id,
+        collaborators: [],
+        lastModified: new Date(),
+        isPublic: false,
+      },
+      {
+        _id: legacyFileId,
+        name: 'legacy-note.txt',
+        content: legacyContent,
+        mimeType: 'text/plain',
+        owner: ownerDoc._id,
+        collaborators: [],
+        lastModified: new Date(),
+        isPublic: false,
+      },
+    ]);
+
+    const aggregateSpy = jest.spyOn(File, 'aggregate');
+    try {
+      const res = await ownerClient.get('/api/files?meta=1');
+      expect(res.status).toBe(200);
+      expect(projections).toContainEqual({ content: 0 });
+
+      expect(aggregateSpy).toHaveBeenCalledTimes(1);
+      expect(aggregateSpy.mock.calls[0][0][0]).toEqual({
+        $match: { _id: { $in: [legacyFileId] } },
+      });
+
+      const migrated = res.body.files.find(
+        (f) => f.name === 'migrated-track.mp3',
+      );
+      const legacy = res.body.files.find((f) => f.name === 'legacy-note.txt');
+
+      expect(migrated).toEqual(
+        expect.objectContaining({
+          _id: String(gridfsFileId),
+          size: 3072,
+        }),
+      );
+      expect(migrated).not.toHaveProperty('content');
+
+      expect(legacy).toEqual(
+        expect.objectContaining({
+          _id: String(legacyFileId),
+          size: Buffer.byteLength(legacyContent, 'utf8'),
+        }),
+      );
+      expect(legacy).not.toHaveProperty('content');
+    } finally {
+      aggregateSpy.mockRestore();
+    }
+  });
 });
 
 describe('file indexes (#236)', () => {
