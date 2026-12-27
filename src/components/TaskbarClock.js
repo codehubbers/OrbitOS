@@ -236,8 +236,11 @@ export default function TaskbarClock() {
             {monthWeeks(year, month).map((week) => (
               <tr key={week[0].toISOString()}>
                 {week.map((day) => {
-                  const isToday = isSameDay(day, now);
                   const inMonth = day.getMonth() === month;
+                  // Only in its own month: the weeks above and below show
+                  // days of the neighbouring months, and when today falls
+                  // in one of those rows it must not be marked here.
+                  const isToday = inMonth && isSameDay(day, now);
                   return (
                     <td
                       key={day.toISOString()}
