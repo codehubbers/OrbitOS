@@ -19,6 +19,14 @@ const deltaToText = (delta) =>
     .join('');
 import CollaborationToolbar from '@/components/collaboration/CollaborationToolbar';
 import { useNotification } from '@/system/services/NotificationRegistry';
+import {
+  CURSOR_THROTTLE_MS,
+  TYPING_TIMEOUT_MS,
+  createThrottle,
+  getTextareaCaretCoordinates,
+  getUserColor,
+  getUserDisplayName,
+} from '@/lib/collaboration';
 
 /**
  * A modal for opening a text file from Google Drive.
@@ -88,9 +96,11 @@ const Notes = ({
   const {
     // Added collaboration context
     socket,
+    currentUserId,
     activeUsers,
     presence,
     joinDocument,
+    leaveDocument,
     sendDocumentChange,
     sendUserActivity,
   } = useCollaboration();
@@ -148,6 +158,41 @@ const Notes = ({
   };
 
   // --- COLLABORATION HANDLERS ---
+  const documentContentRef = useRef(new Delta());
+  const typingIdleTimerRef = useRef(null);
+  const throttledActivity = useMemo(
+    () =>
+      createThrottle((docId, activity, position) => {
+        sendUserActivity(docId, activity, position);
+      }, CURSOR_THROTTLE_MS),
+    [sendUserActivity],
+  );
+
+  useEffect(() => {
+    return () => {
+      throttledActivity.cancel();
+      if (typingIdleTimerRef.current) {
+        clearTimeout(typingIdleTimerRef.current);
+      }
+    };
+  }, [throttledActivity]);
+
+  const emitCursorPosition = useCallback(
+    (activity = 'cursor', target = textareaRef) => {
+      if (!isCollaborative || !documentId || !target) return;
+      const start = target.selectionStart ?? 0;
+      const end = target.selectionEnd ?? start;
+      throttledActivity(documentId, activity, {
+        index: start,
+        length: Math.max(0, end - start),
+        cursorPosition: start,
+        selectionStart: start,
+        selectionEnd: end,
+      });
+    },
+    [isCollaborative, documentId, textareaRef, throttledActivity],
+  );
+
   const handleLocalContentChange = (e) => {
     const newContent = e.target.value;
     setContent(newContent);
@@ -169,20 +214,41 @@ const Notes = ({
   };
 
   const handleCollaborativeContentChange = useCallback(
-    (newContent, deltaOps) => {
+    (newContent, deltaOps, target) => {
       if (!isCollaborative || !documentId) return;
 
       const delta = new Delta(deltaOps);
       sendDocumentChange(documentId, delta.ops, documentState.version);
-      sendUserActivity(documentId, 'typing', {
-        cursorPosition: newContent.length,
+
+      const start = target?.selectionStart ?? newContent.length;
+      const end = target?.selectionEnd ?? start;
+      throttledActivity(documentId, 'typing', {
+        index: start,
+        length: Math.max(0, end - start),
+        cursorPosition: start,
+        selectionStart: start,
+        selectionEnd: end,
       });
+
+      if (typingIdleTimerRef.current) {
+        clearTimeout(typingIdleTimerRef.current);
+      }
+      typingIdleTimerRef.current = setTimeout(() => {
+        sendUserActivity(documentId, 'idle', {
+          index: start,
+          length: Math.max(0, end - start),
+          cursorPosition: start,
+          selectionStart: start,
+          selectionEnd: end,
+        });
+      }, TYPING_TIMEOUT_MS);
     },
     [
       isCollaborative,
       documentId,
       sendDocumentChange,
       sendUserActivity,
+      throttledActivity,
       documentState.version,
     ],
   );
@@ -203,30 +269,45 @@ const Notes = ({
 
   // --- COLLABORATION EFFECTS ---
   useEffect(() => {
-    if (documentId && socket) {
-      joinDocument(documentId);
-      setIsCollaborative(true);
+    if (!documentId || !socket) {
+      setIsCollaborative(false);
+      return undefined;
     }
-  }, [documentId, socket, joinDocument]);
+
+    joinDocument(documentId);
+    setIsCollaborative(true);
+    return () => {
+      leaveDocument?.(documentId);
+    };
+  }, [documentId, socket, joinDocument, leaveDocument]);
 
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) return undefined;
 
-    socket.on('document-state', (content) => {
-      setDocumentState({ content: new Delta(content), version: 0 });
-    });
+    const handleDocumentState = (payload) => {
+      const ops = Array.isArray(payload) ? payload : payload?.content || [];
+      const version = Array.isArray(payload) ? 0 : payload?.version || 0;
+      const nextDelta = new Delta(ops);
+      documentContentRef.current = nextDelta;
+      setDocumentState({ content: nextDelta, version });
+      setContent(deltaToText(nextDelta));
+    };
 
-    socket.on('document-update', ({ delta, version, userId }) => {
-      const newDelta = documentState.content.compose(new Delta(delta));
+    const handleDocumentUpdate = ({ delta, version }) => {
+      const newDelta = documentContentRef.current.compose(new Delta(delta));
+      documentContentRef.current = newDelta;
       setDocumentState({ content: newDelta, version });
       setContent(deltaToText(newDelta));
-    });
+    };
+
+    socket.on('document-state', handleDocumentState);
+    socket.on('document-update', handleDocumentUpdate);
 
     return () => {
-      socket.off('document-state');
-      socket.off('document-update');
+      socket.off('document-state', handleDocumentState);
+      socket.off('document-update', handleDocumentUpdate);
     };
-  }, [socket, documentState.content]);
+  }, [socket]);
 
   // --- EVENT LISTENERS ---
   useEffect(() => {
@@ -560,8 +641,11 @@ const Notes = ({
 
     // Handle collaborative updates if applicable
     if (isCollaborative && documentId) {
-      const delta = new Delta().insert(newContent);
-      handleCollaborativeContentChange(newContent, delta.ops);
+      const prevDelta = new Delta().insert(content);
+      const nextDelta = new Delta().insert(newContent);
+      const diff = prevDelta.diff(nextDelta);
+      documentContentRef.current = nextDelta;
+      handleCollaborativeContentChange(newContent, diff.ops, e.target);
     } else {
       // Handle local storage updates
       const currentNote = JSON.parse(
@@ -894,6 +978,7 @@ const Notes = ({
           presence={presence}
           onShare={handleShareDocument}
           documentId={documentId}
+          currentUserId={currentUserId}
         />
       )}
 
@@ -956,30 +1041,63 @@ const Notes = ({
           ref={setTextareaRef}
           value={content}
           onChange={handleContentChange}
-          onSelect={() => {
+          onSelect={(e) => {
             if (textareaRef)
               setHasSelection(
                 textareaRef.selectionStart !== textareaRef.selectionEnd,
               );
+            emitCursorPosition('cursor', e.target);
           }}
+          onClick={(e) => emitCursorPosition('cursor', e.target)}
+          onKeyUp={(e) => emitCursorPosition('cursor', e.target)}
           className={`w-full h-full p-3 border-0 outline-none resize-none font-mono text-sm ${theme.app.paper_bg} ${theme.app.text}`}
           placeholder="Start typing..."
         />
 
-        {/* Presence indicators */}
+        {/* Remote collaborator live cursors */}
         {isCollaborative &&
-          Object.values(presence).map((user) => (
-            <div
-              key={user.userId}
-              className="absolute pointer-events-none"
-              style={{ left: user.position?.cursorPosition || 0 }}
-            >
-              <div className="w-2 h-5 bg-blue-500 animate-pulse" />
-              <div className="text-xs bg-blue-500 text-white px-2 py-1 rounded">
-                {user.userId}
-              </div>
-            </div>
-          ))}
+          Object.values(presence || {})
+            .filter(
+              (user) =>
+                user?.userId &&
+                (!currentUserId ||
+                  String(user.userId) !== String(currentUserId)) &&
+                typeof (
+                  user.position?.cursorPosition ?? user.position?.index
+                ) === 'number',
+            )
+            .map((user) => {
+              const offset =
+                user.position?.cursorPosition ?? user.position?.index ?? 0;
+              const coords = getTextareaCaretCoordinates(textareaRef, offset);
+              const color = user.color || getUserColor(user.userId);
+              const displayName = getUserDisplayName(user);
+              return (
+                <div
+                  key={user.userId}
+                  data-testid={`remote-cursor-${user.userId}`}
+                  className="absolute pointer-events-none z-20"
+                  style={{
+                    top: `${coords.top}px`,
+                    left: `${coords.left}px`,
+                  }}
+                >
+                  <div
+                    className="w-0.5 rounded-full"
+                    style={{
+                      height: `${coords.height}px`,
+                      backgroundColor: color,
+                    }}
+                  />
+                  <div
+                    className="text-[11px] leading-tight text-white px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap -mt-1"
+                    style={{ backgroundColor: color }}
+                  >
+                    {displayName}
+                  </div>
+                </div>
+              );
+            })}
 
         <div
           className={`absolute bottom-4 right-5 z-10 text-xs font-mono px-3 py-1 rounded-full shadow-lg opacity-80 pointer-events-none ${theme.app.badge}`}
