@@ -177,7 +177,8 @@ describe('Terminal', () => {
     // Check that history command output is present
     const historyOutput = screen.getByText((content, element) => {
       return (
-        element.tagName === 'PRE' &&
+        element.tagName === 'SPAN' &&
+        element.parentElement.tagName === 'PRE' &&
         content.includes('echo first') &&
         content.includes('echo second')
       );
@@ -192,7 +193,8 @@ describe('Terminal', () => {
     // Check that history includes the commands
     const historyOutput = screen.getByText((content, element) => {
       return (
-        element.tagName === 'PRE' &&
+        element.tagName === 'SPAN' &&
+        element.parentElement.tagName === 'PRE' &&
         content.includes('echo test') &&
         content.includes('history')
       );
@@ -243,6 +245,13 @@ describe('Terminal', () => {
     // switchTheme gets called and returns false if the theme is not found
     expect(mockSwitchTheme).toHaveBeenCalled();
     expect(screen.getByText('Invalid theme')).toBeInTheDocument();
+  });
+
+  it('reports error when neofetch is called with extra args', () => {
+    typeCommand('neofetch something');
+    expect(
+      screen.getByText("neofetch doesn't accept any arguments"),
+    ).toBeInTheDocument();
   });
 
   it('navigates history with arrow keys', () => {

@@ -22,6 +22,7 @@ const COMMANDS = new Map([
   ls         - List files and directories
   cd         - Change directory
   open       - Launch an application
+  neofetch   - Display system information
   theme      - Change OrbitOS theme
   about      - About OrbitOS Terminal
   history    - Show command history
@@ -183,6 +184,83 @@ File operations are demonstrations only.`;
         if (!args[0]) return `Current theme: ${theme}`;
 
         if (!switchTheme(args[0])) return 'Invalid theme';
+      },
+    },
+  ],
+  [
+    'neofetch',
+    {
+      description: 'Display system information',
+      execute: (args, user, cwd, history, theme) => {
+        if (args.length > 0) return "neofetch doesn't accept any arguments";
+
+        const width = window.screen.width;
+        const height = window.screen.height;
+
+        let browser = 'unknown';
+        const ua = navigator.userAgent;
+
+        if (ua.includes('Edg/')) browser = 'Edge';
+        else if (ua.includes('Firefox/')) browser = 'Firefox';
+        else if (ua.includes('Chrome/')) browser = 'Chrome';
+        else if (ua.includes('Safari/')) browser = 'Safari';
+
+        const systemInfo = [
+          [null, `[g]${user}[/g]@[g]orbitos[/g]`],
+          [null, `--------${'-'.repeat(user.length)}`],
+          ['OS', 'OrbitOS'],
+          ['Terminal', 'OrbitOS Terminal'],
+          ['Browser', browser],
+          ['Resolution', `${width}x${height}`],
+          ['Theme', theme],
+          [null, ''],
+          [
+            null,
+            '[r]██[/r][b]██[/b][g]██[/g][y]██[/y][c]██[/c][m]██[/m][w]██[/w][k]██[/k]',
+          ],
+          [
+            null,
+            '[r]██[/r][b]██[/b][g]██[/g][y]██[/y][c]██[/c][m]██[/m][w]██[/w][k]██[/k]',
+          ],
+        ];
+
+        const logo = `             [b]@@@@@@@@@@[/b]
+           [b]@@@@@@@@@@@@@@[/b]       [c]***[/c]
+         [b]@@@@@@@@@@@@@@@@@@[/b][c]**********[/c]
+        [b]@@@@@@@@@@@@@@@@@@@@[/b]      [c]***[/c]
+        [b]@@@@@@@@@@@@@@@@@@@@[/b]    [c]****[/c]
+       [b]:@@@@@@@@@@@@@@@@@@@@[/b] [c]****[/c]
+     [c]**%[/c][b]@@@@@@@@@@@@@@@@@[/b][c]*****[/c]
+   [c]***[/c]  [b]@@@@@@@@@@@@@[/b][c]*****[/c][b]@@[/b]
+ [c]**[/c]     [b]@@@@@@@[/b][c]******[/c][b]@@@@@@@[/b]
+[c]***[/c]     [c]********[/c][b]@@@@@@@@@@@[/b]
+[c]**********[/c][b]@@@@@@@@@@@@@@@%[/b]
+            [b]*@@@@@@@@@@[/b]
+`;
+
+        const logoLines = logo.trimEnd().split('\n');
+        const infoLines = systemInfo.map(([label, value]) =>
+          label !== null ? `[g]${label}:[/g] ${value}` : value,
+        );
+
+        const gap = 3;
+        const maxLength =
+          Math.max(
+            ...logoLines.map((line) => line.replace(/\[\/?[bc]]/g, '').length),
+          ) + gap;
+
+        /** @type {number[]} */
+        const paddings = logoLines.map(
+          (line) => maxLength - line.replace(/\[\/?[bc]]/g, '').length,
+        );
+
+        return Array.from(
+          { length: Math.max(logoLines.length, infoLines.length) },
+          (_, i) =>
+            (logoLines[i] ?? '') +
+            ' '.repeat(paddings[i]) +
+            (infoLines[i] ?? ''),
+        ).join('\n');
       },
     },
   ],
@@ -372,9 +450,55 @@ export default function Terminal() {
   };
 
   // Theme-aware colors
+  const outputColor = appTheme.text;
   const promptColor = theme.id === 'dark' ? 'text-green-400' : 'text-green-600';
   const errorColor = theme.id === 'dark' ? 'text-red-400' : 'text-red-600';
   const systemColor = theme.id === 'dark' ? 'text-blue-400' : 'text-blue-600';
+
+  /**
+   * Converts text color markers into React elements
+   * with the corresponding theme-aware text colors.
+   *
+   * Uses short color tags (e.g. [r]...[/r]).
+   *
+   * Available colors: [r]Red [g]Green [b]Blue
+   * [k]Black [w]White [y]Yellow [m]Magenta [c]Cyan.
+   *
+   * @param {string} text - The terminal text to parse.
+   * @param {string} theme - The current theme ID.
+   * @returns {string[][]} - An array of (text, color) pairs.
+   */
+  const colorize = (text, theme) => {
+    const colors = {
+      k: theme === 'dark' ? 'text-gray-600' : 'text-black',
+      w: theme === 'dark' ? 'text-white' : 'text-gray-600',
+      r: theme === 'dark' ? 'text-red-800' : 'text-red-600',
+      g: theme === 'dark' ? 'text-green-800' : 'text-green-600',
+      b: theme === 'dark' ? 'text-blue-800' : 'text-blue-600',
+      y: theme === 'dark' ? `text-yellow-600` : 'text-yellow-400',
+      m: theme === 'dark' ? 'text-purple-800' : 'text-purple-600',
+      c: theme === 'dark' ? 'text-cyan-600' : 'text-cyan-400',
+    };
+
+    const regex = /\[([kwrgbymc])](.*?)\[\/\1]/g;
+    const parts = [];
+
+    let lastIndex = 0;
+    for (const match of text.matchAll(regex)) {
+      // Uncolored text before this match
+      const plainText = text.slice(lastIndex, match.index);
+      parts.push([plainText, outputColor]);
+
+      const color = colors[match[1]] ?? outputColor;
+      parts.push([match[2], color]);
+
+      lastIndex = match.index + match[0].length;
+    }
+
+    // Remaining uncolored text
+    parts.push([text.slice(lastIndex), outputColor]);
+    return parts;
+  };
 
   return (
     <div
@@ -397,8 +521,10 @@ export default function Terminal() {
             )}
 
             {line.type === 'output' && (
-              <pre className={`whitespace-pre-wrap ${appTheme.text}`}>
-                {line.content}
+              <pre className="whitespace-pre-wrap">
+                {colorize(line.content, theme.id).map(([text, color]) => (
+                  <span className={color}>{text}</span>
+                ))}
               </pre>
             )}
 
