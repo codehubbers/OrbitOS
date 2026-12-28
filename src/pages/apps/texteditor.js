@@ -3,11 +3,35 @@
 import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useNotification } from '@/system/services/NotificationRegistry';
 
 const TEXT_MIME_PREFIX = 'text/';
 const TEXT_EXTENSIONS =
   /\.(txt|md|json|js|jsx|ts|tsx|css|html|xml|log|csv|yml|yaml)$/i;
+
+const EXTENSION_MIME_MAP = {
+  txt: 'text/plain',
+  md: 'text/markdown',
+  json: 'application/json',
+  js: 'text/javascript',
+  jsx: 'text/javascript',
+  ts: 'text/plain',
+  tsx: 'text/plain',
+  css: 'text/css',
+  html: 'text/html',
+  xml: 'application/xml',
+  csv: 'text/csv',
+  yml: 'text/plain',
+  yaml: 'text/plain',
+  log: 'text/plain',
+};
+
+function inferMimeType(name) {
+  const ext = String(name || '')
+    .split('.')
+    .pop()
+    ?.toLowerCase();
+  return EXTENSION_MIME_MAP[ext] || 'text/plain';
+}
 
 function isTextFile(file) {
   if (!file) return false;
@@ -25,11 +49,11 @@ export default function TextEditor() {
   const { theme } = useTheme();
   const { t } = useI18n();
   const appTheme = theme.app;
-  const notification = useNotification?.();
 
   const [content, setContent] = useState('');
   const [filename, setFilename] = useState('untitled.txt');
   const [activeFileId, setActiveFileId] = useState(null);
+  const [activeMimeType, setActiveMimeType] = useState(null);
   const [isModified, setIsModified] = useState(false);
   const [charCount, setCharCount] = useState(0);
   const [wordCount, setWordCount] = useState(0);
@@ -46,15 +70,21 @@ export default function TextEditor() {
   const [isSavingRemote, setIsSavingRemote] = useState(false);
 
   const fileInputRef = useRef(null);
+  const cancelConfirmRef = useRef(null);
 
   const showMessage = (message, type = 'info') => {
     setBanner({ message, type });
-    notification?.showNotification?.(message, type);
   };
 
   const requestConfirm = (message, onConfirm) => {
     setConfirmState({ message, onConfirm });
   };
+
+  useEffect(() => {
+    if (confirmState) {
+      cancelConfirmRef.current?.focus();
+    }
+  }, [confirmState]);
 
   // Update counts whenever content changes
   useEffect(() => {
@@ -79,6 +109,7 @@ export default function TextEditor() {
     setContent('');
     setFilename('untitled.txt');
     setActiveFileId(null);
+    setActiveMimeType(null);
     setIsModified(false);
     setBanner(null);
   };
@@ -111,6 +142,7 @@ export default function TextEditor() {
       setContent(event.target.result);
       setFilename(file.name);
       setActiveFileId(null);
+      setActiveMimeType(file.type || inferMimeType(file.name));
       setIsModified(false);
       setBanner(null);
     };
@@ -152,7 +184,7 @@ export default function TextEditor() {
   const loadWorkspaceFiles = async () => {
     setFilesLoading(true);
     try {
-      const res = await fetch('/api/files');
+      const res = await fetch('/api/files?meta=1');
       if (res.status === 401) {
         setWorkspaceFiles([]);
         showMessage(t('textEditor.filesUnauthorized'), 'error');
@@ -184,23 +216,44 @@ export default function TextEditor() {
     openWorkspaceModal();
   };
 
-  const handleSelectWorkspaceFile = (file) => {
-    setContent(typeof file.content === 'string' ? file.content : '');
-    setFilename(file.name || 'untitled.txt');
-    setActiveFileId(file._id || file.id || null);
-    setIsModified(false);
-    setShowFilesModal(false);
-    setBanner(null);
+  const handleSelectWorkspaceFile = async (file) => {
+    const fileId = file._id || file.id;
+    try {
+      let text = '';
+      if (fileId) {
+        const res = await fetch(`/api/files/${encodeURIComponent(fileId)}`);
+        if (res.status === 401) {
+          showMessage(t('textEditor.filesUnauthorized'), 'error');
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(t('textEditor.filesLoadError'));
+        }
+        text = await res.text();
+      } else if (typeof file.content === 'string') {
+        text = file.content;
+      }
+      setContent(text);
+      setFilename(file.name || 'untitled.txt');
+      setActiveFileId(fileId || null);
+      setActiveMimeType(file.mimeType || inferMimeType(file.name));
+      setIsModified(false);
+      setShowFilesModal(false);
+      setBanner(null);
+    } catch (error) {
+      showMessage(error.message || t('textEditor.filesLoadError'), 'error');
+    }
   };
 
   const handleSaveToFiles = async () => {
     if (isSavingRemote) return;
     setIsSavingRemote(true);
     try {
+      const mimeType = activeMimeType || inferMimeType(filename);
       const payload = {
         name: filename,
         content,
-        mimeType: 'text/plain',
+        mimeType,
       };
       if (activeFileId) {
         payload.id = activeFileId;
@@ -222,6 +275,7 @@ export default function TextEditor() {
       if (savedFile?._id || savedFile?.id) {
         setActiveFileId(savedFile._id || savedFile.id);
       }
+      setActiveMimeType(savedFile?.mimeType || mimeType);
       setIsModified(false);
       showMessage(t('textEditor.savedToFiles', { name: filename }), 'success');
     } catch (error) {
@@ -445,6 +499,7 @@ export default function TextEditor() {
             </p>
             <div className="flex justify-end gap-2">
               <button
+                ref={cancelConfirmRef}
                 type="button"
                 onClick={() => setConfirmState(null)}
                 className={`rounded px-3 py-1.5 text-sm ${appTheme.toolbarButton}`}

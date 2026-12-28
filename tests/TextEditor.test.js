@@ -5,8 +5,6 @@ import TextEditor from '@/pages/apps/texteditor';
 global.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
 global.URL.revokeObjectURL = jest.fn();
 
-const mockShowNotification = jest.fn();
-
 let mockLocale = 'en';
 
 jest.mock('@/context/I18nContext', () => ({
@@ -18,12 +16,6 @@ jest.mock('@/context/I18nContext', () => ({
         translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
     };
   },
-}));
-
-jest.mock('@/system/services/NotificationRegistry', () => ({
-  useNotification: () => ({
-    showNotification: mockShowNotification,
-  }),
 }));
 
 jest.mock('@/context/ThemeContext', () => ({
@@ -94,6 +86,7 @@ describe('TextEditor', () => {
     expect(
       screen.getByText('You have unsaved changes. Create a new file anyway?'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(textarea.value).toBe('Unsaved content');
@@ -172,7 +165,7 @@ describe('TextEditor', () => {
     });
   });
 
-  it('shows inline alert banner and notification on file read errors', async () => {
+  it('shows inline alert banner on file read errors', async () => {
     render(<TextEditor />);
 
     const fileInput = document.querySelector('input[type="file"]');
@@ -199,49 +192,79 @@ describe('TextEditor', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Failed to read file',
       );
-      expect(mockShowNotification).toHaveBeenCalledWith(
-        expect.stringContaining('Failed to read file'),
-        'error',
-      );
     });
 
     global.FileReader = originalFileReader;
   });
 
-  it('opens a text file from OrbitOS Files API', async () => {
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        files: [
-          {
+  it('lists metadata with ?meta=1, loads via /api/files/[id], and preserves mimeType on save', async () => {
+    global.fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          files: [
+            {
+              _id: 'file-1',
+              name: 'notes.md',
+              mimeType: 'text/markdown',
+            },
+            {
+              _id: 'file-2',
+              name: 'photo.png',
+              mimeType: 'image/png',
+            },
+          ],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => '# Hello OrbitOS',
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          file: {
             _id: 'file-1',
             name: 'notes.md',
-            content: '# Hello OrbitOS',
             mimeType: 'text/markdown',
           },
-          {
-            _id: 'file-2',
-            name: 'photo.png',
-            content: 'binary',
-            mimeType: 'image/png',
-          },
-        ],
-      }),
-    });
+        }),
+      });
 
     render(<TextEditor />);
     fireEvent.click(screen.getByRole('button', { name: 'Files' }));
 
     await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files?meta=1');
       expect(screen.getByText('notes.md')).toBeInTheDocument();
       expect(screen.queryByText('photo.png')).not.toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'notes.md' }));
 
-    expect(screen.getByDisplayValue('# Hello OrbitOS')).toBeInTheDocument();
-    expect(screen.getByText('notes.md')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files/file-1');
+      expect(screen.getByDisplayValue('# Hello OrbitOS')).toBeInTheDocument();
+      expect(screen.getByText('notes.md')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save to Files' }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'notes.md',
+          content: '# Hello OrbitOS',
+          mimeType: 'text/markdown',
+          id: 'file-1',
+        }),
+      });
+    });
   });
 
   it('saves content to OrbitOS Files API', async () => {
