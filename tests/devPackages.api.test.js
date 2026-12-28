@@ -21,9 +21,15 @@ function createRes() {
 
 describe('GET /api/packages/dev', () => {
   const originalEnv = process.env.NODE_ENV;
+  const originalRoot = process.env.ORBIT_DEV_PACKAGES_ROOT;
 
   afterEach(() => {
     process.env.NODE_ENV = originalEnv;
+    if (originalRoot === undefined) {
+      delete process.env.ORBIT_DEV_PACKAGES_ROOT;
+    } else {
+      process.env.ORBIT_DEV_PACKAGES_ROOT = originalRoot;
+    }
   });
 
   it('rejects non-GET methods with 405', async () => {
@@ -54,22 +60,60 @@ describe('GET /api/packages/dev', () => {
     expect(res.body).toEqual({ error: 'Invalid folder path' });
   });
 
-  it('rejects a symlink inside the workspace that points outside it', async () => {
+  it('loads a valid package inside ORBIT_DEV_PACKAGES_ROOT', async () => {
     process.env.NODE_ENV = 'development';
-    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orbitos-ext-'));
-    const linkName = `.tmp-symlink-test-${Date.now()}`;
-    const linkPath = path.join(process.cwd(), linkName);
-    fs.symlinkSync(outsideDir, linkPath);
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orbitos-dev-root-'));
+    const pkgDir = path.join(rootDir, 'demo-app');
+    fs.mkdirSync(pkgDir);
+    fs.writeFileSync(
+      path.join(pkgDir, 'orbit.json'),
+      JSON.stringify({ id: 'demo-app', name: 'Demo', version: '1.0.0' }),
+    );
+    fs.writeFileSync(path.join(pkgDir, 'App.jsx'), 'const App = () => null;');
+    process.env.ORBIT_DEV_PACKAGES_ROOT = rootDir;
+
     try {
       const res = createRes();
       await devPackagesHandler(
-        { method: 'GET', query: { path: linkName } },
+        { method: 'GET', query: { path: 'demo-app' } },
+        res,
+      );
+      expect(res.statusCode).toBe(200);
+      expect(res.body.manifest.id).toBe('demo-app');
+    } finally {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects a symlink inside the allowed root that points outside it', async () => {
+    process.env.NODE_ENV = 'development';
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orbitos-dev-root-'));
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orbitos-ext-'));
+    const linkPath = path.join(rootDir, 'escape-link');
+    process.env.ORBIT_DEV_PACKAGES_ROOT = rootDir;
+
+    try {
+      try {
+        fs.symlinkSync(
+          outsideDir,
+          linkPath,
+          process.platform === 'win32' ? 'junction' : 'dir',
+        );
+      } catch (err) {
+        if (err && err.code === 'EPERM' && process.platform === 'win32') {
+          return;
+        }
+        throw err;
+      }
+      const res = createRes();
+      await devPackagesHandler(
+        { method: 'GET', query: { path: 'escape-link' } },
         res,
       );
       expect(res.statusCode).toBe(400);
       expect(res.body).toEqual({ error: 'Invalid folder path' });
     } finally {
-      fs.unlinkSync(linkPath);
+      fs.rmSync(rootDir, { recursive: true, force: true });
       fs.rmSync(outsideDir, { recursive: true, force: true });
     }
   });

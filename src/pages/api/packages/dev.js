@@ -3,7 +3,10 @@
 import fs from 'fs';
 import path from 'path';
 
-const ALLOWED_ROOT = path.resolve(process.cwd());
+function getAllowedRoot() {
+  const configured = process.env.ORBIT_DEV_PACKAGES_ROOT?.trim();
+  return path.resolve(configured || process.cwd());
+}
 
 function isInsideRoot(root, candidate) {
   const relative = path.relative(root, candidate);
@@ -27,12 +30,13 @@ function resolveSafeDevDir(folderPath) {
   ) {
     return null;
   }
-  const resolved = path.resolve(ALLOWED_ROOT, folderPath);
-  if (!isInsideRoot(ALLOWED_ROOT, resolved)) {
+  const allowedRoot = getAllowedRoot();
+  const resolved = path.resolve(allowedRoot, folderPath);
+  if (!isInsideRoot(allowedRoot, resolved)) {
     return null;
   }
   try {
-    const rootReal = fs.realpathSync(ALLOWED_ROOT);
+    const rootReal = fs.realpathSync(allowedRoot);
     const dirReal = fs.realpathSync(resolved);
     if (!isInsideRoot(rootReal, dirReal)) {
       return null;

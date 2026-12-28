@@ -148,6 +148,7 @@ describe('POST /api/apps/install', () => {
     ['an object appId', install({ appId: { $ne: null } })],
     ['a path-traversal appId', install({ appId: '../etc/passwd' })],
     ['an uppercase appId', install({ appId: 'Clock' })],
+    ['an underscore appId', install({ appId: 'my_app' })],
     ['a missing manifest', install({ manifest: undefined })],
     ['a string manifest', install({ manifest: 'nope' })],
     ['a manifest missing version', install({ manifest: { name: 'Clock' } })],

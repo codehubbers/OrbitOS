@@ -8,7 +8,8 @@ import { isAuthError } from '@/lib/authErrors';
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
-const SAFE_APP_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+// Matches orbit.schema.json's `id` pattern (lowercase letters, digits, hyphens).
+const SAFE_APP_ID = /^[a-z0-9-]+$/;
 const MAX_MANIFEST_NAME_LENGTH = 200;
 const MAX_MANIFEST_VERSION_LENGTH = 64;
 
