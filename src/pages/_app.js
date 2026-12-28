@@ -13,6 +13,7 @@ import { MusicProvider } from '@/context/MusicContext';
 import { I18nProvider } from '@/context/I18nContext';
 import { ContextMenuProvider } from '@/context/ContextMenuContext';
 import PwaManager from '@/components/PwaManager';
+import { CodeEditorProvider } from '@/components/code-editor/CodeEditorProvider';
 
 function LockContent({ children }) {
   const { user } = useAuth();
@@ -51,7 +52,9 @@ export default function MyApp({ Component, pageProps }) {
                     <DriveProvider>
                       <MusicProvider>
                         <ContextMenuProvider>
-                          <Component {...pageProps} />
+                          <CodeEditorProvider>
+                            <Component {...pageProps} />
+                          </CodeEditorProvider>
                         </ContextMenuProvider>
                       </MusicProvider>
                     </DriveProvider>

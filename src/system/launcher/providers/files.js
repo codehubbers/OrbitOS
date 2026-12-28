@@ -4,12 +4,7 @@
 // images aren't downloaded). Text files open in Notes; anything else opens
 // the File Manager.
 
-const TEXT_MIME = /^(text\/|application\/(json|xml|javascript))/i;
-const TEXT_EXT =
-  /\.(txt|md|markdown|json|js|jsx|ts|tsx|css|html?|xml|csv|log)$/i;
-
-export const isTextFile = (file) =>
-  TEXT_MIME.test(file.mimeType || '') || TEXT_EXT.test(file.name || '');
+import { isTextFile } from '@/lib/fileTypes';
 
 async function openInNotes(file, { dispatch, apps }) {
   const res = await fetch(`/api/files/${encodeURIComponent(file._id)}`);
