@@ -115,6 +115,25 @@ describe('TaskbarClock popover', () => {
     expect(screen.getByRole('table')).toHaveAccessibleName(monthTitle(prev));
   });
 
+  it('does not mark today when it appears as an overflow day in an adjacent month', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 11, 28, 12, 0, 0));
+    try {
+      openPopover();
+      expect(
+        document.querySelector('td[aria-current="date"]'),
+      ).toHaveTextContent('28');
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'calendar.nextMonth' }),
+      );
+      expect(screen.getByRole('table')).toHaveAccessibleName('January 2027');
+      expect(document.querySelector('td[aria-current="date"]')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('closes on Escape and returns focus to the clock', () => {
     const clock = openPopover();
     fireEvent.keyDown(document, { key: 'Escape' });
