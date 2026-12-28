@@ -426,6 +426,28 @@ describe("a user's own permissions.maxFileSize", () => {
     ).toBe(201);
   });
 
+  it('set to 0, turns uploads and saves off and stores nothing', async () => {
+    await setLimit(0);
+    try {
+      const before = await stored();
+      const res = await carol.postForm(
+        '/api/files/upload',
+        audioForm(randomBytes(10)),
+      );
+      expect(res.status).toBe(403);
+      expect(res.body.maxBytes).toBe(0);
+
+      const saved = await carol.post('/api/files', {
+        name: 'note.txt',
+        content: 'hello',
+      });
+      expect(saved.status).toBe(403);
+      expect(await stored()).toEqual(before);
+    } finally {
+      await setLimit(1 * MB);
+    }
+  });
+
   it('is raised from the old 10 MB default by the migration, and only that value', async () => {
     const dave = await register('dave');
     expect(dave.hasSession()).toBe(true);

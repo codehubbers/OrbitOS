@@ -21,13 +21,17 @@ describe('maxUploadBytesFor (#128)', () => {
     );
   });
 
+  it('blocks every upload when maxFileSize is 0', () => {
+    expect(maxUploadBytesFor({ permissions: { maxFileSize: 0 } })).toBe(0);
+  });
+
   it('falls back to the cap when the value is missing or broken', () => {
     for (const user of [
       null,
       undefined,
       {},
       { permissions: {} },
-      { permissions: { maxFileSize: 0 } },
+      { permissions: { maxFileSize: null } },
       { permissions: { maxFileSize: -5 } },
       { permissions: { maxFileSize: 'lots' } },
       { permissions: { maxFileSize: Infinity } },

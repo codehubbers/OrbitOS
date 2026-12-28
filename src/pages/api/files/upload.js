@@ -11,6 +11,7 @@ import { verifyToken } from '@/lib/auth';
 import { isAuthError } from '@/lib/authErrors';
 import { deleteStoredBytes, gridfsStorage } from '@/lib/gridfs';
 import {
+  UPLOADS_OFF,
   formatMegabytes,
   isBinaryUploadType,
   maxUploadBytesFor,
@@ -84,6 +85,9 @@ export default async function handler(req, res) {
   }
 
   const maxBytes = maxUploadBytesFor(user);
+  if (maxBytes === 0) {
+    return res.status(403).json({ error: UPLOADS_OFF, maxBytes });
+  }
 
   // A declared size over the limit is refused before anything is stored.
   const declared = Number(req.headers['content-length']);

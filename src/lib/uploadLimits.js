@@ -16,11 +16,15 @@ export function isBinaryUploadType(mimeType) {
 
 /**
  * The largest file this user may store: their `permissions.maxFileSize`,
- * never above MAX_UPLOAD_BYTES. A missing or broken value falls back to the
- * global cap, so a bad document can't lock someone out of uploading.
+ * never above MAX_UPLOAD_BYTES. 0 turns storing files off. A missing or
+ * broken value falls back to the global cap, so a bad document can't lock
+ * someone out of uploading.
  */
 export function maxUploadBytesFor(user) {
-  const own = Number(user?.permissions?.maxFileSize);
+  const raw = user?.permissions?.maxFileSize;
+  // Checked before Number(): Number(null) and Number('') are 0 too.
+  if (raw === 0) return 0;
+  const own = Number(raw);
   if (!Number.isFinite(own) || own <= 0) return MAX_UPLOAD_BYTES;
   return Math.min(Math.floor(own), MAX_UPLOAD_BYTES);
 }
@@ -48,6 +52,9 @@ function utf8Length(text) {
   }
   return bytes;
 }
+
+/** The answer when a user's maxFileSize is 0, for both upload routes. */
+export const UPLOADS_OFF = 'Storing files is turned off for this account';
 
 /** "10 MB", for messages. */
 export function formatMegabytes(bytes) {

@@ -4,6 +4,7 @@ import { isAuthError } from '../../../lib/authErrors';
 import { OBJECT_ID } from '../../../middleware/withValidation';
 import File from '../../../models/File'; // You'll need to create this model
 import {
+  UPLOADS_OFF,
   formatMegabytes,
   maxUploadBytesFor,
   storedBytes,
@@ -110,6 +111,9 @@ export default async function handler(req, res) {
       // The same per-user limit as POST /api/files/upload (#128), or a lower
       // permissions.maxFileSize could be bypassed by saving through JSON.
       const maxBytes = maxUploadBytesFor(user);
+      if (maxBytes === 0 && typeof content === 'string') {
+        return res.status(403).json({ error: UPLOADS_OFF, maxBytes });
+      }
       if (typeof content === 'string' && storedBytes(content) > maxBytes) {
         return res.status(413).json({
           error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
