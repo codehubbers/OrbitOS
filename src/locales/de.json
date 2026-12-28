@@ -277,7 +277,21 @@
     "lines": "Zeilen: {{count}}",
     "words": "Wörter: {{count}}",
     "characters": "Zeichen: {{count}}",
-    "subtitle": "Einfacher Texteditor"
+    "subtitle": "Einfacher Texteditor",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "confirmTitle": "Aktion bestätigen",
+    "openFromFiles": "Dateien",
+    "openFromFilesTitle": "Aus OrbitOS-Dateien öffnen",
+    "saveToFiles": "In Dateien speichern",
+    "saveToFilesTitle": "In OrbitOS-Dateien speichern",
+    "savedToFiles": "{{name}} in OrbitOS-Dateien gespeichert",
+    "filesModalTitle": "Aus OrbitOS-Dateien öffnen",
+    "loadingFiles": "Dateien werden geladen...",
+    "noFiles": "Keine gespeicherten Textdateien gefunden.",
+    "filesLoadError": "OrbitOS-Dateien konnten nicht geladen werden",
+    "filesUnauthorized": "Melde dich an, um auf OrbitOS-Dateien zuzugreifen.",
+    "dismiss": "Schließen"
   },
   "calculator": {
     "category": "OrbitOS / Werkzeuge",

@@ -1,10 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TextEditor from '@/pages/apps/texteditor';
 
-// Mock window.confirm and window.alert
-global.confirm = jest.fn();
-global.alert = jest.fn();
-
 // Mock URL.createObjectURL and revokeObjectURL
 global.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
 global.URL.revokeObjectURL = jest.fn();
@@ -44,6 +40,7 @@ describe('TextEditor', () => {
   beforeEach(() => {
     mockLocale = 'en';
     jest.clearAllMocks();
+    global.fetch = jest.fn();
   });
 
   it('renders with initial state', () => {
@@ -64,7 +61,7 @@ describe('TextEditor', () => {
     });
 
     expect(screen.getByText('Lines: 2')).toBeInTheDocument();
-    expect(screen.getByText('Words: 4')).toBeInTheDocument(); // "Hello", "world", "Second", "line"
+    expect(screen.getByText('Words: 4')).toBeInTheDocument();
     expect(screen.getByText('Characters: 23')).toBeInTheDocument();
   });
 
@@ -77,59 +74,56 @@ describe('TextEditor', () => {
     expect(screen.getByText('untitled.txt •')).toBeInTheDocument();
   });
 
-  it('prompts confirmation when creating new file with unsaved changes', () => {
-    global.confirm.mockReturnValue(false);
+  it('shows in-app confirmation when creating new file with unsaved changes', () => {
     render(<TextEditor />);
 
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Unsaved content' } });
 
-    const newButton = screen.getByRole('button', { name: 'New' });
-    fireEvent.click(newButton);
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
 
-    expect(global.confirm).toHaveBeenCalledWith(
-      'You have unsaved changes. Create a new file anyway?',
-    );
-    expect(textarea.value).toBe('Unsaved content'); // Content not cleared
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      screen.getByText('You have unsaved changes. Create a new file anyway?'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(textarea.value).toBe('Unsaved content');
   });
 
-  it('creates new file when confirmed', () => {
-    global.confirm.mockReturnValue(true);
+  it('creates new file when in-app confirmation is confirmed', () => {
     render(<TextEditor />);
 
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Some text' } });
 
-    const newButton = screen.getByRole('button', { name: 'New' });
-    fireEvent.click(newButton);
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
     expect(textarea.value).toBe('');
     expect(screen.getByText('untitled.txt')).toBeInTheDocument();
     expect(screen.queryByText('•')).not.toBeInTheDocument();
   });
 
-  it('prompts confirmation when opening file with unsaved changes', () => {
-    global.confirm.mockReturnValue(false);
+  it('shows in-app confirmation when opening file with unsaved changes', () => {
     render(<TextEditor />);
 
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Unsaved content' } });
 
-    const openButton = screen.getByRole('button', { name: 'Open' });
-    fireEvent.click(openButton);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
-    expect(global.confirm).toHaveBeenCalledWith(
-      'You have unsaved changes. Open another file anyway?',
-    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      screen.getByText('You have unsaved changes. Open another file anyway?'),
+    ).toBeInTheDocument();
   });
 
   it('allows opening file without unsaved changes', () => {
     render(<TextEditor />);
-
-    const openButton = screen.getByRole('button', { name: 'Open' });
-    fireEvent.click(openButton);
-
-    expect(global.confirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('handles file selection and reading', async () => {
@@ -171,13 +165,12 @@ describe('TextEditor', () => {
     });
   });
 
-  it('handles file read errors', async () => {
+  it('shows inline alert banner on file read errors', async () => {
     render(<TextEditor />);
 
     const fileInput = document.querySelector('input[type="file"]');
     const file = new File([''], 'test.txt', { type: 'text/plain' });
 
-    // Mock FileReader to trigger error
     const originalFileReader = global.FileReader;
     global.FileReader = jest.fn().mockImplementation(() => ({
       readAsText: function () {
@@ -196,15 +189,116 @@ describe('TextEditor', () => {
     fireEvent.change(fileInput);
 
     await waitFor(() => {
-      expect(global.alert).toHaveBeenCalledWith(
-        expect.stringContaining('Failed to read file'),
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Failed to read file',
       );
     });
 
     global.FileReader = originalFileReader;
   });
 
-  it('saves file and clears modified state', () => {
+  it('lists metadata with ?meta=1, loads via /api/files/[id], and preserves mimeType on save', async () => {
+    global.fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          files: [
+            {
+              _id: 'file-1',
+              name: 'notes.md',
+              mimeType: 'text/markdown',
+            },
+            {
+              _id: 'file-2',
+              name: 'photo.png',
+              mimeType: 'image/png',
+            },
+          ],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => '# Hello OrbitOS',
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          file: {
+            _id: 'file-1',
+            name: 'notes.md',
+            mimeType: 'text/markdown',
+          },
+        }),
+      });
+
+    render(<TextEditor />);
+    fireEvent.click(screen.getByRole('button', { name: 'Files' }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files?meta=1');
+      expect(screen.getByText('notes.md')).toBeInTheDocument();
+      expect(screen.queryByText('photo.png')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'notes.md' }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files/file-1');
+      expect(screen.getByDisplayValue('# Hello OrbitOS')).toBeInTheDocument();
+      expect(screen.getByText('notes.md')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save to Files' }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'notes.md',
+          content: '# Hello OrbitOS',
+          mimeType: 'text/markdown',
+          id: 'file-1',
+        }),
+      });
+    });
+  });
+
+  it('saves content to OrbitOS Files API', async () => {
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 201,
+      json: async () => ({
+        file: { _id: 'new-file-1', name: 'untitled.txt' },
+      }),
+    });
+
+    render(<TextEditor />);
+    const textarea = screen.getByPlaceholderText('Start typing...');
+    fireEvent.change(textarea, { target: { value: 'Saved to workspace' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save to Files' }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'untitled.txt',
+          content: 'Saved to workspace',
+          mimeType: 'text/plain',
+        }),
+      });
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Saved untitled.txt to OrbitOS Files',
+      );
+    });
+  });
+
+  it('saves file locally and clears modified state', () => {
     render(<TextEditor />);
 
     const textarea = screen.getByPlaceholderText('Start typing...');
@@ -212,84 +306,63 @@ describe('TextEditor', () => {
 
     expect(screen.getByText('untitled.txt •')).toBeInTheDocument();
 
-    const saveButton = screen.getByRole('button', { name: 'Save' });
-    fireEvent.click(saveButton);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(global.URL.createObjectURL).toHaveBeenCalled();
     expect(global.URL.revokeObjectURL).toHaveBeenCalled();
     expect(screen.queryByText('•')).not.toBeInTheDocument();
   });
 
-  it('prompts confirmation before clearing content', () => {
-    global.confirm.mockReturnValue(false);
+  it('shows in-app confirmation before clearing content', () => {
     render(<TextEditor />);
 
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Some content' } });
 
-    const clearButton = screen.getByRole('button', { name: 'Clear' });
-    fireEvent.click(clearButton);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(
+      screen.getByText('Are you sure you want to clear all content?'),
+    ).toBeInTheDocument();
 
-    expect(global.confirm).toHaveBeenCalledWith(
-      'Are you sure you want to clear all content?',
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(textarea.value).toBe('Some content');
-  });
 
-  it('clears content when confirmed', () => {
-    global.confirm.mockReturnValue(true);
-    render(<TextEditor />);
-
-    const textarea = screen.getByPlaceholderText('Start typing...');
-    fireEvent.change(textarea, { target: { value: 'Some content' } });
-
-    const clearButton = screen.getByRole('button', { name: 'Clear' });
-    fireEvent.click(clearButton);
-
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(textarea.value).toBe('');
-    expect(screen.getByText('untitled.txt •')).toBeInTheDocument(); // Still modified
+    expect(screen.getByText('untitled.txt •')).toBeInTheDocument();
   });
 
   it('disables clear button when content is empty', () => {
     render(<TextEditor />);
-
-    const clearButton = screen.getByRole('button', { name: 'Clear' });
-    expect(clearButton).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeDisabled();
   });
 
   it('handles Ctrl+S keyboard shortcut', () => {
     render(<TextEditor />);
-
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Content' } });
 
     fireEvent.keyDown(textarea, { key: 's', ctrlKey: true });
-
     expect(global.URL.createObjectURL).toHaveBeenCalled();
   });
 
   it('handles Ctrl+N keyboard shortcut in textarea', () => {
-    global.confirm.mockReturnValue(true);
     render(<TextEditor />);
-
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Content' } });
 
     fireEvent.keyDown(textarea, { key: 'n', ctrlKey: true });
-
-    expect(global.confirm).toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('handles Ctrl+O keyboard shortcut in textarea', () => {
-    global.confirm.mockReturnValue(false);
     render(<TextEditor />);
-
     const textarea = screen.getByPlaceholderText('Start typing...');
     fireEvent.change(textarea, { target: { value: 'Content' } });
 
     fireEvent.keyDown(textarea, { key: 'o', ctrlKey: true });
-
-    expect(global.confirm).toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('counts words correctly with multiple spaces', () => {
@@ -316,8 +389,12 @@ describe('TextEditor', () => {
 
     expect(screen.getByRole('button', { name: 'Neu' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Öffnen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dateien' })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Speichern' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'In Dateien speichern' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Leeren' })).toBeDisabled();
     expect(screen.getByPlaceholderText('Tippe los...')).toBeInTheDocument();

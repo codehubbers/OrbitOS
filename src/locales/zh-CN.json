@@ -277,7 +277,21 @@
     "lines": "行数：{{count}}",
     "words": "词数：{{count}}",
     "characters": "字符数：{{count}}",
-    "subtitle": "纯文本编辑器"
+    "subtitle": "纯文本编辑器",
+    "cancel": "取消",
+    "confirm": "确认",
+    "confirmTitle": "确认操作",
+    "openFromFiles": "文件",
+    "openFromFilesTitle": "从 OrbitOS 文件打开",
+    "saveToFiles": "保存到文件",
+    "saveToFilesTitle": "保存到 OrbitOS 文件",
+    "savedToFiles": "已将 {{name}} 保存到 OrbitOS 文件",
+    "filesModalTitle": "从 OrbitOS 文件打开",
+    "loadingFiles": "正在加载文件...",
+    "noFiles": "未找到已保存的文本文件。",
+    "filesLoadError": "加载 OrbitOS 文件失败",
+    "filesUnauthorized": "请先登录以访问 OrbitOS 文件。",
+    "dismiss": "关闭"
   },
   "calculator": {
     "category": "OrbitOS / 实用工具",

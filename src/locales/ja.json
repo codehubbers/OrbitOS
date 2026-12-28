@@ -277,7 +277,21 @@
     "lines": "行数: {{count}}",
     "words": "単語数: {{count}}",
     "characters": "文字数: {{count}}",
-    "subtitle": "プレーンテキストエディター"
+    "subtitle": "プレーンテキストエディター",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "confirmTitle": "操作の確認",
+    "openFromFiles": "ファイル",
+    "openFromFilesTitle": "OrbitOS ファイルから開く",
+    "saveToFiles": "ファイルに保存",
+    "saveToFilesTitle": "OrbitOS ファイルに保存",
+    "savedToFiles": "{{name}} を OrbitOS ファイルに保存しました",
+    "filesModalTitle": "OrbitOS ファイルから開く",
+    "loadingFiles": "ファイルを読み込み中...",
+    "noFiles": "保存されたテキストファイルが見つかりません。",
+    "filesLoadError": "OrbitOS ファイルの読み込みに失敗しました",
+    "filesUnauthorized": "OrbitOS ファイルにアクセスするにはサインインしてください。",
+    "dismiss": "閉じる"
   },
   "calculator": {
     "category": "OrbitOS / ユーティリティ",
