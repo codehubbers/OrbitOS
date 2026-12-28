@@ -12,6 +12,7 @@ import {
 } from '../../../lib/eventsApi';
 import {
   EVENTS_LIST_LIMIT,
+  EVENTS_MAX_PER_USER,
   parseEventInput,
 } from '../../../lib/calendarEvents';
 
@@ -56,7 +57,7 @@ async function createEvent(req, res, user) {
   const { value, errors } = parseEventInput(req.body);
   if (errors.length) return sendInvalid(res, errors);
 
-  if (await atEventLimit(res, Event, user, EVENTS_LIST_LIMIT)) return;
+  if (await atEventLimit(res, Event, user, EVENTS_MAX_PER_USER)) return;
   const event = await Event.create({ ...value, userId: user._id });
   return res.status(201).json({ event });
 }

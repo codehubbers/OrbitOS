@@ -11,7 +11,8 @@ import dbConnect from '@/lib/mongodb';
 import { verifyToken } from '@/lib/auth';
 import { AuthError } from '@/lib/authErrors';
 import Event from '@/models/Event';
-import { parseEventInput } from '@/lib/calendarEvents';
+import { EVENTS_MAX_PER_USER, parseEventInput } from '@/lib/calendarEvents';
+import { EVENTS_WRITE_LIMIT } from '@/lib/eventsApi';
 
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn() }));
@@ -228,11 +229,13 @@ describe('POST /api/events', () => {
   });
 
   it('rejects creating an event when the user is at the limit with 409', async () => {
-    Event.countDocuments.mockResolvedValueOnce(1000);
+    Event.countDocuments.mockResolvedValueOnce(EVENTS_MAX_PER_USER);
     const res = await call(listHandler, { method: 'POST', body: validBody });
 
     expect(res.statusCode).toBe(409);
-    expect(res.body).toEqual({ error: 'You can keep at most 1000 events' });
+    expect(res.body).toEqual({
+      error: `You can keep at most ${EVENTS_MAX_PER_USER} events`,
+    });
     expect(Event.create).not.toHaveBeenCalled();
   });
 
@@ -240,7 +243,7 @@ describe('POST /api/events', () => {
     const res = await call(listHandler, { method: 'POST', body: validBody });
 
     expect(res.statusCode).toBe(201);
-    expect(res.headers['ratelimit-limit']).toBe('120');
+    expect(res.headers['ratelimit-limit']).toBe(String(EVENTS_WRITE_LIMIT.max));
     expect(res.headers['ratelimit-remaining']).toBeDefined();
   });
 });

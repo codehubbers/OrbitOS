@@ -20,6 +20,8 @@ export const withEventsRateLimit = (handler) =>
 
 /**
  * Answers 409 when the user already has `limit` calendar events.
+ * Note: This is a soft guard against runaway growth (not a transactional
+ * hard ceiling — two concurrent POSTs can both pass the count check).
  * @returns {Promise<boolean>} true when the user is at the limit.
  */
 export async function atEventLimit(res, Model, user, limit) {
