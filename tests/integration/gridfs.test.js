@@ -239,6 +239,53 @@ describe('deleting', () => {
   });
 });
 
+describe('saving over an uploaded file', () => {
+  // Paint opens an uploaded PNG and saves the drawing back as a data URL
+  // under the same id: the new bytes must be what comes back.
+  it('serves the saved content and removes the old bytes', async () => {
+    const before = await stored();
+    const file = await upload(
+      alice,
+      randomBytes(4096),
+      'photo.png',
+      'image/png',
+    );
+    const drawing = randomBytes(1500);
+
+    const res = await alice.post('/api/files', {
+      id: file._id,
+      content: `data:image/png;base64,${drawing.toString('base64')}`,
+      mimeType: 'image/png',
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.file.gridfsId).toBeUndefined();
+    expect(res.body.file.size).toBe(drawing.length);
+
+    const back = await alice.getBytes(`/api/files/${file._id}`);
+    expect(back.status).toBe(200);
+    expect(sha256(back.bytes)).toBe(sha256(drawing));
+    expect(await stored()).toEqual(before);
+  });
+
+  it('keeps the bytes when the save is refused', async () => {
+    const file = await upload(
+      alice,
+      randomBytes(2048),
+      'kept.png',
+      'image/png',
+    );
+    const before = await stored();
+
+    const res = await bob.post('/api/files', {
+      id: file._id,
+      content: 'data:image/png;base64,AAAA',
+    });
+    expect(res.status).toBe(404);
+    expect(await stored()).toEqual(before);
+    expect((await alice.getBytes(`/api/files/${file._id}`)).status).toBe(200);
+  });
+});
+
 describe('files saved before GridFS', () => {
   const aliceId = async () =>
     (

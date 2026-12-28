@@ -3,12 +3,8 @@ import {
   formatMegabytes,
   isBinaryUploadType,
   maxUploadBytesFor,
+  storedBytes,
 } from '@/lib/uploadLimits';
-import { storedBytes } from '@/pages/api/files/index';
-
-jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
-jest.mock('@/models/File', () => ({ __esModule: true, default: jest.fn() }));
-jest.mock('@/lib/auth', () => ({ verifyToken: jest.fn() }));
 
 const MB = 1024 * 1024;
 

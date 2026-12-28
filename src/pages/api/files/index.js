@@ -3,7 +3,12 @@ import { verifyToken } from '../../../lib/auth';
 import { isAuthError } from '../../../lib/authErrors';
 import { OBJECT_ID } from '../../../middleware/withValidation';
 import File from '../../../models/File'; // You'll need to create this model
-import { formatMegabytes, maxUploadBytesFor } from '../../../lib/uploadLimits';
+import {
+  formatMegabytes,
+  maxUploadBytesFor,
+  storedBytes,
+} from '../../../lib/uploadLimits';
+import { deleteStoredBytes } from '../../../lib/gridfs';
 
 // Audio is uploaded as a base64 data URL; an 8 MB file is ~10.7 MB encoded.
 // Stays below MongoDB's 16 MB document limit.
@@ -18,18 +23,6 @@ export function isValidMimeType(value) {
 }
 
 export const SEARCH_LIMIT = 20;
-
-/**
- * Size of the file a `content` string stands for: the decoded bytes of a
- * base64 data URL, or the UTF-8 bytes of plain text.
- */
-export function storedBytes(content) {
-  const dataUrl = /^data:[^,]*;base64,(.*)$/s.exec(content);
-  if (!dataUrl) return Buffer.byteLength(content, 'utf8');
-  const base64 = dataUrl[1];
-  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
-  return Math.floor((base64.length * 3) / 4) - padding;
-}
 
 /** Makes user text safe to use inside a regular expression. */
 export const escapeRegex = (text) =>
@@ -125,8 +118,11 @@ export default async function handler(req, res) {
       }
 
       if (id) {
-        // Update existing file
-        const file = await File.findOneAndUpdate(
+        // Update existing file. Saved content replaces bytes kept in GridFS
+        // (#128): the document stops pointing at them, or GET would keep
+        // streaming the old file (Paint saving over an uploaded PNG).
+        const replacesContent = typeof content === 'string';
+        const previous = await File.findOneAndUpdate(
           {
             _id: id,
             $or: [
@@ -142,17 +138,32 @@ export default async function handler(req, res) {
             ],
           },
           {
-            content,
-            lastModified: new Date(),
-            ...(mimeType ? { mimeType } : {}),
+            $set: {
+              content,
+              lastModified: new Date(),
+              ...(mimeType ? { mimeType } : {}),
+              ...(replacesContent ? { size: storedBytes(content) } : {}),
+            },
+            ...(replacesContent ? { $unset: { gridfsId: 1 } } : {}),
           },
-          { new: true },
+          // The document as it was, for the bytes to remove once the new
+          // content is saved; never before, so a failed save loses nothing.
+          { new: false },
         );
-        if (!file) {
+        if (!previous) {
           return res
             .status(404)
             .json({ error: 'File not found or no edit permission' });
         }
+        if (replacesContent && previous.gridfsId) {
+          try {
+            await deleteStoredBytes(previous.gridfsId);
+          } catch (error) {
+            // The save went through; orphaned bytes only cost space.
+            console.error('Files API: old bytes not removed:', error.message);
+          }
+        }
+        const file = await File.findById(previous._id);
         res.json({ message: 'File saved', file });
       } else {
         // Create new file

@@ -25,6 +25,30 @@ export function maxUploadBytesFor(user) {
   return Math.min(Math.floor(own), MAX_UPLOAD_BYTES);
 }
 
+/**
+ * Size of the file a `content` string stands for: the decoded bytes of a
+ * base64 data URL, or the UTF-8 bytes of plain text. The meaning of
+ * File.size for files saved as JSON.
+ */
+export function storedBytes(content) {
+  const dataUrl = /^data:[^,]*;base64,(.*)$/s.exec(content);
+  if (!dataUrl) return utf8Length(content);
+  const base64 = dataUrl[1];
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  return Math.floor((base64.length * 3) / 4) - padding;
+}
+
+// Counted by hand: Buffer is Node only and TextEncoder is missing from the
+// jsdom test environment. A lone surrogate counts 3 bytes, as Node encodes it.
+function utf8Length(text) {
+  let bytes = 0;
+  for (const char of text) {
+    const code = char.codePointAt(0);
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
 /** "10 MB", for messages. */
 export function formatMegabytes(bytes) {
   const mb = bytes / (1024 * 1024);
