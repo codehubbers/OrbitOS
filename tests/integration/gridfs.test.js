@@ -267,6 +267,17 @@ describe('saving over an uploaded file', () => {
     expect(await stored()).toEqual(before);
   });
 
+  it('gives a new file saved as JSON its decoded size', async () => {
+    const drawing = randomBytes(999);
+    const res = await alice.post('/api/files', {
+      name: 'new.png',
+      content: `data:image/png;base64,${drawing.toString('base64')}`,
+      mimeType: 'image/png',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.file.size).toBe(drawing.length);
+  });
+
   it('keeps the bytes when the save is refused', async () => {
     const file = await upload(
       alice,

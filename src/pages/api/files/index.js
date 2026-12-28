@@ -174,6 +174,9 @@ export default async function handler(req, res) {
         const newFile = new File({
           name,
           content,
+          ...(typeof content === 'string'
+            ? { size: storedBytes(content) }
+            : {}),
           owner: user._id,
           ...(mimeType ? { mimeType } : {}),
         });
