@@ -237,9 +237,6 @@ export default function TaskbarClock() {
               <tr key={week[0].toISOString()}>
                 {week.map((day) => {
                   const inMonth = day.getMonth() === month;
-                  // Today shows greyed among the next month's leading days
-                  // too (Dec 28 in January's first week): highlight it only
-                  // in its own month.
                   const isToday = inMonth && isSameDay(day, now);
                   return (
                     <td
