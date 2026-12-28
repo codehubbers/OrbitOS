@@ -1,6 +1,7 @@
 export const lightTheme = {
   id: 'light',
   name: 'Light Mode',
+  isDark: false,
   desktop: 'bg-gradient-to-br from-[#a78bfa] to-[#c084fc]',
 
   taskbar: 'bg-white/30 border-t border-[#d1d5db]',

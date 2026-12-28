@@ -38,10 +38,12 @@ function AccountNotifications({ children }) {
 }
 
 function ThemeSync() {
-  const { user, refreshUser } = useAuth();
+  const { user } = useAuth();
   const { applyTheme, registerThemePersister } = useTheme();
   const accountTheme = user?.preferences?.theme;
 
+  // Only override localStorage / prefers-color-scheme when the account has an
+  // explicitly chosen theme (schema default was removed).
   useEffect(() => {
     if (accountTheme) {
       applyTheme(accountTheme);
@@ -55,21 +57,18 @@ function ThemeSync() {
     }
     registerThemePersister(async (themeId) => {
       try {
-        const res = await fetch('/api/users/preferences', {
+        await fetch('/api/users/preferences', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ preferences: { theme: themeId } }),
         });
-        if (res.ok) {
-          await refreshUser();
-        }
       } catch {
         /* localStorage already keeps the choice on this device */
       }
     });
     return () => registerThemePersister(null);
-  }, [user, refreshUser, registerThemePersister]);
+  }, [user, registerThemePersister]);
 
   return null;
 }

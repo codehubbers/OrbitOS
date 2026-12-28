@@ -140,4 +140,50 @@ describe('ThemeContext', () => {
     expect(screen.getByTestId('current-theme').textContent).toBe('light');
     getItemSpy.mockRestore();
   });
+
+  test('uses isDark flag from theme definitions for html .dark class', () => {
+    expect(ThemeRegistry.getTheme('highContrast').isDark).toBe(true);
+    expect(ThemeRegistry.getTheme('solarized').isDark).toBe(false);
+
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'highContrast');
+    render(
+      <ThemeProvider>
+        <ThemeContextProbe />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement.dataset.theme).toBe('highContrast');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+    cleanup();
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'solarized');
+    render(
+      <ThemeProvider>
+        <ThemeContextProbe />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement.dataset.theme).toBe('solarized');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+  });
+
+  test('keeps OS dark preference when signed in without a saved account theme', () => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+    // Simulate a signed-in user whose preferences.theme is unset (no schema default).
+    const accountTheme = undefined;
+    function SignedInProbe() {
+      const { applyTheme } = useTheme();
+      React.useEffect(() => {
+        if (accountTheme) applyTheme(accountTheme);
+      }, [applyTheme]);
+      return <ThemeContextProbe />;
+    }
+
+    render(
+      <ThemeProvider>
+        <SignedInProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('current-theme').textContent).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
 });

@@ -10,14 +10,6 @@ import ThemeRegistry from '@/themes/ThemeRegistry';
 
 export const THEME_STORAGE_KEY = 'orbitos_theme';
 
-const DARK_THEMES = new Set([
-  'dark',
-  'high-contrast',
-  'nord',
-  'solarized',
-  'dracula',
-]);
-
 const ThemeContext = createContext(null);
 
 function readStoredTheme() {
@@ -80,15 +72,14 @@ export function ThemeProvider({ children }) {
     }
   }, []);
 
+  const theme = ThemeRegistry.getTheme(currentTheme);
+
   // Keep <html> attributes in sync for CSS selectors and assistive tools.
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.documentElement.dataset.theme = currentTheme;
-    document.documentElement.classList.toggle(
-      'dark',
-      DARK_THEMES.has(currentTheme),
-    );
-  }, [currentTheme]);
+    document.documentElement.classList.toggle('dark', Boolean(theme?.isDark));
+  }, [currentTheme, theme?.isDark]);
 
   /**
    * Switch the registry first, then update React state only on success.
@@ -109,8 +100,6 @@ export function ThemeProvider({ children }) {
   const registerThemePersister = useCallback((fn) => {
     persistRef.current = typeof fn === 'function' ? fn : null;
   }, []);
-
-  const theme = ThemeRegistry.getTheme(currentTheme);
 
   return (
     <ThemeContext.Provider
