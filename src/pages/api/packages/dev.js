@@ -5,6 +5,20 @@ import path from 'path';
 
 const ALLOWED_ROOT = path.resolve(process.cwd());
 
+function isInsideRoot(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+
+function resolveRealInsideRoot(rootReal, targetPath) {
+  try {
+    const real = fs.realpathSync(targetPath);
+    return isInsideRoot(rootReal, real) ? real : null;
+  } catch {
+    return null;
+  }
+}
+
 function resolveSafeDevDir(folderPath) {
   if (
     typeof folderPath !== 'string' ||
@@ -14,11 +28,19 @@ function resolveSafeDevDir(folderPath) {
     return null;
   }
   const resolved = path.resolve(ALLOWED_ROOT, folderPath);
-  const relative = path.relative(ALLOWED_ROOT, resolved);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+  if (!isInsideRoot(ALLOWED_ROOT, resolved)) {
     return null;
   }
-  return resolved;
+  try {
+    const rootReal = fs.realpathSync(ALLOWED_ROOT);
+    const dirReal = fs.realpathSync(resolved);
+    if (!isInsideRoot(rootReal, dirReal)) {
+      return null;
+    }
+    return { rootReal, dirReal };
+  } catch {
+    return null;
+  }
 }
 
 export default async function handler(req, res) {
@@ -38,14 +60,14 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Folder path required' });
   }
 
-  const safeDir = resolveSafeDevDir(folderPath);
-  if (!safeDir) {
+  const safe = resolveSafeDevDir(folderPath);
+  if (!safe) {
     return res.status(400).json({ error: 'Invalid folder path' });
   }
 
   try {
-    const manifestPath = path.join(safeDir, 'orbit.json');
-    const mainPath = path.join(safeDir, 'App.jsx');
+    const manifestPath = path.join(safe.dirReal, 'orbit.json');
+    const mainPath = path.join(safe.dirReal, 'App.jsx');
 
     if (!fs.existsSync(manifestPath)) {
       return res.status(400).json({ error: 'orbit.json not found' });
@@ -55,8 +77,14 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'App.jsx not found' });
     }
 
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    const code = fs.readFileSync(mainPath, 'utf8');
+    const safeManifestPath = resolveRealInsideRoot(safe.rootReal, manifestPath);
+    const safeMainPath = resolveRealInsideRoot(safe.rootReal, mainPath);
+    if (!safeManifestPath || !safeMainPath) {
+      return res.status(400).json({ error: 'Invalid folder path' });
+    }
+
+    const manifest = JSON.parse(fs.readFileSync(safeManifestPath, 'utf8'));
+    const code = fs.readFileSync(safeMainPath, 'utf8');
 
     res.status(200).json({
       manifest,

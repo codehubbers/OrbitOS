@@ -1,3 +1,6 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import devPackagesHandler from '@/pages/api/packages/dev';
 
 function createRes() {
@@ -49,5 +52,25 @@ describe('GET /api/packages/dev', () => {
     );
     expect(res.statusCode).toBe(400);
     expect(res.body).toEqual({ error: 'Invalid folder path' });
+  });
+
+  it('rejects a symlink inside the workspace that points outside it', async () => {
+    process.env.NODE_ENV = 'development';
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orbitos-ext-'));
+    const linkName = `.tmp-symlink-test-${Date.now()}`;
+    const linkPath = path.join(process.cwd(), linkName);
+    fs.symlinkSync(outsideDir, linkPath);
+    try {
+      const res = createRes();
+      await devPackagesHandler(
+        { method: 'GET', query: { path: linkName } },
+        res,
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toEqual({ error: 'Invalid folder path' });
+    } finally {
+      fs.unlinkSync(linkPath);
+      fs.rmSync(outsideDir, { recursive: true, force: true });
+    }
   });
 });
