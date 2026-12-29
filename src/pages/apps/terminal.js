@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
-import appRegistry from '@/system/services/appRegistry';
+import appRegistry from '@/system/services/AppRegistry';
 
 const COMMANDS = new Map([
   [
