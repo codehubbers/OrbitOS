@@ -46,6 +46,19 @@ function tokenize(expression) {
         throw new Error(INVALID_EXPRESSION_MESSAGE);
       }
 
+      // formatCalculatorResult can return exponent notation (1e-7,
+      // 1.5e+21), so accept an exponent to let the user keep calculating.
+      if (normalized[index] === 'e' || normalized[index] === 'E') {
+        const exponent = /^[eE][+-]?[0-9]+/.exec(normalized.slice(index));
+
+        if (!exponent) {
+          throw new Error(INVALID_EXPRESSION_MESSAGE);
+        }
+
+        numberText += exponent[0];
+        index += exponent[0].length;
+      }
+
       const value = Number(numberText);
 
       if (!Number.isFinite(value)) {
