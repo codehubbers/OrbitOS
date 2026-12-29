@@ -51,6 +51,22 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
     if (e.key === 'Escape') {
       e.stopPropagation();
       onClose();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+
+    // aria-modal hides the page behind from screen readers, so keep Tab
+    // inside the panel too: wrap around at the first and last button.
+    const buttons = dialogRef.current.querySelectorAll('button');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === dialogRef.current)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
     }
   };
 

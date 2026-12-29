@@ -146,6 +146,29 @@ describe('UserProfile dialog accessibility', () => {
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps Tab inside the panel', () => {
+    render(<UserProfile onClose={mockOnClose} />);
+    const first = screen.getByRole('button', { name: 'Close' });
+    const last = screen.getByRole('button', { name: 'Sign Out' });
+
+    // Shift+Tab goes to the end, from the panel itself and the first button.
+    fireEvent.keyDown(screen.getByRole('dialog'), {
+      key: 'Tab',
+      shiftKey: true,
+    });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(last).toHaveFocus();
+
+    // Anywhere else the browser moves focus by itself.
+    last.previousElementSibling.focus();
+    expect(fireEvent.keyDown(document.activeElement, { key: 'Tab' })).toBe(
+      true,
+    );
+  });
+
   it('returns focus to the element that opened it', () => {
     const opener = document.createElement('button');
     document.body.appendChild(opener);
