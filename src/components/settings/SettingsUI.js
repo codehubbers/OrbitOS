@@ -21,7 +21,11 @@ export function Toggle({ checked, onChange, disabled = false, label }) {
         aria-hidden="true"
         className={`inline-block h-4 w-4 rounded-full shadow transition-transform duration-200 motion-reduce:transition-none ${
           p.knob
-        } ${checked ? 'translate-x-6' : 'translate-x-1'}`}
+        } ${
+          checked
+            ? 'translate-x-6 rtl:-translate-x-6'
+            : 'translate-x-1 rtl:-translate-x-1'
+        }`}
       />
     </button>
   );
@@ -90,11 +94,14 @@ export function SettingRow({
         <span className="flex shrink-0 items-center gap-2">{children}</span>
       )}
       {onClick && !children && (
-        <ChevronRightIcon className={`h-5 w-5 ${p.muted}`} aria-hidden="true" />
+        <ChevronRightIcon
+          className={`h-5 w-5 rtl:rotate-180 ${p.muted}`}
+          aria-hidden="true"
+        />
       )}
     </>
   );
-  const rowClass = `flex w-full items-center gap-4 px-4 py-3.5 text-left transition-shadow ${
+  const rowClass = `flex w-full items-center gap-4 px-4 py-3.5 text-start transition-shadow ${
     highlighted ? p.highlight : ''
   }`;
 

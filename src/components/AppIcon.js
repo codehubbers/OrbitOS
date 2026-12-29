@@ -252,7 +252,7 @@ export default function AppIcon({ app, cell, grid, onMove }) {
             </span>
           )}
           {/* Shortcut indicator */}
-          <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-white rounded-full border border-gray-300 flex items-center justify-center">
+          <div className="absolute -bottom-1 -start-1 w-4 h-4 bg-white rounded-full border border-gray-300 flex items-center justify-center">
             <svg
               className="w-2.5 h-2.5 text-gray-600"
               fill="currentColor"

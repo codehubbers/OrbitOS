@@ -175,7 +175,7 @@ function LibraryPanel({ theme }) {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center space-x-2 mb-2">
+      <div className="flex items-center gap-x-2 mb-2">
         <button
           onClick={() => fileInputRef.current?.click()}
           className={`px-3 py-1.5 rounded-lg text-sm ${theme.app.button}`}
@@ -222,7 +222,7 @@ function LibraryPanel({ theme }) {
             return (
               <div
                 key={file._id}
-                className="w-full flex items-center space-x-3 px-3 py-2"
+                className="w-full flex items-center gap-x-3 px-3 py-2"
               >
                 <span className="text-lg">🎧</span>
                 <span className="flex-1 min-w-0">
@@ -286,7 +286,7 @@ export default function MusicPlayer() {
       className={`flex flex-col h-full ${theme.app.bg} ${theme.app.text} p-4 select-none`}
     >
       {/* Now playing */}
-      <div className="flex items-center space-x-4 mb-4">
+      <div className="flex items-center gap-x-4 mb-4">
         <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-4xl shadow-lg shrink-0">
           🎷
         </div>
@@ -316,7 +316,7 @@ export default function MusicPlayer() {
       <Visualiser isPlaying={isPlaying} getAnalyser={getAnalyser} />
 
       {/* Seek bar */}
-      <div className="mt-3">
+      <div dir="ltr" className="mt-3">
         <input
           type="range"
           min={0}
@@ -336,7 +336,10 @@ export default function MusicPlayer() {
       </div>
 
       {/* Transport controls */}
-      <div className="flex items-center justify-center space-x-6 my-3 text-2xl">
+      <div
+        dir="ltr"
+        className="flex items-center justify-center gap-x-6 my-3 text-2xl"
+      >
         <button
           onClick={toggleShuffle}
           className={`text-lg ${shuffle ? 'text-purple-500' : theme.app.text_subtle} hover:scale-110 transition-transform`}
@@ -381,7 +384,7 @@ export default function MusicPlayer() {
       </div>
 
       {/* Volume */}
-      <div className="flex items-center space-x-2 mb-4">
+      <div className="flex items-center gap-x-2 mb-4">
         <button
           onClick={toggleMute}
           className="text-lg"
@@ -403,7 +406,7 @@ export default function MusicPlayer() {
       </div>
 
       {/* Playlist / My Files tabs */}
-      <div className="flex space-x-1 mb-2">
+      <div className="flex gap-x-1 mb-2">
         {[
           { id: 'playlist', label: 'Playlist' },
           { id: 'library', label: 'My Files' },
@@ -443,7 +446,7 @@ export default function MusicPlayer() {
               <button
                 key={track.id}
                 onClick={() => playTrack(index)}
-                className={`w-full flex items-center space-x-3 px-3 py-2 text-left transition-colors ${
+                className={`w-full flex items-center gap-x-3 px-3 py-2 text-start transition-colors ${
                   isCurrent
                     ? 'bg-purple-500/15 text-purple-600'
                     : theme.app.dropdown_item_hover

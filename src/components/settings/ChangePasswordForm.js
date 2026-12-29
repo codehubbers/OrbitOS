@@ -52,7 +52,7 @@ function PasswordField({ id, label, value, onChange, error, autoComplete }) {
           maxLength={PASSWORD_MAX}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full rounded-lg border px-3 py-2 pr-10 outline-none ${p.input} ${
+          className={`w-full rounded-lg border px-3 py-2 pe-10 outline-none ${p.input} ${
             error ? '!border-red-500' : ''
           }`}
         />
@@ -61,7 +61,7 @@ function PasswordField({ id, label, value, onChange, error, autoComplete }) {
           onClick={() => setVisible((v) => !v)}
           aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className={`absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 ${p.muted} ${p.focus}`}
+          className={`absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 ${p.muted} ${p.focus}`}
         >
           {visible ? (
             <EyeSlashIcon className="h-4 w-4" aria-hidden="true" />

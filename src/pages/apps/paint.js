@@ -604,9 +604,9 @@ export default function Paint() {
                   <button
                     type="button"
                     onClick={() => openImage(entry)}
-                    className={`w-full text-left px-2 py-1 rounded ${app.dropdown_item_hover || ''}`}
+                    className={`w-full text-start px-2 py-1 rounded ${app.dropdown_item_hover || ''}`}
                   >
-                    {entry.name}
+                    <span dir="auto">{entry.name}</span>
                   </button>
                 </li>
               ))}
