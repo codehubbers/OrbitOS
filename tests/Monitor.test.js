@@ -147,7 +147,7 @@ describe('Monitor', () => {
     await waitFor(() => {
       expect(screen.getByText('3.0 KB')).toBeInTheDocument();
     });
-    expect(screen.getByText('2 files')).toBeInTheDocument();
+    expect(screen.getByText('2 workspace files')).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledWith(
       '/api/files?meta=1',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
@@ -160,7 +160,7 @@ describe('Monitor', () => {
     await waitFor(() => {
       expect(screen.getByText('512 B')).toBeInTheDocument();
     });
-    expect(screen.getByText('1 file')).toBeInTheDocument();
+    expect(screen.getByText('1 workspace file')).toBeInTheDocument();
   });
 
   it('totals stored decoded GridFS size and aggregated legacy inline size from /api/files?meta=1', async () => {
@@ -185,7 +185,7 @@ describe('Monitor', () => {
     await waitFor(() => {
       expect(screen.getByText('4.0 KB')).toBeInTheDocument();
     });
-    expect(screen.getByText('2 files')).toBeInTheDocument();
+    expect(screen.getByText('2 workspace files')).toBeInTheDocument();
   });
 
   it('shows sign-in message when /api/files?meta=1 returns 401', async () => {
