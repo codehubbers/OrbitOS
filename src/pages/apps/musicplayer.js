@@ -7,6 +7,8 @@ import {
   MAX_AUDIO_UPLOAD_BYTES,
 } from '@/context/MusicContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
+import { formatMegabytes, maxUploadBytesFor } from '@/lib/uploadLimits';
 
 const formatTime = (seconds) => {
   if (!seconds || Number.isNaN(seconds)) return '0:00';
@@ -93,6 +95,9 @@ function Visualiser({ isPlaying, getAnalyser }) {
  */
 function LibraryPanel({ theme }) {
   const { addTrack, playlist } = useMusic();
+  const { user } = useAuth();
+  // The user's own limit, never above the player's; the server checks again.
+  const maxBytes = Math.min(maxUploadBytesFor(user), MAX_AUDIO_UPLOAD_BYTES);
   const [files, setFiles] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -127,7 +132,7 @@ function LibraryPanel({ theme }) {
     });
   };
 
-  const handleUpload = (event) => {
+  const handleUpload = async (event) => {
     const file = event.target.files[0];
     event.target.value = '';
     if (!file) return;
@@ -135,42 +140,48 @@ function LibraryPanel({ theme }) {
       setError('Please choose an audio file (mp3, wav, ogg, m4a, flac…).');
       return;
     }
-    if (file.size > MAX_AUDIO_UPLOAD_BYTES) {
+    if (file.size > maxBytes) {
       setError(
-        `"${file.name}" is too large. The maximum upload size is ${
-          MAX_AUDIO_UPLOAD_BYTES / (1024 * 1024)
-        } MB.`,
+        `"${file.name}" is too large. The maximum upload size is ${formatMegabytes(
+          maxBytes,
+        )}.`,
       );
       return;
     }
     setError(null);
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const res = await fetch('/api/files', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: file.name,
-            content: e.target.result,
-            mimeType: file.type || 'audio/mpeg',
-          }),
-        });
-        if (!res.ok) {
-          throw new Error(
-            res.status === 413
-              ? 'Upload failed: the file is too large.'
-              : 'Upload failed',
-          );
-        }
-        const data = await res.json();
-        addFileTrack(data.file);
-        scanFiles();
-      } catch (err) {
-        setError(err.message);
+    // Sent as multipart/form-data: the server streams it into GridFS (#128),
+    // without the base64 overhead of a data URL inside JSON.
+    // Some systems give no type for .flac or .m4a: keep the old audio/mpeg
+    // fallback, or the part would go out as application/octet-stream and be
+    // refused. Wrapping in a File does not copy the bytes.
+    const typed = file.type
+      ? file
+      : new File([file], file.name, { type: 'audio/mpeg' });
+    const form = new FormData();
+    form.append('file', typed, file.name);
+    try {
+      const res = await fetch('/api/files/upload', {
+        method: 'POST',
+        body: form,
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(
+          res.status === 413
+            ? `Upload failed: the file is too large${
+                body.maxBytes
+                  ? ` (limit ${formatMegabytes(body.maxBytes)})`
+                  : ''
+              }.`
+            : 'Upload failed',
+        );
       }
-    };
-    reader.readAsDataURL(file);
+      const data = await res.json();
+      addFileTrack(data.file);
+      scanFiles();
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
