@@ -522,9 +522,13 @@ export default function Terminal() {
 
             {line.type === 'output' && (
               <pre className="whitespace-pre-wrap">
-                {colorize(line.content, theme.id).map(([text, color]) => (
-                  <span className={color}>{text}</span>
-                ))}
+                {colorize(line.content, theme.id).map(
+                  ([text, color], index) => (
+                    <span key={index} className={color}>
+                      {text}
+                    </span>
+                  ),
+                )}
               </pre>
             )}
 
