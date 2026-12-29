@@ -91,6 +91,60 @@ class ThemeRegistry {
         }
       }
 
+      @keyframes slideInFromLeft {
+        from {
+          transform: translateX(-100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideOutToLeft {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(-100%);
+          opacity: 0;
+        }
+      }
+
+      .orbitos-toast-enter {
+        animation: slideInFromRight 0.5s ease-out;
+      }
+
+      .orbitos-toast-exit {
+        animation: slideOutToRight 0.3s ease-in;
+      }
+
+      [dir='rtl'] .orbitos-toast-enter {
+        animation: slideInFromLeft 0.5s ease-out;
+      }
+
+      [dir='rtl'] .orbitos-toast-exit {
+        animation: slideOutToLeft 0.3s ease-in;
+      }
+
+      .orbitos-toast-progress {
+        background: linear-gradient(
+          90deg,
+          rgba(59, 130, 246, 0.5) var(--toast-progress, 0%),
+          transparent var(--toast-progress, 0%)
+        );
+      }
+
+      [dir='rtl'] .orbitos-toast-progress {
+        background: linear-gradient(
+          270deg,
+          rgba(59, 130, 246, 0.5) var(--toast-progress, 0%),
+          transparent var(--toast-progress, 0%)
+        );
+      }
+
       @keyframes shrinkProgress {
         from {
           width: 100%;

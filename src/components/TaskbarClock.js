@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/context/I18nContext';
@@ -194,10 +195,13 @@ export default function TaskbarClock() {
           <button
             type="button"
             onClick={() => setViewMonth(addMonths(viewMonth, -1))}
-            className={`w-8 h-8 rounded ${hover} ${focusRing}`}
+            className={`w-8 h-8 rounded flex items-center justify-center ${hover} ${focusRing}`}
             aria-label={t('calendar.previousMonth')}
           >
-            <span aria-hidden="true">‹</span>
+            <ChevronLeftIcon
+              className="h-4 w-4 rtl:rotate-180"
+              aria-hidden="true"
+            />
           </button>
           <button
             type="button"
@@ -210,10 +214,13 @@ export default function TaskbarClock() {
           <button
             type="button"
             onClick={() => setViewMonth(addMonths(viewMonth, 1))}
-            className={`w-8 h-8 rounded ${hover} ${focusRing}`}
+            className={`w-8 h-8 rounded flex items-center justify-center ${hover} ${focusRing}`}
             aria-label={t('calendar.nextMonth')}
           >
-            <span aria-hidden="true">›</span>
+            <ChevronRightIcon
+              className="h-4 w-4 rtl:rotate-180"
+              aria-hidden="true"
+            />
           </button>
         </div>
         <table className="border-separate" style={{ borderSpacing: 4 }}>
@@ -278,7 +285,7 @@ export default function TaskbarClock() {
         aria-expanded={open}
         whileHover={{ scale: 1.05 }}
       >
-        <div className="text-right">
+        <div className="text-end">
           <div>{time || ''}</div>
           <div className="text-xs opacity-80">{date || ''}</div>
         </div>
@@ -289,7 +296,7 @@ export default function TaskbarClock() {
           role="dialog"
           aria-label={t('calendar.title')}
           data-testid="clock-calendar"
-          className="absolute bottom-16 right-0 space-y-2"
+          className="absolute bottom-16 end-0 space-y-2"
         >
           <motion.div
             initial={{ opacity: 0, y: 10 }}
