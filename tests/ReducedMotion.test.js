@@ -38,8 +38,11 @@ jest.mock('@/system/services/NotificationRegistry', () => ({
 jest.mock('@/context/CollaborationContext', () => ({
   CollaborationProvider: ({ children }) => children,
 }));
+let mockReduceMotion = false;
+
 jest.mock('@/context/SettingsContext', () => ({
   SettingsProvider: ({ children }) => children,
+  useSettings: () => ({ reduceMotion: mockReduceMotion }),
 }));
 jest.mock('@/context/DriveContext', () => ({
   DriveProvider: ({ children }) => children,
@@ -53,13 +56,28 @@ jest.mock('@/context/ContextMenuContext', () => ({
 jest.mock('@/components/PwaManager', () => () => null);
 
 describe('App reduced motion', () => {
-  it('wraps the application in MotionConfig reducedMotion="user"', () => {
+  beforeEach(() => {
+    mockMotionConfig.mockClear();
+    mockReduceMotion = false;
+  });
+
+  it('wraps the application in MotionConfig reducedMotion="user" by default', () => {
     const DummyPage = () => <div>Desktop Content</div>;
     render(<MyApp Component={DummyPage} pageProps={{}} />);
 
     expect(screen.getByText('Desktop Content')).toBeInTheDocument();
     expect(mockMotionConfig).toHaveBeenCalledWith(
       expect.objectContaining({ reducedMotion: 'user' }),
+    );
+  });
+
+  it('sets MotionConfig reducedMotion="always" when Reduce Motion is enabled', () => {
+    mockReduceMotion = true;
+    const DummyPage = () => <div>Desktop Content</div>;
+    render(<MyApp Component={DummyPage} pageProps={{}} />);
+
+    expect(mockMotionConfig).toHaveBeenCalledWith(
+      expect.objectContaining({ reducedMotion: 'always' }),
     );
   });
 });

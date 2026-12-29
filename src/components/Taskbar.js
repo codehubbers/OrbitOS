@@ -387,7 +387,7 @@ export default function Taskbar({ onAvatarEdit }) {
             onMouseEnter={() => setShowUserTooltip(true)}
             onMouseLeave={() => setShowUserTooltip(false)}
             onClick={() => setShowUserProfile(true)}
-            className={`flex items-center space-x-2 px-2 sm:px-3 py-2 rounded-lg text-white hover:bg-white/10 transition-colors ${focusRing}`}
+            className={`flex items-center gap-x-2 px-2 sm:px-3 py-2 rounded-lg text-white hover:bg-white/10 transition-colors ${focusRing}`}
             whileHover={{ scale: 1.05 }}
             title={t('taskbar.signedInAs', {
               name: user?.displayName || user?.username,
