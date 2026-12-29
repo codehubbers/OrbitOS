@@ -179,7 +179,7 @@ File operations are demonstrations only.`;
   [
     'theme',
     {
-      description: 'Launch an application',
+      description: 'Change OrbitOS theme',
       execute: (args, user, cwd, history, theme, switchTheme) => {
         if (!args[0]) return `Current theme: ${theme}`;
 
