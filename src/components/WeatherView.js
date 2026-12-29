@@ -31,6 +31,11 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
     ? getWeatherCondition(current.weather_code, current.is_day === 1)
     : null;
   const conditionLabel = condition ? t(condition.labelKey) : '';
+  const locationName =
+    location?.name === 'weather.currentLocation' ||
+    location?.name === 'weather.savedLocation'
+      ? t(location.name)
+      : location?.name || t('apps.weather');
   const forecastDays = forecast?.daily
     ? forecast.daily.time.slice(1, 6).map((date, index) => ({
         date,
@@ -47,7 +52,7 @@ export default function WeatherView({ weather, compact = false, onOpen }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className={`${compact ? 'text-base' : 'text-xl'} font-semibold`}>
-            {location?.name || t('apps.weather')}
+            {locationName}
           </h2>
           {location?.country && (
             <p

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
 
+const CURRENT_LOCATION_MARKER = 'weather.currentLocation';
+const SAVED_LOCATION_MARKER = 'weather.savedLocation';
+
 export default function useWeather() {
   const { user, isLoading: authLoading, refreshUser } = useAuth();
   const { t } = useI18n();
@@ -83,8 +86,8 @@ export default function useWeather() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const nextLocation = {
-          name: t('weather.currentLocation'),
-          city: t('weather.currentLocation'),
+          name: CURRENT_LOCATION_MARKER,
+          city: CURRENT_LOCATION_MARKER,
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
@@ -114,7 +117,7 @@ export default function useWeather() {
       typeof savedWeather?.longitude === 'number'
     ) {
       loadWeather({
-        name: savedWeather.city || t('weather.savedLocation'),
+        name: savedWeather.city || SAVED_LOCATION_MARKER,
         latitude: savedWeather.latitude,
         longitude: savedWeather.longitude,
       });

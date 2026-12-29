@@ -239,4 +239,34 @@ describe('Weather app', () => {
       screen.getByRole('heading', { name: '5-Tage-Vorhersage' }),
     ).toBeInTheDocument();
   });
+
+  it('stores a translation marker for current location and re-translates on locale change', async () => {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: jest.fn((success) =>
+          success({ coords: { latitude: 52.52, longitude: 13.405 } }),
+        ),
+      },
+    });
+
+    const { rerender } = render(<Weather />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Current location' }),
+    ).toBeInTheDocument();
+
+    const [, options] = global.fetch.mock.calls.find(
+      ([url]) => url === '/api/users/preferences',
+    );
+    expect(JSON.parse(options.body).preferences.weather.city).toBe(
+      'weather.currentLocation',
+    );
+
+    mockLocale = 'de';
+    rerender(<Weather />);
+    expect(
+      screen.getByRole('heading', { name: 'Aktueller Standort' }),
+    ).toBeInTheDocument();
+  });
 });
