@@ -64,21 +64,30 @@ jest.mock('@/context/AuthContext', () => ({
 }));
 
 jest.mock('@/context/AppContext', () => ({
-  useApp: () => ({ state: { activeApp: 'calculator', openApps: [] } }),
+  useApp: () => ({
+    state: { activeApp: 'calculator', openApps: [] },
+    dispatch: jest.fn(),
+  }),
 }));
 
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     theme: {
       id: 'dark',
+      startMenu: 'bg-gray-900',
+      text: {
+        startMenu: 'text-white',
+      },
       app: {
         bg: 'bg-black',
         text: 'text-white',
         text_subtle: 'text-gray-400',
+        button_subtle_hover: 'hover:bg-gray-800',
         input: 'border-gray-600',
         button: 'bg-blue-600 text-white',
         toolbar: 'bg-gray-900',
         toolbarButton: 'hover:bg-gray-700',
+        toolbar_button_active: 'bg-blue-600 text-white',
       },
       window: {
         header: '',
@@ -113,6 +122,8 @@ import Terminal from '@/pages/apps/terminal';
 import TextEditor from '@/pages/apps/texteditor';
 import Calculator from '@/pages/apps/calculator';
 import UserProfileTooltip from '@/components/UserProfileTooltip';
+import TaskbarClock from '@/components/TaskbarClock';
+import Calendar from '@/pages/apps/calendar';
 import { Toggle } from '@/components/settings/SettingsUI';
 import {
   NotificationProvider,
@@ -274,6 +285,48 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
       .getByRole('switch', { name: 'Wi-Fi' })
       .querySelector('span');
     expect(knobOn.className).toContain('rtl:-translate-x-6');
+  });
+
+  it('uses SVG chevron icons with rtl:rotate-180 instead of Bidi-mirrored glyphs in Calendar and TaskbarClock', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ events: [] }),
+    }));
+
+    try {
+      await act(async () => {
+        render(
+          <div dir="rtl">
+            <I18nProvider>
+              <Calendar />
+              <TaskbarClock />
+            </I18nProvider>
+          </div>,
+        );
+      });
+
+      fireEvent.click(screen.getByTestId('clock'));
+
+      const prevButtons = screen.getAllByRole('button', {
+        name: 'Previous month',
+      });
+      const nextButtons = screen.getAllByRole('button', {
+        name: 'Next month',
+      });
+      expect(prevButtons).toHaveLength(2);
+      expect(nextButtons).toHaveLength(2);
+
+      for (const btn of [...prevButtons, ...nextButtons]) {
+        const icon = btn.querySelector('svg');
+        expect(icon).not.toBeNull();
+        expect(icon.getAttribute('class')).toContain('rtl:rotate-180');
+        expect(btn.textContent).not.toMatch(/[‹›]/);
+      }
+    } finally {
+      global.fetch = originalFetch;
+    }
   });
 
   it('uses logical inline-end positioning and RTL-aware animations for toast notifications', () => {

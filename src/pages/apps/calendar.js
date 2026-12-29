@@ -4,6 +4,7 @@
 // scheduled by useEventReminders (mounted from the Desktop), which this app
 // pokes after every change.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/context/I18nContext';
 import { notifyEventsChanged } from '@/hooks/useEventReminders';
@@ -852,21 +853,23 @@ export default function Calendar() {
           type="button"
           onClick={() => step(-1)}
           aria-label={t(stepLabel[0])}
-          className={toolbarButton}
+          className={`${toolbarButton} inline-flex items-center justify-center`}
         >
-          <span aria-hidden="true" className="inline-block rtl:rotate-180">
-            ‹
-          </span>
+          <ChevronLeftIcon
+            className="my-0.5 h-4 w-4 rtl:rotate-180"
+            aria-hidden="true"
+          />
         </button>
         <button
           type="button"
           onClick={() => step(1)}
           aria-label={t(stepLabel[1])}
-          className={toolbarButton}
+          className={`${toolbarButton} inline-flex items-center justify-center`}
         >
-          <span aria-hidden="true" className="inline-block rtl:rotate-180">
-            ›
-          </span>
+          <ChevronRightIcon
+            className="my-0.5 h-4 w-4 rtl:rotate-180"
+            aria-hidden="true"
+          />
         </button>
         <h2
           className="flex-1 truncate text-base font-semibold"
