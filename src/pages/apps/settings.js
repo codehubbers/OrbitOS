@@ -108,7 +108,7 @@ function HomePage({ go }) {
         <button
           type="button"
           onClick={() => go('accounts')}
-          className={`ml-auto hidden shrink-0 rounded-lg px-4 py-2 text-sm font-medium sm:block ${p.secondary} ${p.focus}`}
+          className={`ms-auto hidden shrink-0 rounded-lg px-4 py-2 text-sm font-medium sm:block ${p.secondary} ${p.focus}`}
         >
           Manage account
         </button>
@@ -125,7 +125,7 @@ function HomePage({ go }) {
               key={id}
               type="button"
               onClick={() => go(to, id)}
-              className={`group flex items-center gap-3 rounded-xl p-4 text-left transition-colors ${p.card} ${p.cardHover} ${p.focus}`}
+              className={`group flex items-center gap-3 rounded-xl p-4 text-start transition-colors ${p.card} ${p.cardHover} ${p.focus}`}
             >
               {id === 'wallpaper' && wallpaper ? (
                 <img
@@ -229,7 +229,7 @@ function PersonalizationPage({ highlight }) {
                 role="radio"
                 aria-checked={active}
                 onClick={() => switchTheme(t.id)}
-                className={`rounded-xl p-2 text-left transition ${p.card} ${p.cardHover} ${
+                className={`rounded-xl p-2 text-start transition ${p.card} ${p.cardHover} ${
                   active ? p.selected : ''
                 } ${p.focus}`}
               >
@@ -285,7 +285,7 @@ function PersonalizationPage({ highlight }) {
               >
                 <img src={imgSrc} alt="" className="h-20 w-full object-cover" />
                 {active && (
-                  <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-violet-600 shadow">
+                  <span className="absolute end-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-violet-600 shadow">
                     <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 )}
@@ -311,7 +311,7 @@ function AccountsPage({ highlight }) {
   return (
     <>
       <div
-        className={`mb-6 flex flex-col items-center gap-4 rounded-2xl p-6 text-center sm:flex-row sm:text-left ${p.card}`}
+        className={`mb-6 flex flex-col items-center gap-4 rounded-2xl p-6 text-center sm:flex-row sm:text-start ${p.card}`}
       >
         <Avatar user={user} size="lg" />
         <div className="min-w-0">
@@ -345,7 +345,7 @@ function AccountsPage({ highlight }) {
             aria-expanded={passwordOpen}
             aria-controls="password-panel"
             onClick={() => setPasswordOpen((open) => !open)}
-            className={`flex w-full items-center gap-4 px-4 py-3.5 text-left ${p.cardHover} ${p.focus}`}
+            className={`flex w-full items-center gap-4 px-4 py-3.5 text-start ${p.cardHover} ${p.focus}`}
           >
             <span
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${p.iconWrap}`}
@@ -366,7 +366,7 @@ function AccountsPage({ highlight }) {
             />
           </button>
           {passwordOpen && (
-            <div id="password-panel" className="px-4 pb-5 pt-1 sm:pl-[4.25rem]">
+            <div id="password-panel" className="px-4 pb-5 pt-1 sm:ps-[4.25rem]">
               <ChangePasswordForm />
             </div>
           )}
@@ -766,7 +766,7 @@ export default function SettingsApp() {
   const searchBox = (
     <div className="relative">
       <MagnifyingGlassIcon
-        className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${p.muted}`}
+        className={`pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 ${p.muted}`}
         aria-hidden="true"
       />
       <input
@@ -776,14 +776,14 @@ export default function SettingsApp() {
         placeholder="Find a setting"
         aria-label="Find a setting"
         autoFocus={compact && searchOpen}
-        className={`settings-search w-full rounded-lg border py-2 pl-9 pr-8 text-sm outline-none ${p.input}`}
+        className={`settings-search w-full rounded-lg border py-2 ps-9 pe-8 text-sm outline-none ${p.input}`}
       />
       {query && (
         <button
           type="button"
           onClick={() => setQuery('')}
           aria-label="Clear search"
-          className={`absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 ${p.muted} ${p.focus}`}
+          className={`absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 ${p.muted} ${p.focus}`}
         >
           <XMarkIcon className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -804,7 +804,7 @@ export default function SettingsApp() {
           type="button"
           onClick={() => go('accounts')}
           title={compact ? 'Your account' : undefined}
-          className={`mb-3 flex items-center gap-3 rounded-xl p-2 text-left ${p.cardHover} ${p.focus}`}
+          className={`mb-3 flex items-center gap-3 rounded-xl p-2 text-start ${p.cardHover} ${p.focus}`}
         >
           <Avatar user={user} size={compact ? 'sm' : 'md'} />
           {!compact && (
@@ -849,7 +849,7 @@ export default function SettingsApp() {
               {current && (
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full ${p.navBar}`}
+                  className={`absolute start-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full ${p.navBar}`}
                 />
               )}
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />

@@ -89,7 +89,7 @@ export default function GamesApp() {
                 key={game.id}
                 type="button"
                 onClick={() => setView(game.id)}
-                className="flex items-center gap-4 p-4 rounded-xl bg-indigo-900/50 hover:bg-indigo-800/60 border border-indigo-700/50 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                className="flex items-center gap-4 p-4 rounded-xl bg-indigo-900/50 hover:bg-indigo-800/60 border border-indigo-700/50 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
               >
                 <span className="text-3xl" aria-hidden>
                   {game.art}

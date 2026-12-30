@@ -525,16 +525,35 @@ export default function Calculator() {
           className={`${calculatorTheme.display} flex min-h-[88px] shrink-0 flex-col justify-between rounded-2xl p-3 shadow-xl`}
         >
           <div
-            className={`${calculatorTheme.displaySubtext} min-h-5 truncate text-right text-xs`}
+            className={`${calculatorTheme.displaySubtext} min-h-5 truncate text-xs ${
+              isResultDisplayed
+                ? lastExpression
+                  ? 'text-right'
+                  : 'text-end'
+                : expression
+                  ? 'text-right'
+                  : 'text-end'
+            }`}
           >
-            {isResultDisplayed
-              ? lastExpression
-                ? `${formatExpression(lastExpression)} =`
-                : t('calculator.result')
-              : formatExpression(expression) || t('calculator.ready')}
+            {isResultDisplayed ? (
+              lastExpression ? (
+                <span dir="ltr" className="inline-block">
+                  {`${formatExpression(lastExpression)} =`}
+                </span>
+              ) : (
+                t('calculator.result')
+              )
+            ) : expression ? (
+              <span dir="ltr" className="inline-block">
+                {formatExpression(expression)}
+              </span>
+            ) : (
+              t('calculator.ready')
+            )}
           </div>
 
           <div
+            dir="ltr"
             aria-live="polite"
             aria-atomic="true"
             className={`${calculatorTheme.displayText} break-all text-right font-mono text-3xl font-light tracking-tight sm:text-4xl`}
@@ -545,7 +564,7 @@ export default function Calculator() {
           {error && (
             <p
               role="alert"
-              className="mt-1 text-right text-xs font-medium text-red-500"
+              className="mt-1 text-end text-xs font-medium text-red-500"
             >
               {error}
             </p>
@@ -553,7 +572,7 @@ export default function Calculator() {
         </div>
 
         {/* Memory buttons */}
-        <div className="grid shrink-0 grid-cols-4 gap-1.5">
+        <div dir="ltr" className="grid shrink-0 grid-cols-4 gap-1.5">
           {MEMORY_ACTIONS.map((action) => (
             <motion.button
               key={action}
@@ -578,7 +597,10 @@ export default function Calculator() {
         </div>
 
         {/* Calculator keypad */}
-        <div className="grid min-h-0 flex-1 grid-cols-4 grid-rows-5 gap-1.5">
+        <div
+          dir="ltr"
+          className="grid min-h-0 flex-1 grid-cols-4 grid-rows-5 gap-1.5"
+        >
           {keypadButtons.map((button) => (
             <motion.button
               key={button.id}
@@ -642,7 +664,7 @@ export default function Calculator() {
               </button>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pe-0.5">
               {history.length === 0 ? (
                 <p
                   className={`${calculatorTheme.historyMuted} m-auto px-2 text-center text-xs leading-5`}
@@ -655,18 +677,20 @@ export default function Calculator() {
                     key={`${entry.timestamp}-${index}`}
                     type="button"
                     onClick={() => restoreHistoryEntry(entry)}
-                    className={`${calculatorTheme.historyItem} group w-full rounded-xl p-2 text-left transition-colors`}
+                    className={`${calculatorTheme.historyItem} group w-full rounded-xl p-2 text-start transition-colors`}
                     title={t('calculator.restoreEntry', {
                       expression: entry.expression,
                     })}
                   >
                     <span
+                      dir="ltr"
                       className={`${calculatorTheme.historyMuted} ${calculatorTheme.historyItemHoverText} block truncate text-[10px]`}
                     >
                       {formatExpression(entry.expression)}
                     </span>
 
                     <span
+                      dir="ltr"
                       className={`${calculatorTheme.historyResult} ${calculatorTheme.historyItemHoverText} mt-1 block truncate text-right text-sm font-semibold`}
                     >
                       {entry.result}

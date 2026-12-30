@@ -124,7 +124,7 @@ export default function ContextMenu({ x, y, label, items, onClose }) {
             type="button"
             role="menuitem"
             disabled={item.disabled}
-            className={`w-full text-left px-4 py-2 text-sm flex items-center gap-3 focus:outline-none ${theme.app.text} ${
+            className={`w-full text-start px-4 py-2 text-sm flex items-center gap-3 focus:outline-none ${theme.app.text} ${
               item.disabled
                 ? 'opacity-50 cursor-not-allowed'
                 : `${theme.app.dropdown_item_hover} ${theme.app.dropdown_item_focus ?? ''}`
@@ -143,7 +143,10 @@ export default function ContextMenu({ x, y, label, items, onClose }) {
             )}
             <span className="flex-1">{item.label}</span>
             {item.shortcut && (
-              <span className={`text-xs ml-4 ${theme.app.text_subtle}`}>
+              <span
+                dir="ltr"
+                className={`text-xs ms-4 ${theme.app.text_subtle}`}
+              >
                 {item.shortcut}
               </span>
             )}

@@ -116,7 +116,7 @@ describe('RegisterForm translation', () => {
     ).toBeInTheDocument();
   });
 
-  it.each(['en', 'es', 'de', 'zh-CN', 'zh-HK'])(
+  it.each(['en', 'es', 'de', 'ja', 'zh-CN', 'zh-HK'])(
     'renders both legal links inside the sentence in %s',
     (locale) => {
       mockLocale = locale;

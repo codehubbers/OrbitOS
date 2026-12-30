@@ -16,12 +16,12 @@ const CollaborationToolbar = ({
     <div
       className={`flex items-center justify-between p-2 border-b ${theme.app.toolbar}`}
     >
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center gap-x-2">
         <span className="text-sm">Collaborators:</span>
         {Object.values(presence).map((user) => (
           <div
             key={user.userId}
-            className="flex items-center space-x-1 px-2 py-1 rounded-full bg-blue-100 text-blue-800"
+            className="flex items-center gap-x-1 px-2 py-1 rounded-full bg-blue-100 text-blue-800"
             title={`Active: ${new Date(user.timestamp).toLocaleTimeString()}`}
           >
             <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
@@ -30,7 +30,7 @@ const CollaborationToolbar = ({
         ))}
       </div>
 
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center gap-x-2">
         <button
           onClick={() => setShowShareDialog(true)}
           className={`px-3 py-1 rounded ${theme.app.button}`}
@@ -41,7 +41,7 @@ const CollaborationToolbar = ({
 
       {/* Share Dialog */}
       {showShareDialog && (
-        <div className="absolute top-12 right-2 bg-white border rounded-lg shadow-lg p-4 z-50">
+        <div className="absolute top-12 end-2 bg-white border rounded-lg shadow-lg p-4 z-50">
           <h3 className="font-semibold mb-2">Share Document</h3>
           <input
             type="email"
@@ -59,7 +59,7 @@ const CollaborationToolbar = ({
             <option value="comment">Can comment</option>
             <option value="edit">Can edit</option>
           </select>
-          <div className="flex space-x-2">
+          <div className="flex gap-x-2">
             <button
               onClick={() => {
                 onShare(shareEmail, sharePermission);

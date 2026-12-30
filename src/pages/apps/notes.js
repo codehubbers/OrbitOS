@@ -124,7 +124,8 @@ const Notes = ({
   const [showDocumentPicker, setShowDocumentPicker] = useState(false);
   const [pickerAction, setPickerAction] = useState(null);
   const [findReplaceMode, setFindReplaceMode] = useState('find');
-  const [currentSearchIndex, setCurrentSearchIndex] = useState(0); // Added missing state
+  // -1 means no match is selected yet, so the first Find Next picks match 0.
+  const [currentSearchIndex, setCurrentSearchIndex] = useState(-1);
 
   // Add this function to load files
   const loadAvailableFiles = async () => {
@@ -904,7 +905,10 @@ const Notes = ({
             type="text"
             placeholder="Find"
             value={findText}
-            onChange={(e) => setFindText(e.target.value)}
+            onChange={(e) => {
+              setFindText(e.target.value);
+              setCurrentSearchIndex(-1);
+            }}
             className={`px-2 py-1 border rounded-md w-48 ${theme.app.input}`}
           />
           <button
@@ -940,7 +944,7 @@ const Notes = ({
           <button
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setShowFindReplace(false)}
-            className={`ml-auto p-1 rounded ${theme.app.button_subtle_hover}`}
+            className={`ms-auto p-1 rounded ${theme.app.button_subtle_hover}`}
           >
             <XMarkIcon className="w-4 h-4" />
           </button>
@@ -978,7 +982,7 @@ const Notes = ({
           ))}
 
         <div
-          className={`absolute bottom-4 right-5 z-10 text-xs font-mono px-3 py-1 rounded-full shadow-lg opacity-80 pointer-events-none ${theme.app.badge}`}
+          className={`absolute bottom-4 end-5 z-10 text-xs font-mono px-3 py-1 rounded-full shadow-lg opacity-80 pointer-events-none ${theme.app.badge}`}
         >
           {wordCount} {wordCount === 1 ? 'word' : 'words'}
         </div>
@@ -1048,7 +1052,7 @@ const Notes = ({
                     handleOpenLocal();
                     setShowDocumentPicker(false);
                   }}
-                  className={`w-full p-3 text-left rounded-lg border-2 ${theme.app.button_subtle_hover} ${theme.app.border} mb-2`}
+                  className={`w-full p-3 text-start rounded-lg border-2 ${theme.app.button_subtle_hover} ${theme.app.border} mb-2`}
                 >
                   <div className="font-semibold">Open Local File</div>
                   <div className="text-sm opacity-75">
@@ -1068,7 +1072,7 @@ const Notes = ({
                       setShowOpenModal(true);
                       setShowDocumentPicker(false);
                     }}
-                    className={`w-full p-3 text-left rounded-lg border-2 ${theme.app.button_subtle_hover} ${theme.app.border} mb-2`}
+                    className={`w-full p-3 text-start rounded-lg border-2 ${theme.app.button_subtle_hover} ${theme.app.border} mb-2`}
                   >
                     <div className="font-semibold">Open from Google Drive</div>
                     <div className="text-sm opacity-75">
@@ -1111,9 +1115,11 @@ const Notes = ({
                             JSON.stringify(currentNote),
                           );
                         }}
-                        className={`w-full p-3 text-left rounded ${theme.app.button_subtle_hover} mb-1`}
+                        className={`w-full p-3 text-start rounded ${theme.app.button_subtle_hover} mb-1`}
                       >
-                        <div className="font-medium truncate">{file.name}</div>
+                        <div dir="auto" className="font-medium truncate">
+                          {file.name}
+                        </div>
                         <div className="text-xs opacity-75">
                           {new Date(file.lastModified).toLocaleDateString()} •
                           {file.content
@@ -1139,7 +1145,7 @@ const Notes = ({
                   handleNew();
                   setShowDocumentPicker(false);
                 }}
-                className={`w-full p-3 text-left rounded-lg border-2 border-dashed ${theme.app.button_subtle_hover} ${theme.app.border}`}
+                className={`w-full p-3 text-start rounded-lg border-2 border-dashed ${theme.app.button_subtle_hover} ${theme.app.border}`}
               >
                 <div className="font-semibold">+ Create New File</div>
                 <div className="text-sm opacity-75">
