@@ -3,6 +3,7 @@ import registerHandler from '@/pages/api/auth/register';
 import filesHandler from '@/pages/api/files/index';
 import fileHandler from '@/pages/api/files/[id]';
 import File from '@/models/File';
+import { storedBytes } from '@/lib/uploadLimits';
 import { createClient, startApiServer } from './helpers/apiServer';
 
 let api;
@@ -149,7 +150,7 @@ describe('?meta=1 (#236)', () => {
         _id: expect.any(String),
         name: 'song.mp3',
         mimeType: 'audio/mpeg',
-        size: Buffer.byteLength(song, 'utf8'),
+        size: storedBytes(song),
         lastModified: expect.any(String),
         owner: { _id: expect.any(String), username: 'alice' },
       }),

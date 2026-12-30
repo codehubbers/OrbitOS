@@ -3,6 +3,13 @@ import { verifyToken } from '../../../lib/auth';
 import { isAuthError } from '../../../lib/authErrors';
 import { OBJECT_ID } from '../../../middleware/withValidation';
 import File from '../../../models/File'; // You'll need to create this model
+import {
+  UPLOADS_OFF,
+  formatMegabytes,
+  maxUploadBytesFor,
+  storedBytes,
+} from '../../../lib/uploadLimits';
+import { deleteStoredBytes } from '../../../lib/gridfs';
 
 // Audio is uploaded as a base64 data URL; an 8 MB file is ~10.7 MB encoded.
 // Stays below MongoDB's 16 MB document limit.
@@ -22,9 +29,9 @@ export const SEARCH_LIMIT = 20;
 export const escapeRegex = (text) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Returns the UTF-8 byte length of stored file content. */
+/** Returns the decoded byte size of stored file content. */
 export function getContentByteSize(content) {
-  return typeof content === 'string' ? Buffer.byteLength(content, 'utf8') : 0;
+  return typeof content === 'string' ? storedBytes(content) : 0;
 }
 
 export default async function handler(req, res) {
@@ -129,10 +136,25 @@ export default async function handler(req, res) {
       if (typeof name !== 'string' && !id) {
         return res.status(400).json({ error: 'File name is required' });
       }
+      // The same per-user limit as POST /api/files/upload (#128), or a lower
+      // permissions.maxFileSize could be bypassed by saving through JSON.
+      const maxBytes = maxUploadBytesFor(user);
+      if (maxBytes === 0 && typeof content === 'string') {
+        return res.status(403).json({ error: UPLOADS_OFF, maxBytes });
+      }
+      if (typeof content === 'string' && storedBytes(content) > maxBytes) {
+        return res.status(413).json({
+          error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
+          maxBytes,
+        });
+      }
 
       if (id) {
-        // Update existing file
-        const file = await File.findOneAndUpdate(
+        // Update existing file. Saved content replaces bytes kept in GridFS
+        // (#128): the document stops pointing at them, or GET would keep
+        // streaming the old file (Paint saving over an uploaded PNG).
+        const replacesContent = typeof content === 'string';
+        const previous = await File.findOneAndUpdate(
           {
             _id: id,
             $or: [
@@ -148,27 +170,41 @@ export default async function handler(req, res) {
             ],
           },
           {
-            content,
-            lastModified: new Date(),
-            ...(content !== undefined
-              ? { size: getContentByteSize(content) }
-              : {}),
-            ...(mimeType ? { mimeType } : {}),
+            $set: {
+              content,
+              lastModified: new Date(),
+              ...(mimeType ? { mimeType } : {}),
+              ...(replacesContent ? { size: getContentByteSize(content) } : {}),
+            },
+            ...(replacesContent ? { $unset: { gridfsId: 1 } } : {}),
           },
-          { new: true },
+          // The document as it was, for the bytes to remove once the new
+          // content is saved; never before, so a failed save loses nothing.
+          { new: false },
         );
-        if (!file) {
+        if (!previous) {
           return res
             .status(404)
             .json({ error: 'File not found or no edit permission' });
         }
+        if (replacesContent && previous.gridfsId) {
+          try {
+            await deleteStoredBytes(previous.gridfsId);
+          } catch (error) {
+            // The save went through; orphaned bytes only cost space.
+            console.error('Files API: old bytes not removed:', error.message);
+          }
+        }
+        const file = await File.findById(previous._id);
         res.json({ message: 'File saved', file });
       } else {
         // Create new file
         const newFile = new File({
           name,
           content,
-          size: getContentByteSize(content),
+          ...(typeof content === 'string'
+            ? { size: getContentByteSize(content) }
+            : {}),
           owner: user._id,
           ...(mimeType ? { mimeType } : {}),
         });

@@ -10,12 +10,19 @@ import File from '@/models/File';
 import { AuthError } from '@/lib/authErrors';
 
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
+// GridFS streaming is covered against a real MongoDB in
+// tests/integration/gridfs.test.js; these files have no gridfsId.
+jest.mock('@/lib/gridfs', () => ({
+  getBucket: jest.fn(),
+  deleteStoredBytes: jest.fn(),
+}));
 jest.mock('@/lib/auth', () => ({
   verifyToken: jest.fn().mockResolvedValue({ _id: 'user-1' }),
 }));
 jest.mock('@/models/File', () => {
   const File = jest.fn();
   File.find = jest.fn();
+  File.findById = jest.fn();
   File.findOne = jest.fn();
   File.findOneAndUpdate = jest.fn();
   File.aggregate = jest.fn();
@@ -311,6 +318,7 @@ describe('POST /api/files update permission', () => {
 
   it('stores updated byte size when content changes', async () => {
     File.findOneAndUpdate.mockResolvedValueOnce({ _id: FILE_ID });
+    File.findById.mockResolvedValueOnce({ _id: FILE_ID });
     const res = createResponse();
     await filesHandler(
       {
@@ -322,7 +330,8 @@ describe('POST /api/files update permission', () => {
     );
 
     const [, update] = File.findOneAndUpdate.mock.calls[0];
-    expect(update.size).toBe(Buffer.byteLength('héllo', 'utf8'));
+    expect(update.$set.size).toBe(Buffer.byteLength('héllo', 'utf8'));
+    expect(getContentByteSize(audioDataUrl)).toBe(audioBytes.length);
     expect(getContentByteSize(undefined)).toBe(0);
     expect(res.json).toHaveBeenCalledWith({
       message: 'File saved',

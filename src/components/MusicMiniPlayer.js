@@ -24,12 +24,12 @@ export default function MusicMiniPlayer() {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex items-center space-x-1 px-2 py-1 rounded-lg bg-white/10 border border-white/20"
+      className="flex items-center gap-x-1 px-2 py-1 rounded-lg bg-white/10 border border-white/20"
       data-testid="music-mini-player"
     >
       <button
         onClick={openPlayer}
-        className="flex items-center space-x-2 max-w-40 hover:bg-white/10 rounded px-1 py-0.5"
+        className="flex items-center gap-x-2 max-w-40 hover:bg-white/10 rounded px-1 py-0.5"
         title="Open Music Player"
       >
         <span className={isPlaying ? 'animate-pulse' : ''}>🎵</span>
