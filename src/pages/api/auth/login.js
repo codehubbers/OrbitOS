@@ -59,7 +59,7 @@ async function handler(req, res) {
     // The default token lasts 7 days, which would end a "remember me" session
     // long before its 30-day cookie.
     const token = rememberMe
-      ? generateToken(user._id, maxAgeSeconds)
+      ? generateToken(user._id, maxAgeSeconds, { rememberMe: true })
       : generateToken(user._id);
 
     res.setHeader('Set-Cookie', authCookie(token, maxAgeSeconds));
