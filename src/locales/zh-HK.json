@@ -83,7 +83,10 @@
     "share": "共享",
     "delete": "刪除",
     "unshare": "取消共享",
-    "noActions": "沒有可用操作"
+    "noActions": "沒有可用操作",
+    "storageLabel": "儲存空間",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "已停用儲存空間（已用 {{used}}）"
   },
   "launcher": {
     "title": "搜尋",

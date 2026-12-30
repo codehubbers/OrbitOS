@@ -83,7 +83,10 @@
     "share": "Teilen",
     "delete": "Löschen",
     "unshare": "Freigabe aufheben",
-    "noActions": "Keine Aktionen"
+    "noActions": "Keine Aktionen",
+    "storageLabel": "Speicher",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Speicher deaktiviert ({{used}} belegt)"
   },
   "launcher": {
     "title": "Suche",

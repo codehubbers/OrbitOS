@@ -83,7 +83,10 @@
     "share": "Share",
     "delete": "Delete",
     "unshare": "Unshare",
-    "noActions": "No actions"
+    "noActions": "No actions",
+    "storageLabel": "Storage",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Storage disabled ({{used}} used)"
   },
   "launcher": {
     "title": "Search",

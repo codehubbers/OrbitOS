@@ -83,7 +83,10 @@
     "share": "Compartir",
     "delete": "Eliminar",
     "unshare": "Dejar de compartir",
-    "noActions": "Sin acciones"
+    "noActions": "Sin acciones",
+    "storageLabel": "Almacenamiento",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Almacenamiento desactivado ({{used}} en uso)"
   },
   "launcher": {
     "title": "Buscar",
