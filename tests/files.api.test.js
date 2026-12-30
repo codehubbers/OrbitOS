@@ -7,6 +7,12 @@ import File from '@/models/File';
 import { AuthError } from '@/lib/authErrors';
 
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
+// GridFS streaming is covered against a real MongoDB in
+// tests/integration/gridfs.test.js; these files have no gridfsId.
+jest.mock('@/lib/gridfs', () => ({
+  getBucket: jest.fn(),
+  deleteStoredBytes: jest.fn(),
+}));
 jest.mock('@/lib/auth', () => ({
   verifyToken: jest.fn().mockResolvedValue({ _id: 'user-1' }),
 }));

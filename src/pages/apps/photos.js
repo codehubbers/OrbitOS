@@ -253,6 +253,9 @@ function Viewer({
           onClick={close}
           aria-label={t('photos.backToGalleryLabel')}
         >
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ←
+          </span>{' '}
           {t('photos.backToGallery')}
         </button>
         <span
@@ -527,7 +530,7 @@ export default function PhotosApp() {
           <h2 className="text-lg font-semibold">
             {t('photos.title')}
             {files.length > 0 && (
-              <span className={`ml-2 text-sm ${theme.app.text_subtle}`}>
+              <span className={`ms-2 text-sm ${theme.app.text_subtle}`}>
                 {files.length}
               </span>
             )}

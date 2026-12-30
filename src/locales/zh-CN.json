@@ -421,7 +421,7 @@
     "viewerLabel": "图片查看器：{{name}}",
     "viewerRoleDescription": "图片查看器",
     "viewerControls": "查看器控制",
-    "backToGallery": "← 图库",
+    "backToGallery": "图库",
     "backToGalleryLabel": "返回图库",
     "previousPhoto": "上一张",
     "nextPhoto": "下一张",

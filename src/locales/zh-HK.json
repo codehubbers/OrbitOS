@@ -421,7 +421,7 @@
     "viewerLabel": "圖片檢視器：{{name}}",
     "viewerRoleDescription": "圖片檢視器",
     "viewerControls": "檢視器控制",
-    "backToGallery": "← 相簿",
+    "backToGallery": "相簿",
     "backToGalleryLabel": "返回相簿",
     "previousPhoto": "上一張相片",
     "nextPhoto": "下一張相片",

@@ -234,7 +234,7 @@ export default function EnhancedWindow({
 
                   {activeDropdown === dropdown.label && (
                     <div
-                      className={`absolute top-full left-0 mt-1 rounded shadow-lg min-w-48 z-50 py-1 ${theme.app.dropdown_bg}`}
+                      className={`absolute top-full start-0 mt-1 rounded shadow-lg min-w-48 z-50 py-1 ${theme.app.dropdown_bg}`}
                     >
                       {dropdown.items.map((item, index) =>
                         item.type === 'separator' ? (
@@ -252,7 +252,7 @@ export default function EnhancedWindow({
                               handleMenuItemClick(item.action);
                             }}
                             disabled={item.disabled}
-                            className={`w-full text-left px-3 py-2 flex justify-between items-center ${theme.app.text} ${
+                            className={`w-full text-start px-3 py-2 flex justify-between items-center ${theme.app.text} ${
                               item.disabled
                                 ? 'opacity-50 cursor-not-allowed'
                                 : theme.app.dropdown_item_hover
@@ -261,7 +261,8 @@ export default function EnhancedWindow({
                             <span>{item.label}</span>
                             {item.shortcut && (
                               <span
-                                className={`text-xs ml-4 ${theme.app.text_subtle}`}
+                                dir="ltr"
+                                className={`text-xs ms-4 ${theme.app.text_subtle}`}
                               >
                                 {item.shortcut}
                               </span>
@@ -277,7 +278,7 @@ export default function EnhancedWindow({
               {/* Markdown Formatting Buttons */}
               {app.id === 'notes' && markdownActions && (
                 <div
-                  className={`flex items-center gap-1 ml-4 border-l pl-4 ${theme.app.border}`}
+                  className={`flex items-center gap-1 ms-4 border-s ps-4 ${theme.app.border}`}
                 >
                   <button
                     onMouseDown={(e) => e.preventDefault()}
@@ -323,7 +324,7 @@ export default function EnhancedWindow({
               )}
 
               {infoService && (
-                <div className="ml-auto">
+                <div className="ms-auto">
                   <button
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {

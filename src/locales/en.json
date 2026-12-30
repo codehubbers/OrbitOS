@@ -421,7 +421,7 @@
     "viewerLabel": "Image viewer: {{name}}",
     "viewerRoleDescription": "image viewer",
     "viewerControls": "Viewer controls",
-    "backToGallery": "← Gallery",
+    "backToGallery": "Gallery",
     "backToGalleryLabel": "Back to gallery",
     "previousPhoto": "Previous photo",
     "nextPhoto": "Next photo",

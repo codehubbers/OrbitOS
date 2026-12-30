@@ -176,7 +176,7 @@ export default function TextEditor() {
             {t('textEditor.save')}
           </button>
 
-          <div className={`mx-2 h-6 w-px border-l ${theme.window.border}`} />
+          <div className={`mx-2 h-6 w-px border-s ${theme.window.border}`} />
 
           <button
             type="button"
@@ -192,7 +192,7 @@ export default function TextEditor() {
         <div
           className={`flex items-center gap-3 text-xs ${appTheme.text_subtle}`}
         >
-          <span className="font-mono">
+          <span dir="auto" className="font-mono">
             {filename}
             {isModified && ' •'}
           </span>
