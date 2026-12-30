@@ -80,6 +80,7 @@ jest.mock('@/system/services/AppRegistry', () => ({
   },
 }));
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock('@/lib/gridfs', () => ({ deleteStoredBytes: jest.fn() }));
 jest.mock('@/lib/auth', () => ({
   verifyToken: jest.fn().mockResolvedValue({ _id: 'user-1' }),
 }));

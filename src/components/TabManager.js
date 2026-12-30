@@ -118,7 +118,7 @@ const TabManager = ({ groupId, onClose }) => {
             // HTML, and keyboard users couldn't reach the inner one.
             <motion.div
               key={tab.id}
-              className={`flex items-center border-r border-gray-200 dark:border-gray-600 whitespace-nowrap ${
+
                 activeTab === tab.id
                   ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400'
                   : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600'
@@ -127,25 +127,7 @@ const TabManager = ({ groupId, onClose }) => {
               whileTap={{ scale: 0.98 }}
             >
               <button
-                type="button"
-                onClick={() => switchTab(tab.id)}
-                aria-current={activeTab === tab.id ? 'true' : undefined}
-                className="flex items-center space-x-2 py-2 pl-4 pr-2"
-              >
-                {typeof tab.icon === 'string' && tab.icon.startsWith('/') ? (
-                  <img src={tab.icon} alt="" className="h-5 w-5" />
-                ) : (
-                  <span className="text-lg" aria-hidden="true">
-                    {tab.icon || '📱'}
-                  </span>
-                )}
-                <span className="text-sm font-medium">{tab.name}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => removeTab(tab.id)}
-                aria-label={`Remove ${tab.name} from this group`}
-                className="py-2 pl-1 pr-4 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
+
               >
                 ×
               </button>

@@ -10,6 +10,21 @@
     "startMenu": "Menú de inicio",
     "calendar": "Abrir calendario"
   },
+  "userProfile": {
+    "title": "Perfil de usuario",
+    "close": "Cerrar",
+    "editAvatar": "Editar avatar",
+    "username": "Nombre de usuario:",
+    "memberSince": "Miembro desde:",
+    "notAvailable": "N/D",
+    "lock": "Bloquear",
+    "signOut": "Cerrar sesión",
+    "signOutConfirm": "¿Seguro que quieres cerrar sesión?",
+    "signOutYes": "Sí, cerrar sesión",
+    "lockConfirm": "¿Seguro que quieres bloquear la pantalla?",
+    "lockYes": "Sí, bloquear pantalla",
+    "cancel": "Cancelar"
+  },
   "settings": {
     "title": "Configuración del sistema",
     "appearance": "Apariencia",
