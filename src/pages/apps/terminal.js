@@ -6,6 +6,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
 import appRegistry from '@/system/services/AppRegistry';
 
+const getUsername = (user) => user?.username || 'guest';
+
 const COMMANDS = new Map([
   [
     'help',
@@ -45,7 +47,10 @@ File operations are demonstrations only.`;
     'echo',
     {
       description: 'Print text to the terminal',
-      execute: (args) => args.join(' '),
+      execute: (args) => ({
+        content: args.join(' '),
+        colored: false,
+      }),
     },
   ],
   [
@@ -59,7 +64,7 @@ File operations are demonstrations only.`;
     'whoami',
     {
       description: 'Display current user',
-      execute: (args, user) => user || 'guest',
+      execute: (args, user) => getUsername(user),
     },
   ],
   [
@@ -166,7 +171,7 @@ File operations are demonstrations only.`;
 
         const app = appRegistry
           .getAllApps()
-          .find((app) => app.id === args[0].trim());
+          .find((app) => app.id === args[0].trim().toLowerCase());
         if (app === undefined) return `open: app '${args[0]}' does not exist`;
 
         dispatch({
@@ -205,9 +210,11 @@ File operations are demonstrations only.`;
         else if (ua.includes('Chrome/')) browser = 'Chrome';
         else if (ua.includes('Safari/')) browser = 'Safari';
 
+        const username = getUsername(user);
+
         const systemInfo = [
-          [null, `[g]${user}[/g]@[g]orbitos[/g]`],
-          [null, `--------${'-'.repeat(user.length)}`],
+          [null, `[g]${username}[/g]@[g]orbitos[/g]`],
+          [null, '-'.repeat(username.length + 8)],
           ['OS', 'OrbitOS'],
           ['Terminal', 'OrbitOS Terminal'],
           ['Browser', browser],
@@ -290,7 +297,10 @@ Commands simulate a filesystem but do not perform real operations.`;
         if (history.length === 0) {
           return 'No commands in history.';
         }
-        return history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n');
+        return {
+          content: history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n'),
+          colored: false,
+        };
       },
     },
   ],
@@ -333,7 +343,7 @@ export default function Terminal() {
   }, []);
 
   const getPrompt = () => {
-    const username = user?.username || 'guest';
+    const username = getUsername(user);
     return `${username}@orbitos:${currentDir}$`;
   };
 
@@ -382,7 +392,7 @@ export default function Terminal() {
     // Execute command with updated history
     const result = command.execute(
       args,
-      user?.username,
+      user,
       currentDir,
       updatedHistory,
       theme.id,
@@ -396,12 +406,23 @@ export default function Terminal() {
       return;
     }
 
-    if (result) {
+    // Handle output with options
+    if (result && typeof result === 'object') {
+      setOutput((prev) => [
+        ...prev,
+        {
+          type: 'output',
+          content: result.content,
+          colored: result.colored,
+        },
+      ]);
+    } else if (result) {
       setOutput((prev) => [
         ...prev,
         {
           type: 'output',
           content: result,
+          colored: true, // default
         },
       ]);
     }
@@ -472,12 +493,12 @@ export default function Terminal() {
     const colors = {
       k: theme === 'dark' ? 'text-gray-600' : 'text-black',
       w: theme === 'dark' ? 'text-white' : 'text-gray-600',
-      r: theme === 'dark' ? 'text-red-800' : 'text-red-600',
-      g: theme === 'dark' ? 'text-green-800' : 'text-green-600',
-      b: theme === 'dark' ? 'text-blue-800' : 'text-blue-600',
-      y: theme === 'dark' ? `text-yellow-600` : 'text-yellow-400',
-      m: theme === 'dark' ? 'text-purple-800' : 'text-purple-600',
-      c: theme === 'dark' ? 'text-cyan-600' : 'text-cyan-400',
+      r: theme === 'dark' ? 'text-red-500' : 'text-red-600',
+      g: theme === 'dark' ? 'text-green-500' : 'text-green-600',
+      b: theme === 'dark' ? 'text-blue-500' : 'text-blue-600',
+      y: 'text-yellow-400' /* suitable for both light and dark themes */,
+      m: theme === 'dark' ? 'text-purple-400' : 'text-purple-600',
+      c: theme === 'dark' ? 'text-cyan-500' : 'text-cyan-400',
     };
 
     const regex = /\[([kwrgbymc])](.*?)\[\/\1]/g;
@@ -522,12 +543,16 @@ export default function Terminal() {
 
             {line.type === 'output' && (
               <pre className="whitespace-pre-wrap">
-                {colorize(line.content, theme.id).map(
-                  ([text, color], index) => (
-                    <span key={index} className={color}>
-                      {text}
-                    </span>
-                  ),
+                {line.colored ? (
+                  colorize(line.content, theme.id).map(
+                    ([text, color], index) => (
+                      <span key={index} className={color}>
+                        {text}
+                      </span>
+                    ),
+                  )
+                ) : (
+                  <span>{line.content}</span>
                 )}
               </pre>
             )}

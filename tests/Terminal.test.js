@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Terminal from '@/pages/apps/terminal';
 
+const mockUserAgent = jest.spyOn(window.navigator, 'userAgent', 'get');
+
 const mockDispatch = jest.fn();
 const mockSwitchTheme = jest.fn();
 
@@ -10,23 +12,29 @@ jest.mock('@/context/AppContext', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
-  useTheme: () => ({
-    theme: {
-      id: 'dark',
-      app: {
-        bg: 'bg-black',
-        text: 'text-white',
-        text_subtle: 'text-gray-400',
+jest.mock('@/context/ThemeContext', () => {
+  const getThemes = () => ({
+    light: { id: 'light' },
+    dark: { id: 'dark' },
+  });
+
+  return {
+    useTheme: () => ({
+      theme: {
+        id: 'dark',
+        app: {
+          bg: 'bg-black',
+          text: 'text-white',
+          text_subtle: 'text-gray-400',
+        },
       },
-    },
-    switchTheme: mockSwitchTheme,
-    themes: () => ({
-      light: { id: 'light' },
-      dark: { id: 'dark' },
+      switchTheme: mockSwitchTheme.mockImplementation((theme) =>
+        Object.hasOwn(getThemes(), theme),
+      ),
+      themes: getThemes,
     }),
-  }),
-}));
+  };
+});
 
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
@@ -43,11 +51,16 @@ describe('Terminal', () => {
 
   let container;
   beforeEach(() => {
+    mockUserAgent.mockReturnValue('Chrome/120.0.0.0');
+
     mockDispatch.mockClear();
+    mockSwitchTheme.mockClear();
     container = render(<Terminal />).container;
   });
 
   afterEach(() => {
+    mockUserAgent.mockClear();
+
     container = null;
   });
 
@@ -215,6 +228,14 @@ describe('Terminal', () => {
     expect(mockDispatch).toHaveBeenCalled();
   });
 
+  it.each(['Notes', 'nOtes', 'noteS', 'NOTES'])(
+    'opens apps with open command (%s)',
+    (appName) => {
+      typeCommand(`open ${appName}`);
+      expect(mockDispatch).toHaveBeenCalled();
+    },
+  );
+
   it('requires open command to be followed by an app name', () => {
     typeCommand('open');
     expect(mockDispatch).not.toHaveBeenCalled();
@@ -238,6 +259,7 @@ describe('Terminal', () => {
   it('changes theme with theme command', () => {
     typeCommand('theme light');
     expect(mockSwitchTheme).toHaveBeenCalled();
+    expect(screen.queryByText('Invalid theme')).not.toBeInTheDocument();
   });
 
   it('detects invalid themes', () => {
@@ -245,6 +267,23 @@ describe('Terminal', () => {
     // switchTheme gets called and returns false if the theme is not found
     expect(mockSwitchTheme).toHaveBeenCalled();
     expect(screen.getByText('Invalid theme')).toBeInTheDocument();
+  });
+
+  it('displays system information with neofetch command', () => {
+    typeCommand('neofetch');
+
+    const output = screen.getByText('OS:').closest('pre');
+
+    expect(output).toBeInTheDocument();
+    expect(output).toHaveTextContent('testuser@orbitos');
+    expect(output).toHaveTextContent('OS: OrbitOS');
+    expect(output).toHaveTextContent('Terminal: OrbitOS Terminal');
+    expect(output).toHaveTextContent('Browser: Chrome');
+    expect(output).toHaveTextContent(
+      `Resolution: ${window.screen.width}x${window.screen.height}`,
+    );
+    // if mocked useTheme().theme changes this need to change as well.
+    expect(output).toHaveTextContent(`Theme: dark`);
   });
 
   it('reports error when neofetch is called with extra args', () => {
