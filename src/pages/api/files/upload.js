@@ -14,8 +14,13 @@ import {
   UPLOADS_OFF,
   formatMegabytes,
   isBinaryUploadType,
+  maxStorageBytesFor,
   maxUploadBytesFor,
 } from '@/lib/uploadLimits';
+import {
+  getUserStorageSummary,
+  quotaExceededPayload,
+} from '@/lib/storageQuota';
 import File from '@/models/File';
 import { isValidMimeType } from './index';
 
@@ -89,18 +94,46 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: UPLOADS_OFF, maxBytes });
   }
 
+  const quotaBytes = maxStorageBytesFor(user);
+  if (quotaBytes === 0) {
+    return res.status(403).json({ error: UPLOADS_OFF, quotaBytes });
+  }
+
+  let storageSummary;
+  try {
+    storageSummary = await getUserStorageSummary(user);
+  } catch (error) {
+    console.error('Upload API: could not check storage quota:', error.message);
+    return res.status(500).json({ error: 'Failed to check storage quota' });
+  }
+
+  const remainingBytes = Math.floor(Math.max(0, storageSummary.remainingBytes));
+  if (remainingBytes === 0) {
+    return res.status(413).json(quotaExceededPayload(storageSummary));
+  }
+
+  const effectiveLimit = Math.min(maxBytes, remainingBytes);
+  const limitedByQuota = remainingBytes < maxBytes;
+  const overLimit = () =>
+    limitedByQuota
+      ? res.status(413).json(quotaExceededPayload(storageSummary))
+      : tooLarge(res, maxBytes);
+
   // A declared size over the limit is refused before anything is stored.
   const declared = Number(req.headers['content-length']);
-  if (Number.isFinite(declared) && declared > maxBytes + MULTIPART_OVERHEAD) {
-    return tooLarge(res, maxBytes);
+  if (
+    Number.isFinite(declared) &&
+    declared > effectiveLimit + MULTIPART_OVERHEAD
+  ) {
+    return overLimit();
   }
 
   let file;
   try {
-    file = await readUpload(req, res, maxBytes);
+    file = await readUpload(req, res, effectiveLimit);
   } catch (error) {
     if (error.code === 'LIMIT_FILE_SIZE') {
-      return tooLarge(res, maxBytes);
+      return overLimit();
     }
     if (
       error.name === 'MulterError' ||
@@ -121,7 +154,14 @@ export default async function handler(req, res) {
 
   const name = file.originalname.trim();
   if (!name || name.length > MAX_NAME_LENGTH) {
-    await deleteStoredBytes(file.gridfsId);
+    try {
+      await deleteStoredBytes(file.gridfsId);
+    } catch (cleanupError) {
+      console.error(
+        'Upload API: could not remove rejected file:',
+        cleanupError.message,
+      );
+    }
     return res.status(400).json({ error: 'Invalid file name' });
   }
 
@@ -136,7 +176,14 @@ export default async function handler(req, res) {
     return res.status(201).json({ message: 'File created', file: created });
   } catch (error) {
     // No document points at the bytes: remove them rather than orphan them.
-    await deleteStoredBytes(file.gridfsId);
+    try {
+      await deleteStoredBytes(file.gridfsId);
+    } catch (cleanupError) {
+      console.error(
+        'Upload API: could not remove orphaned file:',
+        cleanupError.message,
+      );
+    }
     console.error('Upload API: could not save file:', error.message);
     return res.status(500).json({ error: 'Failed to save file' });
   }

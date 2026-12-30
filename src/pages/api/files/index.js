@@ -3,12 +3,20 @@ import { verifyToken } from '../../../lib/auth';
 import { isAuthError } from '../../../lib/authErrors';
 import { OBJECT_ID } from '../../../middleware/withValidation';
 import File from '../../../models/File'; // You'll need to create this model
+import User from '../../../models/User';
 import {
   UPLOADS_OFF,
   formatMegabytes,
+  maxStorageBytesFor,
   maxUploadBytesFor,
   storedBytes,
 } from '../../../lib/uploadLimits';
+import {
+  existingFileBytes,
+  getUserStorageSummary,
+  isValidStoredSize,
+  quotaExceededPayload,
+} from '../../../lib/storageQuota';
 import { deleteStoredBytes } from '../../../lib/gridfs';
 
 // Audio is uploaded as a base64 data URL; an 8 MB file is ~10.7 MB encoded.
@@ -49,6 +57,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'private, no-store');
     // ?search= finds files by name for the launcher (#96): metadata only,
     // case-insensitive substring, at most 20 results.
     if (req.query.search !== undefined) {
@@ -84,18 +93,31 @@ export default async function handler(req, res) {
       // MongoDB, so audio and image blobs (up to ~10 MB each) never leave
       // the database or get hydrated into Mongoose documents (#236).
       if (req.query.meta === '1') {
-        const files = await query.select('-content').lean();
-        return res.json({ files });
+        const [files, storage] = await Promise.all([
+          query.select('-content').lean(),
+          getUserStorageSummary(user),
+        ]);
+        return res.json({ files, storage });
       }
 
-      const files = await query;
-      res.json({ files });
+      const [files, storage] = await Promise.all([
+        query,
+        getUserStorageSummary(user),
+      ]);
+      res.json({ files, storage });
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch files' });
     }
   } else if (req.method === 'POST') {
     // Create or update a file (Save/Save As)
     try {
+      if (
+        !req.body ||
+        typeof req.body !== 'object' ||
+        Array.isArray(req.body)
+      ) {
+        return res.status(400).json({ error: 'Invalid request body' });
+      }
       const { id, name, content, mimeType } = req.body;
       if (mimeType !== undefined && !isValidMimeType(mimeType)) {
         return res.status(400).json({ error: 'Invalid mimeType' });
@@ -108,45 +130,129 @@ export default async function handler(req, res) {
       if (typeof name !== 'string' && !id) {
         return res.status(400).json({ error: 'File name is required' });
       }
+      if (content !== undefined && typeof content !== 'string') {
+        return res.status(400).json({ error: 'File content must be a string' });
+      }
       // The same per-user limit as POST /api/files/upload (#128), or a lower
       // permissions.maxFileSize could be bypassed by saving through JSON.
+      const replacesContent = typeof content === 'string';
+      const newSize = replacesContent ? Math.max(0, storedBytes(content)) : 0;
       const maxBytes = maxUploadBytesFor(user);
-      if (maxBytes === 0 && typeof content === 'string') {
+      if (maxBytes === 0 && replacesContent) {
         return res.status(403).json({ error: UPLOADS_OFF, maxBytes });
-      }
-      if (typeof content === 'string' && storedBytes(content) > maxBytes) {
-        return res.status(413).json({
-          error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
-          maxBytes,
-        });
       }
 
       if (id) {
+        if (replacesContent && newSize > maxBytes) {
+          return res.status(413).json({
+            error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
+            maxBytes,
+          });
+        }
         // Update existing file. Saved content replaces bytes kept in GridFS
         // (#128): the document stops pointing at them, or GET would keep
         // streaming the old file (Paint saving over an uploaded PNG).
-        const replacesContent = typeof content === 'string';
-        const previous = await File.findOneAndUpdate(
-          {
-            _id: id,
-            $or: [
-              { owner: user._id },
-              // $elemMatch: the user AND the edit permission must be on the
-              // same collaborator entry. Without it, a view-only collaborator
-              // could save whenever someone else on the file had edit rights.
-              {
-                collaborators: {
-                  $elemMatch: { user: user._id, permission: 'edit' },
-                },
+        const accessFilter = {
+          _id: id,
+          $or: [
+            { owner: user._id },
+            // $elemMatch: the user AND the edit permission must be on the
+            // same collaborator entry. Without it, a view-only collaborator
+            // could save whenever someone else on the file had edit rights.
+            {
+              collaborators: {
+                $elemMatch: { user: user._id, permission: 'edit' },
               },
+            },
+          ],
+        };
+
+        let updateFilter = accessFilter;
+        if (replacesContent) {
+          // Verify edit permission before reading owner quota (#316) so
+          // unauthorized callers can't probe file ids or another user's usage.
+          const existing = await File.findOne(accessFilter)
+            .select('owner size gridfsId lastModified')
+            .lean();
+          if (!existing) {
+            return res
+              .status(404)
+              .json({ error: 'File not found or no edit permission' });
+          }
+
+          let target = existing;
+          const hasStoredSize = isValidStoredSize(existing.size);
+          if (!hasStoredSize && !existing.gridfsId) {
+            const legacy = await File.findById(existing._id)
+              .select('content')
+              .lean();
+            if (!legacy) {
+              return res
+                .status(404)
+                .json({ error: 'File not found or no edit permission' });
+            }
+            target = { ...existing, content: legacy.content };
+          }
+          const oldSize = await existingFileBytes(target);
+          const delta = newSize - oldSize;
+
+          // Shrinking or same-size saves always pass, even if the owner is
+          // already over quota or has maxStorageBytes set to 0.
+          if (delta > 0) {
+            const isOwner = String(existing.owner) === String(user._id);
+            const ownerDoc = isOwner
+              ? user
+              : await User.findById(existing.owner)
+                  .select('permissions')
+                  .lean();
+            const ownerQuota = maxStorageBytesFor(ownerDoc);
+            if (ownerQuota === 0) {
+              return res.status(403).json({
+                error: isOwner
+                  ? UPLOADS_OFF
+                  : "The file owner's account does not allow storing files",
+                quotaBytes: 0,
+              });
+            }
+            const summary = await getUserStorageSummary(
+              ownerDoc || { _id: existing.owner },
+            );
+            if (delta > summary.remainingBytes) {
+              return res
+                .status(413)
+                .json(quotaExceededPayload(summary, { isOwner }));
+            }
+          }
+
+          // Guard against a concurrent overwrite changing oldSize mid-flight,
+          // including legacy/corrupt docs missing lastModified or valid size.
+          const exactField = (field, value) => {
+            if (value === undefined) return { [field]: { $exists: false } };
+            if (value === null) return { [field]: { $type: 'null' } };
+            return { [field]: { $eq: value } };
+          };
+          updateFilter = {
+            $and: [
+              accessFilter,
+              exactField('lastModified', existing.lastModified),
+              ...(hasStoredSize
+                ? [{ size: { $eq: existing.size } }]
+                : [
+                    exactField('size', existing.size),
+                    exactField('gridfsId', existing.gridfsId),
+                  ]),
             ],
-          },
+          };
+        }
+
+        const previous = await File.findOneAndUpdate(
+          updateFilter,
           {
             $set: {
               content,
               lastModified: new Date(),
               ...(mimeType ? { mimeType } : {}),
-              ...(replacesContent ? { size: storedBytes(content) } : {}),
+              ...(replacesContent ? { size: newSize } : {}),
             },
             ...(replacesContent ? { $unset: { gridfsId: 1 } } : {}),
           },
@@ -155,6 +261,16 @@ export default async function handler(req, res) {
           { new: false },
         );
         if (!previous) {
+          if (updateFilter !== accessFilter) {
+            const stillAccessible = await File.findOne(accessFilter)
+              .select('_id')
+              .lean();
+            if (stillAccessible) {
+              return res
+                .status(409)
+                .json({ error: 'File changed while saving; please try again' });
+            }
+          }
           return res
             .status(404)
             .json({ error: 'File not found or no edit permission' });
@@ -170,13 +286,30 @@ export default async function handler(req, res) {
         const file = await File.findById(previous._id);
         res.json({ message: 'File saved', file });
       } else {
-        // Create new file
+        // Create new file. Match POST /api/files/upload check order:
+        // disabled limits (403) before size/quota limits (413).
+        if (!replacesContent && maxBytes === 0) {
+          return res.status(403).json({ error: UPLOADS_OFF, maxBytes });
+        }
+        const quotaBytes = maxStorageBytesFor(user);
+        if (quotaBytes === 0) {
+          return res.status(403).json({ error: UPLOADS_OFF, quotaBytes });
+        }
+        if (replacesContent && newSize > maxBytes) {
+          return res.status(413).json({
+            error: `File is too large: the limit is ${formatMegabytes(maxBytes)}`,
+            maxBytes,
+          });
+        }
+        const summary = await getUserStorageSummary(user);
+        if (summary.remainingBytes === 0 || newSize > summary.remainingBytes) {
+          return res.status(413).json(quotaExceededPayload(summary));
+        }
+
         const newFile = new File({
           name,
           content,
-          ...(typeof content === 'string'
-            ? { size: storedBytes(content) }
-            : {}),
+          size: newSize,
           owner: user._id,
           ...(mimeType ? { mimeType } : {}),
         });

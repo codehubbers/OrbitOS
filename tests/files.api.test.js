@@ -4,8 +4,20 @@ import fileHandler, {
 } from '@/pages/api/files/[id]';
 import filesHandler, { isValidMimeType } from '@/pages/api/files/index';
 import File from '@/models/File';
+import User from '@/models/User';
 import { AuthError } from '@/lib/authErrors';
 
+jest.mock('mongoose', () => ({
+  __esModule: true,
+  default: {
+    Types: {
+      ObjectId: Object.assign(
+        jest.fn((value) => value),
+        { isValid: jest.fn(() => false) },
+      ),
+    },
+  },
+}));
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
 // GridFS streaming is covered against a real MongoDB in
 // tests/integration/gridfs.test.js; these files have no gridfsId.
@@ -19,9 +31,15 @@ jest.mock('@/lib/auth', () => ({
 jest.mock('@/models/File', () => {
   const File = jest.fn();
   File.findOne = jest.fn();
+  File.findById = jest.fn();
   File.findOneAndUpdate = jest.fn();
+  File.aggregate = jest.fn().mockResolvedValue([]);
   return { __esModule: true, default: File };
 });
+jest.mock('@/models/User', () => ({
+  __esModule: true,
+  default: { findById: jest.fn() },
+}));
 
 function createResponse() {
   const res = {
@@ -283,8 +301,10 @@ describe('POST /api/files id validation', () => {
 describe('POST /api/files update permission', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('requires the edit permission on the same collaborator entry', async () => {
-    File.findOneAndUpdate.mockResolvedValueOnce(null);
+  it('requires the edit permission on the same collaborator entry before reading quota', async () => {
+    File.findOne.mockReturnValueOnce({
+      select: jest.fn(() => ({ lean: jest.fn().mockResolvedValueOnce(null) })),
+    });
     const res = createResponse();
     await filesHandler(
       {
@@ -295,7 +315,7 @@ describe('POST /api/files update permission', () => {
       res,
     );
 
-    const [filter] = File.findOneAndUpdate.mock.calls[0];
+    const [filter] = File.findOne.mock.calls[0];
     expect(filter).toEqual({
       _id: FILE_ID,
       $or: [
@@ -307,6 +327,190 @@ describe('POST /api/files update permission', () => {
         },
       ],
     });
+    expect(File.aggregate).not.toHaveBeenCalled();
+    expect(User.findById).not.toHaveBeenCalled();
+    expect(File.findOneAndUpdate).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(404);
+  });
+
+  it("omits owner total and usage when a collaborator hits the owner's quota", async () => {
+    File.findOne.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({
+          _id: FILE_ID,
+          owner: 'owner-2',
+          size: 10,
+        }),
+      })),
+    });
+    User.findById.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({
+          _id: 'owner-2',
+          permissions: { maxStorageBytes: 100 },
+        }),
+      })),
+    });
+    File.aggregate.mockResolvedValueOnce([{ _id: null, total: 95 }]);
+
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'a'.repeat(20) },
+        headers: {},
+      },
+      res,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(413);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "The file owner's storage quota is exceeded: 5 B remaining",
+      remainingBytes: 5,
+    });
+    expect(File.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when POST /api/files receives a missing or non-object body', async () => {
+    for (const body of [undefined, null, 'raw', []]) {
+      const res = createResponse();
+      await filesHandler({ method: 'POST', body, headers: {} }, res);
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Invalid request body' });
+    }
+  });
+
+  it('returns 404 when a legacy file disappears before its content is read', async () => {
+    File.findOne.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({
+          _id: FILE_ID,
+          owner: 'user-1',
+        }),
+      })),
+    });
+    File.findById.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce(null),
+      })),
+    });
+
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'updated' },
+        headers: {},
+      },
+      res,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(File.aggregate).not.toHaveBeenCalled();
+    expect(File.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('returns 409 when a concurrent overwrite changes the file before update', async () => {
+    File.findOne
+      .mockReturnValueOnce({
+        select: jest.fn(() => ({
+          lean: jest.fn().mockResolvedValueOnce({
+            _id: FILE_ID,
+            owner: 'user-1',
+            size: 100,
+            lastModified: new Date('2026-01-01T00:00:00Z'),
+          }),
+        })),
+      })
+      .mockReturnValueOnce({
+        select: jest.fn(() => ({
+          lean: jest.fn().mockResolvedValueOnce({ _id: FILE_ID }),
+        })),
+      });
+    File.findOneAndUpdate.mockResolvedValueOnce(null);
+
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'a'.repeat(50) },
+        headers: {},
+      },
+      res,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({
+      error: 'File changed while saving; please try again',
+    });
+  });
+
+  it('sets Cache-Control: private, no-store on GET /api/files', async () => {
+    File.find = jest.fn().mockReturnValueOnce({
+      populate: jest.fn().mockResolvedValueOnce([]),
+    });
+    const res = createResponse();
+    await filesHandler({ method: 'GET', query: {}, headers: {} }, res);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+
+  it('rejects non-string content on POST /api/files with 400', async () => {
+    for (const content of [null, 123, true, {}, []]) {
+      const res = createResponse();
+      await filesHandler(
+        {
+          method: 'POST',
+          body: { name: 'bad.txt', content },
+          headers: {},
+        },
+        res,
+      );
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({
+        error: 'File content must be a string',
+      });
+    }
+  });
+
+  it('guards lastModified, size, and gridfsId on legacy overwrite updates', async () => {
+    File.findOne.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({
+          _id: FILE_ID,
+          owner: 'user-1',
+        }),
+      })),
+    });
+    File.findById.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({ content: 'abc' }),
+      })),
+    });
+    File.findOneAndUpdate.mockResolvedValueOnce(null);
+    File.findOne.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({ _id: FILE_ID }),
+      })),
+    });
+
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'x' },
+        headers: {},
+      },
+      res,
+    );
+
+    const [filter] = File.findOneAndUpdate.mock.calls[0];
+    expect(filter.$and).toEqual(
+      expect.arrayContaining([
+        { lastModified: { $exists: false } },
+        { size: { $exists: false } },
+        { gridfsId: { $exists: false } },
+      ]),
+    );
+    expect(res.status).toHaveBeenCalledWith(409);
   });
 });
