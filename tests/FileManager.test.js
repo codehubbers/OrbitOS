@@ -150,7 +150,7 @@ describe('File Manager upload and download (#176)', () => {
           json: async () => ({}),
         });
       }
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       return Promise.resolve({ ok: true, json: async () => ({}) });
     });
     global.fetch = fetchMock;
@@ -183,7 +183,7 @@ describe('File Manager upload and download (#176)', () => {
 
   it('refuses a file over the limit without sending it', async () => {
     const fetchMock = jest.fn((url) => {
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       return Promise.resolve({ ok: true, json: async () => ({}) });
     });
     global.fetch = fetchMock;

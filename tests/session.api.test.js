@@ -81,7 +81,10 @@ it.each([
       },
       res,
     );
-    const { iat, exp } = jwt.decode(res.body.token);
+    const decoded = jwt.decode(res.body.token);
+    const { iat, exp } = decoded;
     expect((exp - iat) / 86400).toBe(days);
+    // Recorded so change-password can keep the 30-day length.
+    expect(decoded.rememberMe ?? false).toBe(rememberMe);
   },
 );

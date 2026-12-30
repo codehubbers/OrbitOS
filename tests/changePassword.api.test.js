@@ -8,7 +8,7 @@ jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@/lib/auth', () => ({
   generateToken: jest.fn(() => 'fresh-token'),
   hasLocalAdminSession: jest.fn(() => false),
-  verifyToken: jest.fn(),
+  verifyTokenWithClaims: jest.fn(),
 }));
 jest.mock('@/models/User', () => ({
   __esModule: true,
@@ -73,7 +73,10 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   user = storedUser();
-  auth.verifyToken.mockResolvedValue({ _id: 'user-1' });
+  auth.verifyTokenWithClaims.mockResolvedValue({
+    user: { _id: 'user-1' },
+    claims: {},
+  });
   auth.hasLocalAdminSession.mockReturnValue(false);
   User.findById.mockResolvedValue(user);
 });
@@ -93,8 +96,25 @@ describe('POST /api/auth/change-password', () => {
     expect(auth.generateToken).toHaveBeenCalledWith('user-1');
     const cookie = res.headers['set-cookie'];
     expect(cookie).toMatch(/^token=fresh-token;/);
+    expect(cookie).toMatch(/Max-Age=604800/);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Strict/);
+  });
+
+  it('keeps a "remember me" session at 30 days instead of dropping to 7', async () => {
+    auth.verifyTokenWithClaims.mockResolvedValueOnce({
+      user: { _id: 'user-1' },
+      claims: { rememberMe: true },
+    });
+    const res = await call(request(valid));
+
+    expect(res.statusCode).toBe(200);
+    expect(auth.generateToken).toHaveBeenCalledWith(
+      'user-1',
+      30 * 24 * 60 * 60,
+      { rememberMe: true },
+    );
+    expect(res.headers['set-cookie']).toMatch(/Max-Age=2592000/);
   });
 
   it('rejects a wrong current password without saving', async () => {
@@ -145,7 +165,9 @@ describe('POST /api/auth/change-password', () => {
   });
 
   it('returns 401 when not signed in', async () => {
-    auth.verifyToken.mockRejectedValueOnce(new AuthError('No token provided'));
+    auth.verifyTokenWithClaims.mockRejectedValueOnce(
+      new AuthError('No token provided'),
+    );
     const res = await call(request(valid));
     expect(res.statusCode).toBe(401);
     expect(User.findById).not.toHaveBeenCalled();

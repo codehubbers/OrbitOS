@@ -244,7 +244,6 @@ export default function TaskbarClock() {
               <tr key={week[0].toISOString()}>
                 {week.map((day) => {
                   const inMonth = day.getMonth() === month;
-
                   const isToday = inMonth && isSameDay(day, now);
                   return (
                     <td

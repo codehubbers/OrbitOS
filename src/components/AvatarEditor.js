@@ -51,7 +51,12 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
         ctx.translate(100, 100);
         ctx.rotate((rotation * Math.PI) / 180);
         ctx.scale(scale, scale);
-<
+        // Fill the square and keep the proportions, like the object-cover
+        // preview; drawing at 200x200 squashed photos that aren't square.
+        const cover = Math.max(200 / img.width, 200 / img.height);
+        const width = img.width * cover;
+        const height = img.height * cover;
+        ctx.drawImage(img, -width / 2, -height / 2, width, height);
         ctx.restore();
 
         const dataURL = canvas.toDataURL('image/jpeg', 0.8);
@@ -68,6 +73,13 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
         }
       };
 
+      img.onerror = () => {
+        showNotification(
+          'That file is not an image OrbitOS can read.',
+          'error',
+        );
+        setSelectedImage(null);
+      };
 
       img.src = selectedImage;
     } catch (error) {
