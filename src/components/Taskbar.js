@@ -157,7 +157,7 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
         <div
           role="menu"
           aria-label={t('taskbar.startMenu')}
-          className={`absolute bottom-16 left-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain`}
+          className={`absolute bottom-16 start-0 ${theme.startMenu} rounded-lg shadow-lg p-2 min-w-56 max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain`}
         >
           {apps.map((app) => (
             <button
@@ -168,7 +168,7 @@ const StartButtonAndMenu = ({ apps, onAppClick, theme }) => {
                 onAppClick(app);
                 setIsOpen(false);
               }}
-              className={`w-full text-left px-3 py-2 hover:bg-white/10 rounded flex items-center space-x-3 ${theme.text.startMenu} ${focusRing}`}
+              className={`w-full text-start px-3 py-2 hover:bg-white/10 rounded flex items-center gap-x-3 ${theme.text.startMenu} ${focusRing}`}
             >
               <IconDisplay
                 icon={app.icon}
@@ -196,7 +196,7 @@ const OpenAppsTray = ({ openApps, activeApp, onAppClick, theme, dispatch }) => {
   };
   return (
     <div
-      className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-hide py-1"
+      className="flex min-w-0 flex-1 items-center gap-x-1 overflow-x-auto scrollbar-hide py-1"
       aria-label={t('taskbar.openApps')}
     >
       {openApps.map((app) => {
@@ -295,7 +295,7 @@ export default function Taskbar({ onAvatarEdit }) {
     <div
       role="region"
       aria-label={t('taskbar.label')}
-      className={`fixed bottom-0 left-0 right-0 h-16 ${barSurface} text-white flex items-center justify-between gap-2 px-2 sm:px-4 z-50`}
+      className={`fixed bottom-0 inset-x-0 h-16 ${barSurface} text-white flex items-center justify-between gap-2 px-2 sm:px-4 z-50`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
         <StartButtonAndMenu
@@ -323,7 +323,6 @@ export default function Taskbar({ onAvatarEdit }) {
           dispatch={dispatch}
         />
       </div>
-
       <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-3">
         <div ref={overflowRef} className="relative flex items-center">
           <button

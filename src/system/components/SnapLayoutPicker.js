@@ -48,7 +48,7 @@ export default function SnapLayoutPicker({ theme, candidates, onSnap }) {
         <form
           id={id}
           aria-label={t('windowLayouts.snap')}
-          className={`absolute right-0 top-full z-50 grid w-48 max-w-[85vw] gap-2 rounded border p-2 text-sm shadow-lg ${theme.app.dropdown_bg} ${theme.app.text} ${theme.app.border}`}
+          className={`absolute end-0 top-full z-50 grid w-48 max-w-[85vw] gap-2 rounded border p-2 text-sm shadow-lg ${theme.app.dropdown_bg} ${theme.app.text} ${theme.app.border}`}
           onSubmit={(event) => {
             event.preventDefault();
             onSnap(side, companion);

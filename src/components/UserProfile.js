@@ -72,7 +72,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
             </div>
 
             <div className="space-y-6">
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center gap-x-4">
                 <div className="relative">
                   <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center overflow-hidden">
                     {user?.avatar ? (
@@ -90,7 +90,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                   </div>
                   <button
                     onClick={handleAvatarEdit}
-                    className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm hover:bg-blue-700 transition-colors"
+                    className="absolute -bottom-1 -end-1 w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm hover:bg-blue-700 transition-colors"
                     title="Edit avatar"
                   >
                     ✏️
@@ -125,7 +125,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
 
               <div className="border-t border-white/20 pt-6 space-y-3">
                 {!showLogoutConfirm && !showLockConfirm ? (
-                  <div className="flex flex-row space-x-3">
+                  <div className="flex flex-row gap-x-3">
                     <button
                       onClick={() => setShowLockConfirm(true)}
                       className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors font-medium"
@@ -144,7 +144,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                     <p className="text-gray-300 text-center">
                       Are you sure you want to sign out?
                     </p>
-                    <div className="flex space-x-3">
+                    <div className="flex gap-x-3">
                       <button
                         onClick={handleLogout}
                         className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors font-medium"
@@ -164,7 +164,7 @@ export default function UserProfile({ onClose, onAvatarEdit }) {
                     <p className="text-gray-300 text-center">
                       Are you sure you want to lock the screen?
                     </p>
-                    <div className="flex space-x-3">
+                    <div className="flex gap-x-3">
                       <button
                         onClick={() => handleLock()}
                         className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors font-medium"

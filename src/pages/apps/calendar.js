@@ -4,6 +4,7 @@
 // scheduled by useEventReminders (mounted from the Desktop), which this app
 // pokes after every change.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useTheme } from '@/context/ThemeContext';
 import { useI18n } from '@/context/I18nContext';
 import { notifyEventsChanged } from '@/hooks/useEventReminders';
@@ -404,7 +405,7 @@ function EventChip({ event, onOpen, timeLabel, tabIndex, compact = false }) {
         onOpen(event);
       }}
       onKeyDown={(e) => e.stopPropagation()}
-      className={`block w-full truncate rounded px-1.5 text-left text-white ${
+      className={`block w-full truncate rounded px-1.5 text-start text-white ${
         compact ? 'text-[11px] leading-4' : 'py-1 text-sm'
       } ${COLOR_CLASSES[event.color] || COLOR_CLASSES.blue} hover:brightness-110 ${focusRing}`}
       title={`${timeLabel(event)} ${event.title}`}
@@ -423,7 +424,7 @@ function MonthView({
   onShowDay,
   timeLabel,
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const { theme } = useTheme();
   const gridRef = useRef(null);
   const keyboardMoved = useRef(false);
@@ -445,9 +446,10 @@ function MonthView({
   }, [cursor]);
 
   const onKeyDown = (e) => {
+    const horizontalStep = dir === 'rtl' ? -1 : 1;
     const moves = {
-      ArrowLeft: () => addDays(cursor, -1),
-      ArrowRight: () => addDays(cursor, 1),
+      ArrowLeft: () => addDays(cursor, -horizontalStep),
+      ArrowRight: () => addDays(cursor, horizontalStep),
       ArrowUp: () => addDays(cursor, -7),
       ArrowDown: () => addDays(cursor, 7),
       Home: () => startOfWeek(cursor),
@@ -513,7 +515,7 @@ function MonthView({
                   }`}
                   onClick={() => setCursor(day)}
                   onDoubleClick={() => onNew(day)}
-                  className={`min-h-0 overflow-hidden border-r p-1 ${subtleBorder} ${
+                  className={`min-h-0 overflow-hidden border-e p-1 ${subtleBorder} ${
                     inMonth ? '' : 'opacity-50'
                   } ${isCursor ? 'bg-blue-500/10' : ''} ${focusRing}`}
                 >
@@ -547,7 +549,7 @@ function MonthView({
                           onShowDay(day);
                         }}
                         onKeyDown={(e) => e.stopPropagation()}
-                        className={`w-full rounded px-1 text-left text-[11px] ${theme.app.button_subtle_hover} ${focusRing}`}
+                        className={`w-full rounded px-1 text-start text-[11px] ${theme.app.button_subtle_hover} ${focusRing}`}
                       >
                         {t('calendar.more', { count: hidden })}
                       </button>
@@ -572,7 +574,7 @@ function DayColumn({
   timeLabel,
   heading,
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const { theme } = useTheme();
   const dayEvents = eventsOnDay(events, day);
   const isToday = isSameDay(day, new Date());
@@ -581,7 +583,7 @@ function DayColumn({
       aria-label={new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(
         day,
       )}
-      className={`flex min-h-0 flex-col border-r p-2 ${subtleBorder}`}
+      className={`flex min-h-0 flex-col border-e p-2 ${subtleBorder}`}
     >
       <div className="mb-2 flex items-center justify-between gap-1">
         {onShowDay ? (
@@ -624,7 +626,7 @@ function DayColumn({
 
 export default function Calendar() {
   const { theme } = useTheme();
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const [view, setView] = useState('month');
   const [cursor, setCursor] = useState(() => startOfDay(new Date()));
   const [events, setEvents] = useState([]);
@@ -851,17 +853,23 @@ export default function Calendar() {
           type="button"
           onClick={() => step(-1)}
           aria-label={t(stepLabel[0])}
-          className={toolbarButton}
+          className={`${toolbarButton} inline-flex items-center justify-center`}
         >
-          <span aria-hidden="true">‹</span>
+          <ChevronLeftIcon
+            className="my-0.5 h-4 w-4 rtl:rotate-180"
+            aria-hidden="true"
+          />
         </button>
         <button
           type="button"
           onClick={() => step(1)}
           aria-label={t(stepLabel[1])}
-          className={toolbarButton}
+          className={`${toolbarButton} inline-flex items-center justify-center`}
         >
-          <span aria-hidden="true">›</span>
+          <ChevronRightIcon
+            className="my-0.5 h-4 w-4 rtl:rotate-180"
+            aria-hidden="true"
+          />
         </button>
         <h2
           className="flex-1 truncate text-base font-semibold"

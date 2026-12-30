@@ -11,15 +11,42 @@ import {
   getAssociatedAppId,
   openFileWithAssociatedApp,
 } from '@/system/services/FileAssociations';
+import {
+  formatMegabytes,
+  isBinaryUploadType,
+  maxUploadBytesFor,
+} from '@/lib/uploadLimits';
 
-// Reads a File into a base64 data URL so binary content survives the JSON
-// round trip to POST /api/files.
+// Reads a File into a base64 data URL so content survives the JSON round trip
+// to POST /api/files. Audio and images skip this and stream to GridFS (#128).
 export function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Sends a picked file. Audio and images stream to GridFS as
+ * multipart/form-data (#128); anything else stays a data URL in the File
+ * document, where text keeps being editable.
+ */
+export async function sendFile(file) {
+  if (isBinaryUploadType(file.type)) {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return fetch('/api/files/upload', { method: 'POST', body: form });
+  }
+  return fetch('/api/files', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: file.name,
+      content: await readFileAsDataUrl(file),
+      ...(file.type ? { mimeType: file.type } : {}),
+    }),
   });
 }
 
@@ -96,13 +123,14 @@ const FileItem = ({
       <div className="flex items-center gap-3 flex-1 font-mono truncate">
         {icon}
         <span
+          dir="auto"
           title={item.name}
           style={{ color: isDirectory ? '#3b82f6' : undefined }}
         >
           {item.name}
           {isDirectory ? '/' : ''}
           {!isGdrive && !isOwner && (
-            <span className="text-xs text-gray-500 ml-2">(Shared)</span>
+            <span className="text-xs text-gray-500 ms-2">(Shared)</span>
           )}
         </span>
       </div>
@@ -233,18 +261,24 @@ export default function FileManagerApp() {
     const file = event.target.files[0];
     if (!file) return;
 
+    const maxBytes = maxUploadBytesFor(currentUser);
+    if (file.size > maxBytes) {
+      showNotification(
+        `"${file.name}" is too large. The limit is ${formatMegabytes(maxBytes)}.`,
+        'error',
+      );
+      event.target.value = '';
+      return;
+    }
+
     setIsUploading(true);
     try {
-      const content = await readFileAsDataUrl(file);
-      const res = await fetch('/api/files', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: file.name,
-          content,
-          ...(file.type ? { mimeType: file.type } : {}),
-        }),
-      });
+      const res = await sendFile(file);
+      if (res.status === 413) {
+        // The server's limit, e.g. one an admin lowered since the page loaded.
+        showNotification(`"${file.name}" is too large.`, 'error');
+        return;
+      }
       if (!res.ok) {
         throw new Error('Upload failed');
       }
@@ -509,7 +543,7 @@ export default function FileManagerApp() {
             <li>
               <button
                 onClick={() => setActiveSource('local')}
-                className={`w-full text-left px-2 py-1 rounded ${activeSource === 'local' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
+                className={`w-full text-start px-2 py-1 rounded ${activeSource === 'local' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
               >
                 Local Files
               </button>
@@ -517,7 +551,7 @@ export default function FileManagerApp() {
             <li>
               <button
                 onClick={() => setActiveSource('gdrive')}
-                className={`w-full text-left px-2 py-1 rounded ${activeSource === 'gdrive' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
+                className={`w-full text-start px-2 py-1 rounded ${activeSource === 'gdrive' ? 'bg-blue-500 text-white' : theme.app.button_subtle_hover}`}
               >
                 Google Drive {!isDriveConnected && '(Not Connected)'}
               </button>
