@@ -1,7 +1,8 @@
 // src/pages/apps/filemanager.js
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
+import { getThemePresentation } from '@/themes/themePresentation';
 import { useDrive } from '@/context/DriveContext';
 import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
@@ -12,6 +13,7 @@ import {
   openFileWithAssociatedApp,
 } from '@/system/services/FileAssociations';
 import {
+  formatBytes,
   formatMegabytes,
   isBinaryUploadType,
   maxUploadBytesFor,
@@ -200,12 +202,16 @@ export default function FileManagerApp() {
   const { theme } = useTheme();
   const { user: currentUser } = useAuth(); // Get current user from auth context
   const { dispatch } = useApp();
+  const { t } = useI18n();
   const [activeSource, setActiveSource] = useState('gdrive');
   const [localItems, setLocalItems] = useState([]);
+  const [storage, setStorage] = useState(null);
   const [isLoadingLocal, setIsLoadingLocal] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const notificationTimerRef = useRef(null);
+  const { storageBar } = getThemePresentation(theme?.id);
 
   // --- THIS IS THE FIX ---
   // We get syncFiles from the context, so it's defined and can be used.
@@ -218,13 +224,26 @@ export default function FileManagerApp() {
     connectToDrive,
   } = useDrive();
 
+  useEffect(() => {
+    return () => {
+      if (notificationTimerRef.current) {
+        clearTimeout(notificationTimerRef.current);
+      }
+    };
+  }, []);
+
   const showNotification = (message, type) => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current);
+    }
     if (type === 'success') {
+      setError(null);
       setSuccess(message);
-      setTimeout(() => setSuccess(null), 3000);
+      notificationTimerRef.current = setTimeout(() => setSuccess(null), 3000);
     } else {
+      setSuccess(null);
       setError(message);
-      setTimeout(() => setError(null), 3000);
+      notificationTimerRef.current = setTimeout(() => setError(null), 6000);
     }
   };
 
@@ -244,14 +263,17 @@ export default function FileManagerApp() {
               : `Couldn't load your files (error ${res.status}).`,
         );
         setLocalItems([]);
+        setStorage(null);
         return;
       }
       const data = await res.json();
       setLocalItems(data.files || []);
+      setStorage(data.storage ?? null);
     } catch (error) {
       console.warn('Failed to load files:', error);
       setError("Couldn't reach the server to load your files.");
       setLocalItems([]);
+      setStorage(null);
     } finally {
       setIsLoadingLocal(false);
     }
@@ -274,9 +296,27 @@ export default function FileManagerApp() {
     setIsUploading(true);
     try {
       const res = await sendFile(file);
-      if (res.status === 413) {
-        // The server's limit, e.g. one an admin lowered since the page loaded.
-        showNotification(`"${file.name}" is too large.`, 'error');
+      if (res.status === 413 || res.status === 403) {
+        // The server's limit or storage quota, including remaining space.
+        const body = await res.json().catch(() => ({}));
+        if (typeof body.quotaBytes === 'number') {
+          setStorage((prev) => ({
+            usedBytes:
+              typeof body.usedBytes === 'number'
+                ? body.usedBytes
+                : (prev?.usedBytes ?? 0),
+            quotaBytes: body.quotaBytes,
+            remainingBytes:
+              typeof body.remainingBytes === 'number' ? body.remainingBytes : 0,
+          }));
+        }
+        showNotification(
+          body.error ||
+            (res.status === 413
+              ? `"${file.name}" is too large.`
+              : 'File upload failed'),
+          'error',
+        );
         return;
       }
       if (!res.ok) {
@@ -490,11 +530,16 @@ export default function FileManagerApp() {
       className={`h-full flex flex-col p-4 ${theme.app.bg} ${theme.app.text}`}
     >
       {error && (
-        <div className="mb-4 p-2 bg-red-600 text-white rounded-lg">{error}</div>
+        <div role="alert" className="mb-4 p-2 bg-red-600 text-white rounded-lg">
+          {error}
+        </div>
       )}
 
       {success && (
-        <div className="mb-4 p-2 bg-green-600 text-white rounded-lg">
+        <div
+          role="status"
+          className="mb-4 p-2 bg-green-600 text-white rounded-lg"
+        >
           {success}
         </div>
       )}
@@ -564,6 +609,64 @@ export default function FileManagerApp() {
           <div className="flex-grow border rounded p-2 shadow-inner overflow-y-auto">
             {renderContent()}
           </div>
+          {activeSource === 'local' && storage && (
+            <div
+              className={`mt-2 px-3 py-2 border rounded text-xs ${theme.app.table}`}
+            >
+              <div className="flex justify-between items-center gap-2 mb-1">
+                <span>{t('fileManager.storageLabel')}</span>
+                <span dir="auto" className={theme.app.text}>
+                  {storage.quotaBytes === 0
+                    ? t('fileManager.storageDisabled', {
+                        used: formatBytes(storage.usedBytes),
+                      })
+                    : t('fileManager.storageUsage', {
+                        used: formatBytes(storage.usedBytes),
+                        quota: formatBytes(storage.quotaBytes),
+                      })}
+                </span>
+              </div>
+              {storage.quotaBytes > 0 && (
+                <div
+                  role="progressbar"
+                  aria-label={t('fileManager.storageLabel')}
+                  aria-valuemin={0}
+                  aria-valuemax={storage.quotaBytes}
+                  aria-valuenow={Math.min(
+                    storage.usedBytes,
+                    storage.quotaBytes,
+                  )}
+                  aria-valuetext={t('fileManager.storageUsage', {
+                    used: formatBytes(storage.usedBytes),
+                    quota: formatBytes(storage.quotaBytes),
+                  })}
+                  className="w-full h-2 rounded border overflow-hidden"
+                  style={{
+                    backgroundColor: storageBar.trackBackground,
+                    borderColor: storageBar.trackBorder,
+                  }}
+                >
+                  <div
+                    className="h-full transition-all"
+                    style={{
+                      backgroundColor:
+                        storage.usedBytes >= storage.quotaBytes
+                          ? storageBar.fillDanger
+                          : storage.usedBytes / storage.quotaBytes >= 0.8
+                            ? storageBar.fillWarning
+                            : storageBar.fillNormal,
+                      width: `${Math.min(
+                        100,
+                        Math.floor(
+                          (storage.usedBytes / storage.quotaBytes) * 100,
+                        ),
+                      )}%`,
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

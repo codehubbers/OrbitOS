@@ -31,8 +31,15 @@ jest.mock('@/context/ThemeContext', () => ({
 
 jest.mock('@/context/I18nContext', () => {
   const messages = jest.requireActual('@/locales/en.json');
-  const t = (key) =>
-    key.split('.').reduce((node, part) => node?.[part], messages) ?? key;
+  const t = (key, vars) => {
+    const value =
+      key.split('.').reduce((node, part) => node?.[part], messages) ?? key;
+    if (!vars || typeof value !== 'string') return value;
+    return value.replace(
+      /\{\{(\w+)\}\}/g,
+      (match, name) => vars[name] ?? match,
+    );
+  };
   return { useI18n: () => ({ t }) };
 });
 
@@ -285,5 +292,150 @@ describe('File Manager context menu (#94)', () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent('No actions');
     expect(items[0]).toBeDisabled();
+  });
+});
+
+describe('File Manager storage quota (#316)', () => {
+  it('shows used space and quota from GET /api/files with accessible metadata', async () => {
+    global.fetch = jest.fn((url) =>
+      url === '/api/files'
+        ? Promise.resolve({
+            ok: true,
+            json: async () => ({
+              files: [LOCAL_FILE],
+              storage: {
+                usedBytes: 9995,
+                quotaBytes: 10000,
+                remainingBytes: 5,
+              },
+            }),
+          })
+        : Promise.resolve({ ok: true, json: async () => ({}) }),
+    );
+
+    await renderLocalFiles();
+
+    expect(screen.getByText('9.7 KB / 9.7 KB')).toBeInTheDocument();
+    const bar = screen.getByRole('progressbar', { name: 'Storage' });
+    expect(bar).toHaveAttribute('aria-valuenow', '9995');
+    expect(bar).toHaveAttribute('aria-valuemax', '10000');
+    expect(bar).toHaveAttribute('aria-valuetext', '9.7 KB / 9.7 KB');
+    // Floored so 99.95% never renders as a 100%-wide warning bar.
+    expect(bar.firstChild).toHaveStyle({ width: '99%' });
+  });
+
+  it('shows a disabled message when quotaBytes is 0', async () => {
+    global.fetch = jest.fn((url) =>
+      url === '/api/files'
+        ? Promise.resolve({
+            ok: true,
+            json: async () => ({
+              files: [LOCAL_FILE],
+              storage: { usedBytes: 2048, quotaBytes: 0, remainingBytes: 0 },
+            }),
+          })
+        : Promise.resolve({ ok: true, json: async () => ({}) }),
+    );
+
+    await renderLocalFiles();
+
+    expect(
+      screen.getByText('Storage disabled (2 KB used)'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('shows an alert on 413 and updates the storage bar from the server response', async () => {
+    global.fetch = jest.fn((url, options = {}) => {
+      if (url === '/api/files' && options.method === 'POST') {
+        return Promise.resolve({
+          ok: false,
+          status: 413,
+          json: async () => ({
+            error: 'Storage quota exceeded: 5 KB remaining of 1 MB',
+            usedBytes: 1024 * 1024 - 5120,
+            quotaBytes: 1024 * 1024,
+            remainingBytes: 5120,
+          }),
+        });
+      }
+      if (url === '/api/files') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            files: [LOCAL_FILE],
+            storage: {
+              usedBytes: 0,
+              quotaBytes: 1024 * 1024,
+              remainingBytes: 1024 * 1024,
+            },
+          }),
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+
+    await renderLocalFiles();
+    expect(screen.getByText('0 B / 1 MB')).toBeInTheDocument();
+
+    const input = document.getElementById('fileUpload');
+    const file = new File(['hello world'], 'hello.txt', {
+      type: 'text/plain',
+    });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } });
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(
+      'Storage quota exceeded: 5 KB remaining of 1 MB',
+    );
+    expect(screen.getByText('1019 KB / 1 MB')).toBeInTheDocument();
+  });
+
+  it('shows disabled state and server message on 403', async () => {
+    global.fetch = jest.fn((url, options = {}) => {
+      if (url === '/api/files' && options.method === 'POST') {
+        return Promise.resolve({
+          ok: false,
+          status: 403,
+          json: async () => ({
+            error: 'Storing files is turned off for this account',
+            quotaBytes: 0,
+          }),
+        });
+      }
+      if (url === '/api/files') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            files: [LOCAL_FILE],
+            storage: {
+              usedBytes: 2048,
+              quotaBytes: 1024 * 1024,
+              remainingBytes: 1024 * 1024 - 2048,
+            },
+          }),
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+
+    await renderLocalFiles();
+
+    const input = document.getElementById('fileUpload');
+    const file = new File(['hello world'], 'hello.txt', {
+      type: 'text/plain',
+    });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } });
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Storing files is turned off for this account',
+    );
+    expect(
+      screen.getByText('Storage disabled (2 KB used)'),
+    ).toBeInTheDocument();
   });
 });
