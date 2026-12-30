@@ -49,6 +49,7 @@ const userSchema = new mongoose.Schema({
     canShare: { type: Boolean, default: true },
     canDelete: { type: Boolean, default: false },
     maxFileSize: { type: Number, default: 52428800 }, // 50 MB; checked on every upload and save, capped at MAX_UPLOAD_BYTES, 0 turns storing files off (#128)
+    maxStorageBytes: { type: Number, default: 1073741824 }, // 1 GB total across owned files; capped at MAX_STORAGE_BYTES, 0 turns storing files off (#316)
     allowedFileTypes: [{ type: String }],
   },
   preferences: {

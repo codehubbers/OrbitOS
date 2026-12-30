@@ -27,5 +27,7 @@ const FileSchema = new mongoose.Schema({
 // sorts by lastModified, so each branch of the $or gets its own index (#236).
 FileSchema.index({ owner: 1, lastModified: -1 });
 FileSchema.index({ 'collaborators.user': 1, lastModified: -1 });
+// Covers per-owner storage quota aggregation without reading `content` (#316).
+FileSchema.index({ owner: 1, size: 1 });
 
 export default mongoose.models.File || mongoose.model('File', FileSchema);
