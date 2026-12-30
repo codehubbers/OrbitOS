@@ -53,6 +53,13 @@ export const THEME_PRESENTATION = {
       rowHover: 'hover:bg-gray-50',
       mutedText: 'text-gray-500',
     },
+    storageBar: {
+      trackBackground: '#e5e7eb',
+      trackBorder: '#6b7280',
+      fillNormal: '#1d4ed8',
+      fillWarning: '#92400e',
+      fillDanger: '#b91c1c',
+    },
   },
   dark: {
     auth: {
@@ -90,6 +97,13 @@ export const THEME_PRESENTATION = {
     monitor: {
       rowHover: 'hover:bg-gray-600',
       mutedText: 'text-gray-300',
+    },
+    storageBar: {
+      trackBackground: '#1f2937',
+      trackBorder: '#9ca3af',
+      fillNormal: '#60a5fa',
+      fillWarning: '#fbbf24',
+      fillDanger: '#f87171',
     },
   },
   highContrast: {
@@ -129,6 +143,13 @@ export const THEME_PRESENTATION = {
       rowHover: 'hover:bg-white/10',
       mutedText: 'text-gray-200',
     },
+    storageBar: {
+      trackBackground: '#000000',
+      trackBorder: '#ffffff',
+      fillNormal: '#facc15',
+      fillWarning: '#fb923c',
+      fillDanger: '#ff6b6b',
+    },
   },
   nord: {
     auth: {
@@ -166,6 +187,13 @@ export const THEME_PRESENTATION = {
     monitor: {
       rowHover: 'hover:bg-[#434c5e]',
       mutedText: 'text-[#d8dee9]',
+    },
+    storageBar: {
+      trackBackground: '#2e3440',
+      trackBorder: '#81a1c1',
+      fillNormal: '#88c0d0',
+      fillWarning: '#ebcb8b',
+      fillDanger: '#e07b85',
     },
   },
   solarized: {
@@ -205,6 +233,13 @@ export const THEME_PRESENTATION = {
       rowHover: 'hover:bg-[#eee8d5]',
       mutedText: 'text-[#536a72]',
     },
+    storageBar: {
+      trackBackground: '#eee8d5',
+      trackBorder: '#586e75',
+      fillNormal: '#17679e',
+      fillWarning: '#9a5b00',
+      fillDanger: '#c02724',
+    },
   },
   dracula: {
     auth: {
@@ -242,6 +277,13 @@ export const THEME_PRESENTATION = {
     monitor: {
       rowHover: 'hover:bg-[#44475a]',
       mutedText: 'text-[#8b9acb]',
+    },
+    storageBar: {
+      trackBackground: '#21222c',
+      trackBorder: '#8b9acb',
+      fillNormal: '#8be9fd',
+      fillWarning: '#f1fa8c',
+      fillDanger: '#ff7b7b',
     },
   },
 };

@@ -197,3 +197,46 @@ describe('#219 authentication form colours', () => {
     });
   });
 });
+
+describe('#316 storage bar colours', () => {
+  const tableBackdrops = {
+    light: '#ffffff',
+    dark: '#000000',
+    highContrast: '#000000',
+    nord: '#3b4252',
+    solarized: '#fdf6e3',
+    dracula: '#282a36',
+  };
+
+  test('every theme defines the same set of storageBar tokens', () => {
+    const expectedKeys = Object.keys(
+      THEME_PRESENTATION.light.storageBar,
+    ).sort();
+    expectedThemeIds.forEach((themeId) => {
+      expect(
+        Object.keys(THEME_PRESENTATION[themeId].storageBar).sort(),
+      ).toEqual(expectedKeys);
+    });
+  });
+
+  expectedThemeIds.forEach((themeId) => {
+    describe(`${themeId} meets WCAG 2.2 AA (3:1) for non-text boundaries`, () => {
+      const { storageBar } = THEME_PRESENTATION[themeId];
+
+      ['fillNormal', 'fillWarning', 'fillDanger'].forEach((token) => {
+        const ratio = contrast(storageBar[token], storageBar.trackBackground);
+        it(`${token} reaches 3:1 against trackBackground (${ratio.toFixed(2)})`, () => {
+          expect(ratio).toBeGreaterThanOrEqual(3);
+        });
+      });
+
+      const borderRatio = contrast(
+        storageBar.trackBorder,
+        tableBackdrops[themeId],
+      );
+      it(`trackBorder reaches 3:1 against the table surface (${borderRatio.toFixed(2)})`, () => {
+        expect(borderRatio).toBeGreaterThanOrEqual(3);
+      });
+    });
+  });
+});
