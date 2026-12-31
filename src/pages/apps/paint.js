@@ -21,6 +21,7 @@ import {
   Square,
   Undo2,
 } from 'lucide-react';
+import { useI18n } from '@/context/I18nContext';
 import { useTheme } from '@/context/ThemeContext';
 import {
   createHistory,
@@ -37,13 +38,13 @@ const DEFAULT_SIZE = { width: 800, height: 600 };
 const MAX_SAVE_CHARS = 11.5 * 1024 * 1024;
 
 const TOOLS = [
-  { id: 'brush', label: 'Brush', Icon: Paintbrush },
-  { id: 'eraser', label: 'Eraser', Icon: Eraser },
-  { id: 'line', label: 'Line', Icon: Slash },
-  { id: 'rect', label: 'Rectangle', Icon: Square },
-  { id: 'ellipse', label: 'Ellipse', Icon: Circle },
-  { id: 'fill', label: 'Fill bucket', Icon: PaintBucket },
-  { id: 'picker', label: 'Colour picker', Icon: Pipette },
+  { id: 'brush', labelKey: 'paint.tools.brush', Icon: Paintbrush },
+  { id: 'eraser', labelKey: 'paint.tools.eraser', Icon: Eraser },
+  { id: 'line', labelKey: 'paint.tools.line', Icon: Slash },
+  { id: 'rect', labelKey: 'paint.tools.rect', Icon: Square },
+  { id: 'ellipse', labelKey: 'paint.tools.ellipse', Icon: Circle },
+  { id: 'fill', labelKey: 'paint.tools.fill', Icon: PaintBucket },
+  { id: 'picker', labelKey: 'paint.tools.picker', Icon: Pipette },
 ];
 
 const SHAPE_TOOLS = new Set(['line', 'rect', 'ellipse']);
@@ -94,14 +95,15 @@ function strokeWidth(event, size) {
   return size;
 }
 
-function describeSaveError(status) {
-  if (status === 401) return 'Sign in to save your drawing.';
-  if (status === 413) return 'This drawing is too large to save.';
-  if (status === 503) return "File storage isn't available right now.";
-  return `Couldn't save the drawing (error ${status}).`;
+function describeSaveError(status, t) {
+  if (status === 401) return t('paint.errors.signInSave');
+  if (status === 413) return t('paint.errors.tooLarge');
+  if (status === 503) return t('paint.errors.storageUnavailable');
+  return t('paint.errors.saveFailed', { status });
 }
 
 export default function Paint() {
+  const { t } = useI18n();
   const { theme } = useTheme();
   const app = theme?.app || {};
 
@@ -387,7 +389,7 @@ export default function Paint() {
     const name = toPngName(fileName);
     const content = buffer.toDataURL('image/png');
     if (content.length > MAX_SAVE_CHARS) {
-      setStatus({ type: 'error', text: 'This drawing is too large to save.' });
+      setStatus({ type: 'error', text: t('paint.errors.tooLarge') });
       return;
     }
 
@@ -406,16 +408,16 @@ export default function Paint() {
         ),
       });
       if (!res.ok) {
-        setStatus({ type: 'error', text: describeSaveError(res.status) });
+        setStatus({ type: 'error', text: describeSaveError(res.status, t) });
         return;
       }
       const data = await res.json().catch(() => ({}));
       const id = data?.file?._id || file?.id;
       setFile(id ? { id, name } : null);
       setFileName(name);
-      setStatus({ type: 'success', text: `Saved "${name}" to your files.` });
+      setStatus({ type: 'success', text: t('paint.saved', { name }) });
     } catch (error) {
-      setStatus({ type: 'error', text: "Couldn't reach the server to save." });
+      setStatus({ type: 'error', text: t('paint.errors.saveNetwork') });
     } finally {
       setSaving(false);
     }
@@ -433,15 +435,15 @@ export default function Paint() {
       if (!res.ok) {
         setOpenError(
           res.status === 401
-            ? 'Sign in to open your images.'
-            : `Couldn't load your files (error ${res.status}).`,
+            ? t('paint.errors.signInOpen')
+            : t('paint.errors.loadFailed', { status: res.status }),
         );
         return;
       }
       const data = await res.json();
       setOpenList((data.files || []).filter(isOpenableImage));
     } catch {
-      setOpenError("Couldn't reach the server to load your files.");
+      setOpenError(t('paint.errors.loadNetwork'));
     }
   };
 
@@ -459,10 +461,13 @@ export default function Paint() {
       setFile({ id: entry._id, name: entry.name });
       setFileName(entry.name);
       setOpenList(null);
-      setStatus({ type: 'success', text: `Opened "${entry.name}".` });
+      setStatus({
+        type: 'success',
+        text: t('paint.opened', { name: entry.name }),
+      });
     };
     img.onerror = () => {
-      setOpenError(`Couldn't open "${entry.name}".`);
+      setOpenError(t('paint.errors.openFailed', { name: entry.name }));
     };
     img.src = `/api/files/${entry._id}`;
   };
@@ -481,15 +486,15 @@ export default function Paint() {
     >
       <div
         role="toolbar"
-        aria-label="Paint tools"
+        aria-label={t('paint.toolbarLabel')}
         className={`flex flex-wrap items-center gap-1 px-2 py-1.5 ${app.toolbar || ''}`}
       >
         <button
           type="button"
           onClick={newDrawing}
           className={toolbarButton(false)}
-          aria-label="New drawing"
-          title="New drawing"
+          aria-label={t('paint.newDrawing')}
+          title={t('paint.newDrawing')}
         >
           <FilePlus size={18} aria-hidden="true" />
         </button>
@@ -497,9 +502,9 @@ export default function Paint() {
           type="button"
           onClick={toggleOpen}
           className={toolbarButton(Boolean(openList))}
-          aria-label="Open image"
+          aria-label={t('paint.openImage')}
           aria-expanded={Boolean(openList)}
-          title="Open image"
+          title={t('paint.openImage')}
         >
           <FolderOpen size={18} aria-hidden="true" />
         </button>
@@ -508,8 +513,8 @@ export default function Paint() {
           onClick={save}
           disabled={saving}
           className={toolbarButton(false)}
-          aria-label="Save as PNG"
-          title="Save as PNG"
+          aria-label={t('paint.saveAsPng')}
+          title={t('paint.saveAsPng')}
         >
           <Save size={18} aria-hidden="true" />
         </button>
@@ -517,7 +522,7 @@ export default function Paint() {
           type="text"
           value={fileName}
           onChange={(e) => setFileName(e.target.value)}
-          aria-label="File name"
+          aria-label={t('paint.fileName')}
           className={`w-32 px-2 py-1 text-sm rounded border ${app.input || ''}`}
         />
 
@@ -528,8 +533,8 @@ export default function Paint() {
           onClick={undo}
           disabled={!canUndo}
           className={toolbarButton(false)}
-          aria-label="Undo"
-          title="Undo (Ctrl+Z)"
+          aria-label={t('paint.undo')}
+          title={t('paint.undoTitle')}
         >
           <Undo2 size={18} aria-hidden="true" />
         </button>
@@ -538,27 +543,30 @@ export default function Paint() {
           onClick={redo}
           disabled={!canRedo}
           className={toolbarButton(false)}
-          aria-label="Redo"
-          title="Redo (Ctrl+Y)"
+          aria-label={t('paint.redo')}
+          title={t('paint.redoTitle')}
         >
           <Redo2 size={18} aria-hidden="true" />
         </button>
 
         <span className="mx-1 h-6 w-px bg-current opacity-20" aria-hidden />
 
-        {TOOLS.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => selectTool(id)}
-            className={toolbarButton(tool === id)}
-            aria-label={label}
-            aria-pressed={tool === id}
-            title={label}
-          >
-            <Icon size={18} aria-hidden="true" />
-          </button>
-        ))}
+        {TOOLS.map(({ id, labelKey, Icon }) => {
+          const label = t(labelKey);
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => selectTool(id)}
+              className={toolbarButton(tool === id)}
+              aria-label={label}
+              aria-pressed={tool === id}
+              title={label}
+            >
+              <Icon size={18} aria-hidden="true" />
+            </button>
+          );
+        })}
 
         <span className="mx-1 h-6 w-px bg-current opacity-20" aria-hidden />
 
@@ -566,19 +574,19 @@ export default function Paint() {
           type="color"
           value={color}
           onChange={(e) => setColor(e.target.value)}
-          aria-label="Colour"
+          aria-label={t('paint.colour')}
           className="h-7 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
         />
         <label className="flex items-center gap-1 text-xs">
-          <span className={app.text_subtle || ''}>Size</span>
+          <span className={app.text_subtle || ''}>{t('paint.size')}</span>
           <input
             type="range"
             min={1}
             max={50}
             value={size}
             onChange={(e) => setSize(Number(e.target.value))}
-            aria-label="Brush size"
-            aria-valuetext={`${size} pixels`}
+            aria-label={t('paint.brushSize')}
+            aria-valuetext={t('paint.brushSizeValue', { size })}
             className="w-24 accent-blue-500"
           />
           <span className="w-6 tabular-nums">{size}</span>
@@ -594,11 +602,9 @@ export default function Paint() {
               {openError}
             </p>
           ) : openList.length === 0 ? (
-            <p className={app.text_subtle || ''}>
-              No images found in your files.
-            </p>
+            <p className={app.text_subtle || ''}>{t('paint.noImages')}</p>
           ) : (
-            <ul aria-label="Images in your files">
+            <ul aria-label={t('paint.imagesListLabel')}>
               {openList.map((entry) => (
                 <li key={entry._id}>
                   <button
@@ -622,7 +628,7 @@ export default function Paint() {
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label="Drawing canvas"
+          aria-label={t('paint.canvasLabel')}
           className="absolute inset-0 block cursor-crosshair select-none"
           style={{ touchAction: 'none' }}
           onPointerDown={handlePointerDown}
