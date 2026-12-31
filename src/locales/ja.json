@@ -13,6 +13,21 @@
     "moreWidgets": "その他のタスクバーウィジェット",
     "calendar": "カレンダーを開く"
   },
+  "userProfile": {
+    "title": "ユーザープロフィール",
+    "close": "閉じる",
+    "editAvatar": "アバターを編集",
+    "username": "ユーザー名:",
+    "memberSince": "登録日:",
+    "notAvailable": "情報なし",
+    "lock": "ロック",
+    "signOut": "サインアウト",
+    "signOutConfirm": "サインアウトしてもよろしいですか？",
+    "signOutYes": "サインアウトする",
+    "lockConfirm": "画面をロックしてもよろしいですか？",
+    "lockYes": "画面をロックする",
+    "cancel": "キャンセル"
+  },
   "settings": {
     "title": "システム設定",
     "appearance": "外観",
