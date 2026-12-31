@@ -20,8 +20,11 @@ export const CHANGE_PASSWORD_LIMIT = { windowMs: 15 * 60 * 1000, max: 5 };
 export const PASSWORD_MIN = 6;
 export const PASSWORD_MAX = 128;
 
-const SESSION_SECONDS = 7 * 24 * 60 * 60;
-// Same 30 days login gives a "remember me" session (see login.js).
+// Login gives a normal session a 1-day cookie around the default 7-day
+// token, and a "remember me" session 30 days for both (see login.js).
+// Reissue the same lengths here, so changing a password neither shortens
+// a remember-me session to 7 days nor lengthens a normal one to 7 days.
+const COOKIE_SECONDS = 24 * 60 * 60;
 const REMEMBER_SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 const rules = [
@@ -102,17 +105,18 @@ async function handler(req, res) {
     user.passwordChangedAt = new Date();
     await user.save();
 
-    // Keep this session signed in with a token issued after the change.
-    // A "remember me" session keeps its 30 days (login recorded it in the
-    // token) instead of dropping back to 7 days.
+    // Keep this session signed in with a token issued after the change,
+    // at the same lengths login gave it (see the constants above).
     const rememberMe = sessionClaims?.rememberMe === true;
-    const sessionSeconds = rememberMe
+    const cookieSeconds = rememberMe
       ? REMEMBER_SESSION_SECONDS
-      : SESSION_SECONDS;
+      : COOKIE_SECONDS;
     const token = rememberMe
-      ? generateToken(user._id, sessionSeconds, { rememberMe: true })
+      ? generateToken(user._id, REMEMBER_SESSION_SECONDS, {
+          rememberMe: true,
+        })
       : generateToken(user._id);
-    res.setHeader('Set-Cookie', authCookie(token, sessionSeconds));
+    res.setHeader('Set-Cookie', authCookie(token, cookieSeconds));
     return res.json({ message: 'Password changed' });
   } catch (error) {
     console.error('Change password: save failed:', error.message);

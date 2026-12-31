@@ -1,4 +1,6 @@
-
+import dbConnect from '../../../lib/mongodb';
+import { verifyToken } from '../../../lib/auth';
+import { isAuthError } from '../../../lib/authErrors';
 import User from '../../../models/User';
 import { body } from 'express-validator';
 import { withValidation } from '../../../middleware/withValidation';
@@ -33,11 +35,12 @@ async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getRequestUser(req, res);
-  if (!user) return;
-
   try {
-
+    await dbConnect();
+  } catch (error) {
+    console.error('Avatar API: database unavailable:', error.message);
+    return res.status(503).json({ error: 'Avatar storage is unavailable' });
+  }
 
   let user;
   try {
@@ -61,7 +64,7 @@ async function handler(req, res) {
     return res.json({ message: 'Avatar updated successfully' });
   } catch (error) {
     console.error('Avatar API: save failed:', error.message);
-
+    return res.status(500).json({ error: 'Failed to update avatar' });
   }
 }
 
