@@ -96,7 +96,8 @@ describe('POST /api/auth/change-password', () => {
     expect(auth.generateToken).toHaveBeenCalledWith('user-1');
     const cookie = res.headers['set-cookie'];
     expect(cookie).toMatch(/^token=fresh-token;/);
-    expect(cookie).toMatch(/Max-Age=604800/);
+    // Same 1-day cookie login gives a normal (non-remember-me) session.
+    expect(cookie).toMatch(/Max-Age=86400/);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Strict/);
   });
