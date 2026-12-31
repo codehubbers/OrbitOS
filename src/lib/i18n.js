@@ -11,6 +11,7 @@ import zhCN from '@/locales/zh-CN.json';
 import zhHK from '@/locales/zh-HK.json';
 import es from '@/locales/es.json';
 import ja from '@/locales/ja.json';
+import tr from '@/locales/tr.json';
 
 export const DEFAULT_LOCALE = 'en';
 
@@ -25,6 +26,7 @@ export const LOCALES = [
   { id: 'zh-HK', name: '粵語（香港）', dir: 'ltr', messages: zhHK },
   { id: 'es', name: 'Español', dir: 'ltr', messages: es },
   { id: 'ja', name: '日本語', dir: 'ltr', messages: ja },
+  { id: 'tr', name: 'Türkçe', dir: 'ltr', messages: tr },
 ];
 
 /**

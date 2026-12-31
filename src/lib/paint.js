@@ -74,8 +74,9 @@ export function hexToRgba(hex) {
       .map((ch) => ch + ch)
       .join('');
   }
+  // parseInt stops at the first bad character, so check the whole string first.
+  if (!/^[0-9a-f]{6}$/i.test(value)) return [0, 0, 0, 255];
   const num = parseInt(value, 16);
-  if (value.length !== 6 || Number.isNaN(num)) return [0, 0, 0, 255];
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 255];
 }
 

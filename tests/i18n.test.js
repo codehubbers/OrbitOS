@@ -42,12 +42,13 @@ describe('locale files', () => {
     }
   });
 
-  it('ships the first-rollout languages plus English and Japanese', () => {
+  it('ships the first-rollout languages plus English, Japanese and Turkish', () => {
     expect(LOCALES.map((l) => l.id).sort()).toEqual([
       'de',
       'en',
       'es',
       'ja',
+      'tr',
       'zh-CN',
       'zh-HK',
     ]);
@@ -103,6 +104,10 @@ describe('localeFromNavigator', () => {
 
   it('resolves Japanese locales to ja', () => {
     expect(localeFromNavigator('ja-JP')).toBe('ja');
+  });
+
+  it('resolves Turkish locales to tr', () => {
+    expect(localeFromNavigator('tr-TR')).toBe('tr');
   });
 });
 
