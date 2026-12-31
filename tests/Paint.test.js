@@ -386,6 +386,17 @@ describe('paint helpers', () => {
     expect(rgbToHex(255, 128, 0)).toBe('#ff8000');
   });
 
+  it('accepts upper-case hex digits', () => {
+    expect(hexToRgba('#FF8000')).toEqual([255, 128, 0, 255]);
+  });
+
+  it.each(['ff00zz', '12g456', '00000g', '#12z'])(
+    'falls back to black for the partially valid value %s',
+    (value) => {
+      expect(hexToRgba(value)).toEqual([0, 0, 0, 255]);
+    },
+  );
+
   it('names files as PNG and recognises openable images', () => {
     expect(toPngName('drawing')).toBe('drawing.png');
     expect(toPngName('a.PNG')).toBe('a.PNG');

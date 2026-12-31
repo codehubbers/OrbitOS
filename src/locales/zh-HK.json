@@ -10,6 +10,21 @@
     "startMenu": "開始選單",
     "calendar": "開啟日曆"
   },
+  "userProfile": {
+    "title": "用戶資料",
+    "close": "關閉",
+    "editAvatar": "編輯頭像",
+    "username": "用戶名稱：",
+    "memberSince": "註冊日期：",
+    "notAvailable": "暫無",
+    "lock": "鎖定",
+    "signOut": "登出",
+    "signOutConfirm": "你確定要登出嗎？",
+    "signOutYes": "係，登出",
+    "lockConfirm": "你確定要鎖定螢幕嗎？",
+    "lockYes": "係，鎖定螢幕",
+    "cancel": "取消"
+  },
   "settings": {
     "title": "系統設定",
     "appearance": "外觀",
