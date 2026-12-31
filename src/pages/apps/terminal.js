@@ -496,9 +496,9 @@ export default function Terminal() {
       r: theme === 'dark' ? 'text-red-500' : 'text-red-600',
       g: theme === 'dark' ? 'text-green-500' : 'text-green-600',
       b: theme === 'dark' ? 'text-blue-500' : 'text-blue-600',
-      y: 'text-yellow-400' /* suitable for both light and dark themes */,
+      y: theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600',
       m: theme === 'dark' ? 'text-purple-400' : 'text-purple-600',
-      c: theme === 'dark' ? 'text-cyan-500' : 'text-cyan-400',
+      c: theme === 'dark' ? 'text-cyan-500' : 'text-cyan-600',
     };
 
     const regex = /\[([kwrgbymc])](.*?)\[\/\1]/g;
