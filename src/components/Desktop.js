@@ -9,6 +9,7 @@ import useStartupSound from '@/hooks/useStartupSound';
 import useDesktopLayout from '@/hooks/useDesktopLayout';
 import { useI18n } from '@/context/I18nContext';
 import { useContextMenu } from '@/context/ContextMenuContext';
+import { useNotification } from '@/system/services/NotificationRegistry';
 
 import AppIcon from './AppIcon';
 import Window from './Window';
@@ -133,6 +134,7 @@ export default function Desktop() {
   const { theme } = useTheme();
   const { wallpaper, availableWallpapers, changeWallpaper } = useSettings();
   const { openMenu } = useContextMenu();
+  const { showNotification } = useNotification();
   const { user, refreshUser } = useAuth();
   // Plays the startup sound once per session when enabled in Settings.
   useStartupSound();
@@ -283,17 +285,23 @@ export default function Desktop() {
                 'orbitos-current-note',
                 JSON.stringify(file),
               );
-              window.dispatchEvent(
-                new CustomEvent('show-notification', {
-                  detail: {
-                    message: 'Note saved successfully!',
-                    type: 'success',
-                  },
-                }),
+              showNotification('Note saved successfully!', 'success', 5000, {
+                appId: 'notes',
+              });
+            } else {
+              const body = await response.json().catch(() => ({}));
+              showNotification(
+                body?.error || 'Failed to save note',
+                'error',
+                5000,
+                { appId: 'notes' },
               );
             }
           } catch (error) {
             console.error('Save failed:', error);
+            showNotification('Failed to save note', 'error', 5000, {
+              appId: 'notes',
+            });
           }
         },
         onSaveAs: async () => {
@@ -332,22 +340,23 @@ export default function Desktop() {
                 }),
               );
 
-              window.dispatchEvent(
-                new CustomEvent('show-notification', {
-                  detail: {
-                    message: `File saved as "${fileName}"`,
-                    type: 'success',
-                  },
-                }),
+              showNotification(`File saved as "${fileName}"`, 'success', 5000, {
+                appId: 'notes',
+              });
+            } else {
+              const body = await response.json().catch(() => ({}));
+              showNotification(
+                body?.error || 'Failed to save note',
+                'error',
+                5000,
+                { appId: 'notes' },
               );
             }
           } catch (error) {
             console.error('Save As failed:', error);
-            window.dispatchEvent(
-              new CustomEvent('show-notification', {
-                detail: { message: 'Failed to save file', type: 'error' },
-              }),
-            );
+            showNotification('Failed to save file', 'error', 5000, {
+              appId: 'notes',
+            });
           }
         },
         onPrint: () => window.print(),

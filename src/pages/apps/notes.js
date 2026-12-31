@@ -641,11 +641,12 @@ const Notes = ({
         notifyNotes('Note saved successfully!', 'success');
         setHasChanges(false);
       } else {
-        throw new Error('Save failed');
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || 'Save failed');
       }
     } catch (error) {
       console.error('Save failed:', error);
-      notifyNotes('Failed to save note', 'error');
+      notifyNotes(error.message || 'Failed to save note', 'error');
     }
   };
 
@@ -678,11 +679,12 @@ const Notes = ({
 
         notifyNotes(`Note saved as "${savedFile.name}"`, 'success');
       } else {
-        throw new Error('Save As failed');
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error || 'Save As failed');
       }
     } catch (error) {
       console.error('Save As failed:', error);
-      notifyNotes('Failed to save note', 'error');
+      notifyNotes(error.message || 'Failed to save note', 'error');
     }
   };
 
