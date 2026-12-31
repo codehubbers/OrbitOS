@@ -44,6 +44,19 @@ export default function AvatarEditor({ currentAvatar, onSave, onClose }) {
       const img = new Image();
 
       img.onload = async () => {
+        // A file can decode to nothing: onload fires with a 0 size, which
+        // would make the cover scale below Infinity and drawImage throw
+        // where the outer try/catch cannot see it. Say so instead, like
+        // the onerror path below.
+        if (!img.naturalWidth || !img.naturalHeight) {
+          showNotification(
+            'That file is not an image OrbitOS can read.',
+            'error',
+          );
+          setSelectedImage(null);
+          return;
+        }
+
         canvas.width = 200;
         canvas.height = 200;
 

@@ -39,7 +39,12 @@ describe('Save', () => {
 
   beforeEach(() => {
     global.Image = function FakeImage() {
-      image = { width: 400, height: 200 };
+      image = {
+        width: 400,
+        height: 200,
+        naturalWidth: 400,
+        naturalHeight: 200,
+      };
       return image;
     };
     jest
@@ -64,6 +69,30 @@ describe('Save', () => {
     await act(async () => image.onload());
     expect(context.drawImage).toHaveBeenCalledWith(image, -200, -100, 400, 200);
     expect(onSave).toHaveBeenCalledWith('data:image/jpeg;base64,AA==');
+  });
+
+  it('says so when the image loads with no size', async () => {
+    const onSave = jest.fn().mockResolvedValue();
+    const { container } = render(
+      <AvatarEditor onSave={onSave} onClose={jest.fn()} />,
+    );
+    await pick(container);
+    fireEvent.click(screen.getByText('Save'));
+    // onload fires, but the file decoded to nothing: dividing by a 0
+    // dimension would make the cover scale Infinity and drawImage throw.
+    image.width = 0;
+    image.height = 0;
+    image.naturalWidth = 0;
+    image.naturalHeight = 0;
+    context.drawImage.mockClear();
+    await act(async () => image.onload());
+    expect(mockShowNotification).toHaveBeenCalledWith(
+      'That file is not an image OrbitOS can read.',
+      'error',
+    );
+    expect(context.drawImage).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText('Choose Image')).toBeInTheDocument();
   });
 
   it('says so when the file cannot be read', async () => {
