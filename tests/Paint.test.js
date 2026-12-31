@@ -292,6 +292,35 @@ describe('Paint saving', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the server error message on 413 and 403', async () => {
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 413,
+      json: async () => ({
+        error: 'Storage quota exceeded: 4 KB remaining of 1 MB',
+      }),
+    });
+    const { unmount } = render(<Paint />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save as PNG' }));
+    expect(
+      await screen.findByText('Storage quota exceeded: 4 KB remaining of 1 MB'),
+    ).toBeInTheDocument();
+    unmount();
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      json: async () => ({
+        error: 'Storing files is turned off for this account',
+      }),
+    });
+    render(<Paint />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save as PNG' }));
+    expect(
+      await screen.findByText('Storing files is turned off for this account'),
+    ).toBeInTheDocument();
+  });
+
   it('lists only images from the user files when opening', async () => {
     global.fetch.mockResolvedValue({
       ok: true,

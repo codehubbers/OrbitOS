@@ -94,8 +94,9 @@ function strokeWidth(event, size) {
   return size;
 }
 
-function describeSaveError(status) {
+function describeSaveError(status, message) {
   if (status === 401) return 'Sign in to save your drawing.';
+  if ((status === 413 || status === 403) && message) return message;
   if (status === 413) return 'This drawing is too large to save.';
   if (status === 503) return "File storage isn't available right now.";
   return `Couldn't save the drawing (error ${status}).`;
@@ -406,7 +407,14 @@ export default function Paint() {
         ),
       });
       if (!res.ok) {
-        setStatus({ type: 'error', text: describeSaveError(res.status) });
+        const body =
+          res.status === 413 || res.status === 403
+            ? await res.json().catch(() => ({}))
+            : null;
+        setStatus({
+          type: 'error',
+          text: describeSaveError(res.status, body?.error),
+        });
         return;
       }
       const data = await res.json().catch(() => ({}));

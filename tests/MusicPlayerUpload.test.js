@@ -116,3 +116,31 @@ it("follows the user's own lower limit", async () => {
     expect.anything(),
   );
 });
+
+it('shows the server quota message when a 413 response reports remaining space', async () => {
+  global.fetch = jest.fn((url) => {
+    if (url === '/api/files/upload') {
+      return Promise.resolve({
+        ok: false,
+        status: 413,
+        json: () =>
+          Promise.resolve({
+            error: 'Storage quota exceeded: 2 KB remaining of 1 MB',
+            remainingBytes: 2048,
+          }),
+      });
+    }
+    return Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ files: [] }),
+    });
+  });
+
+  const input = await openMyFiles();
+  const file = new File(['fLaC'], 'song.flac', { type: 'audio/flac' });
+  fireEvent.change(input, { target: { files: [file] } });
+
+  expect(
+    await screen.findByText('Storage quota exceeded: 2 KB remaining of 1 MB'),
+  ).toBeInTheDocument();
+});

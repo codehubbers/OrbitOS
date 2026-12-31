@@ -167,13 +167,14 @@ function LibraryPanel({ theme }) {
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(
-          res.status === 413
-            ? `Upload failed: the file is too large${
-                body.maxBytes
-                  ? ` (limit ${formatMegabytes(body.maxBytes)})`
-                  : ''
-              }.`
-            : 'Upload failed',
+          body.error ||
+            (res.status === 413
+              ? `Upload failed: the file is too large${
+                  body.maxBytes
+                    ? ` (limit ${formatMegabytes(body.maxBytes)})`
+                    : ''
+                }.`
+              : 'Upload failed'),
         );
       }
       const data = await res.json();
