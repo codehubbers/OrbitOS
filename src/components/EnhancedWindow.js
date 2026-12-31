@@ -1,11 +1,12 @@
 // src/components/EnhancedWindow.js
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import SnapLayoutPicker from '@/system/components/SnapLayoutPicker';
+import { focusRing } from '@/system/components/WindowTitleBar';
 import getSnapLayoutPicker from '@/lib/snapLayoutPicker';
 import { TASKBAR_HEIGHT } from '@/system/config/window';
 
@@ -20,6 +21,8 @@ export default function EnhancedWindow({
   keyShortcutService,
 }) {
   const { state, dispatch } = useApp();
+  // Labels the window (role="dialog") with its title bar text (#81).
+  const titleId = useId();
   const [size, setSize] = useState(DEFAULT_SIZE);
   const { theme } = useTheme();
   const [position, setPosition] = useState({
@@ -134,6 +137,8 @@ export default function EnhancedWindow({
           transition={{ duration: 0.2, ease: 'easeOut' }}
           className={`absolute ${theme.window.bg} ${theme.window.border} border rounded-lg shadow-lg overflow-hidden`}
           data-testid={`app-window-${app.id}`}
+          role="dialog"
+          aria-labelledby={titleId}
           style={{
             left: isMaximized ? 0 : position.x,
             top: isMaximized ? 0 : position.y,
@@ -160,19 +165,23 @@ export default function EnhancedWindow({
               {topBarService?.icon && (
                 <img src={topBarService.icon} alt="" className="w-4 h-4" />
               )}
-              <span className={`font-medium text-sm ${theme.window.text}`}>
+              <span
+                id={titleId}
+                className={`font-medium text-sm ${theme.window.text}`}
+              >
                 {topBarService?.getDisplayTitle() || app.name}
               </span>
             </div>
             <div
-              className="flex items-center gap-1"
+              className={`flex items-center gap-1 ${theme.window.text}`}
+              data-testid="window-controls"
               onMouseDown={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}
             >
               {snapPicker && <SnapLayoutPicker theme={theme} {...snapPicker} />}
               <button
                 onClick={handleToggleAlwaysOnTop}
-                className={`w-3 h-3 rounded-full transition-colors ${
+                className={`w-3 h-3 rounded-full transition-colors ${focusRing} ${
                   app.alwaysOnTop === true
                     ? 'bg-green-500 hover:bg-green-600'
                     : 'bg-gray-400 hover:bg-gray-500'
@@ -190,19 +199,19 @@ export default function EnhancedWindow({
               />
               <button
                 onClick={handleMinimize}
-                className="w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors"
+                className={`w-3 h-3 bg-yellow-500 hover:bg-yellow-600 rounded-full transition-colors ${focusRing}`}
                 title="Minimize"
                 aria-label="Minimize window"
               />
               <button
                 onClick={handleToggleMaximize}
-                className="w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600"
+                className={`w-3 h-3 bg-blue-500 rounded-full hover:bg-blue-600 ${focusRing}`}
                 title={isMaximized ? 'Restore' : 'Maximize'}
                 aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
               />
               <button
                 onClick={handleClose}
-                className="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600"
+                className={`w-3 h-3 bg-red-500 rounded-full hover:bg-red-600 ${focusRing}`}
                 title="Close"
                 aria-label="Close window"
               />
@@ -234,7 +243,7 @@ export default function EnhancedWindow({
 
                   {activeDropdown === dropdown.label && (
                     <div
-                      className={`absolute top-full left-0 mt-1 rounded shadow-lg min-w-48 z-50 py-1 ${theme.app.dropdown_bg}`}
+                      className={`absolute top-full start-0 mt-1 rounded shadow-lg min-w-48 z-50 py-1 ${theme.app.dropdown_bg}`}
                     >
                       {dropdown.items.map((item, index) =>
                         item.type === 'separator' ? (
@@ -252,7 +261,7 @@ export default function EnhancedWindow({
                               handleMenuItemClick(item.action);
                             }}
                             disabled={item.disabled}
-                            className={`w-full text-left px-3 py-2 flex justify-between items-center ${theme.app.text} ${
+                            className={`w-full text-start px-3 py-2 flex justify-between items-center ${theme.app.text} ${
                               item.disabled
                                 ? 'opacity-50 cursor-not-allowed'
                                 : theme.app.dropdown_item_hover
@@ -261,7 +270,8 @@ export default function EnhancedWindow({
                             <span>{item.label}</span>
                             {item.shortcut && (
                               <span
-                                className={`text-xs ml-4 ${theme.app.text_subtle}`}
+                                dir="ltr"
+                                className={`text-xs ms-4 ${theme.app.text_subtle}`}
                               >
                                 {item.shortcut}
                               </span>
@@ -277,7 +287,7 @@ export default function EnhancedWindow({
               {/* Markdown Formatting Buttons */}
               {app.id === 'notes' && markdownActions && (
                 <div
-                  className={`flex items-center gap-1 ml-4 border-l pl-4 ${theme.app.border}`}
+                  className={`flex items-center gap-1 ms-4 border-s ps-4 ${theme.app.border}`}
                 >
                   <button
                     onMouseDown={(e) => e.preventDefault()}
@@ -323,7 +333,7 @@ export default function EnhancedWindow({
               )}
 
               {infoService && (
-                <div className="ml-auto">
+                <div className="ms-auto">
                   <button
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {

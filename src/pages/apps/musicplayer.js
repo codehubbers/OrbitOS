@@ -7,6 +7,8 @@ import {
   MAX_AUDIO_UPLOAD_BYTES,
 } from '@/context/MusicContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
+import { formatMegabytes, maxUploadBytesFor } from '@/lib/uploadLimits';
 
 const formatTime = (seconds) => {
   if (!seconds || Number.isNaN(seconds)) return '0:00';
@@ -93,6 +95,9 @@ function Visualiser({ isPlaying, getAnalyser }) {
  */
 function LibraryPanel({ theme }) {
   const { addTrack, playlist } = useMusic();
+  const { user } = useAuth();
+  // The user's own limit, never above the player's; the server checks again.
+  const maxBytes = Math.min(maxUploadBytesFor(user), MAX_AUDIO_UPLOAD_BYTES);
   const [files, setFiles] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -127,7 +132,7 @@ function LibraryPanel({ theme }) {
     });
   };
 
-  const handleUpload = (event) => {
+  const handleUpload = async (event) => {
     const file = event.target.files[0];
     event.target.value = '';
     if (!file) return;
@@ -135,47 +140,53 @@ function LibraryPanel({ theme }) {
       setError('Please choose an audio file (mp3, wav, ogg, m4a, flac…).');
       return;
     }
-    if (file.size > MAX_AUDIO_UPLOAD_BYTES) {
+    if (file.size > maxBytes) {
       setError(
-        `"${file.name}" is too large. The maximum upload size is ${
-          MAX_AUDIO_UPLOAD_BYTES / (1024 * 1024)
-        } MB.`,
+        `"${file.name}" is too large. The maximum upload size is ${formatMegabytes(
+          maxBytes,
+        )}.`,
       );
       return;
     }
     setError(null);
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const res = await fetch('/api/files', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: file.name,
-            content: e.target.result,
-            mimeType: file.type || 'audio/mpeg',
-          }),
-        });
-        if (!res.ok) {
-          throw new Error(
-            res.status === 413
-              ? 'Upload failed: the file is too large.'
-              : 'Upload failed',
-          );
-        }
-        const data = await res.json();
-        addFileTrack(data.file);
-        scanFiles();
-      } catch (err) {
-        setError(err.message);
+    // Sent as multipart/form-data: the server streams it into GridFS (#128),
+    // without the base64 overhead of a data URL inside JSON.
+    // Some systems give no type for .flac or .m4a: keep the old audio/mpeg
+    // fallback, or the part would go out as application/octet-stream and be
+    // refused. Wrapping in a File does not copy the bytes.
+    const typed = file.type
+      ? file
+      : new File([file], file.name, { type: 'audio/mpeg' });
+    const form = new FormData();
+    form.append('file', typed, file.name);
+    try {
+      const res = await fetch('/api/files/upload', {
+        method: 'POST',
+        body: form,
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(
+          res.status === 413
+            ? `Upload failed: the file is too large${
+                body.maxBytes
+                  ? ` (limit ${formatMegabytes(body.maxBytes)})`
+                  : ''
+              }.`
+            : 'Upload failed',
+        );
       }
-    };
-    reader.readAsDataURL(file);
+      const data = await res.json();
+      addFileTrack(data.file);
+      scanFiles();
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center space-x-2 mb-2">
+      <div className="flex items-center gap-x-2 mb-2">
         <button
           onClick={() => fileInputRef.current?.click()}
           className={`px-3 py-1.5 rounded-lg text-sm ${theme.app.button}`}
@@ -222,7 +233,7 @@ function LibraryPanel({ theme }) {
             return (
               <div
                 key={file._id}
-                className="w-full flex items-center space-x-3 px-3 py-2"
+                className="w-full flex items-center gap-x-3 px-3 py-2"
               >
                 <span className="text-lg">🎧</span>
                 <span className="flex-1 min-w-0">
@@ -286,7 +297,7 @@ export default function MusicPlayer() {
       className={`flex flex-col h-full ${theme.app.bg} ${theme.app.text} p-4 select-none`}
     >
       {/* Now playing */}
-      <div className="flex items-center space-x-4 mb-4">
+      <div className="flex items-center gap-x-4 mb-4">
         <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-4xl shadow-lg shrink-0">
           🎷
         </div>
@@ -316,7 +327,7 @@ export default function MusicPlayer() {
       <Visualiser isPlaying={isPlaying} getAnalyser={getAnalyser} />
 
       {/* Seek bar */}
-      <div className="mt-3">
+      <div dir="ltr" className="mt-3">
         <input
           type="range"
           min={0}
@@ -336,7 +347,10 @@ export default function MusicPlayer() {
       </div>
 
       {/* Transport controls */}
-      <div className="flex items-center justify-center space-x-6 my-3 text-2xl">
+      <div
+        dir="ltr"
+        className="flex items-center justify-center gap-x-6 my-3 text-2xl"
+      >
         <button
           onClick={toggleShuffle}
           className={`text-lg ${shuffle ? 'text-purple-500' : theme.app.text_subtle} hover:scale-110 transition-transform`}
@@ -381,7 +395,7 @@ export default function MusicPlayer() {
       </div>
 
       {/* Volume */}
-      <div className="flex items-center space-x-2 mb-4">
+      <div className="flex items-center gap-x-2 mb-4">
         <button
           onClick={toggleMute}
           className="text-lg"
@@ -403,7 +417,7 @@ export default function MusicPlayer() {
       </div>
 
       {/* Playlist / My Files tabs */}
-      <div className="flex space-x-1 mb-2">
+      <div className="flex gap-x-1 mb-2">
         {[
           { id: 'playlist', label: 'Playlist' },
           { id: 'library', label: 'My Files' },
@@ -443,7 +457,7 @@ export default function MusicPlayer() {
               <button
                 key={track.id}
                 onClick={() => playTrack(index)}
-                className={`w-full flex items-center space-x-3 px-3 py-2 text-left transition-colors ${
+                className={`w-full flex items-center gap-x-3 px-3 py-2 text-start transition-colors ${
                   isCurrent
                     ? 'bg-purple-500/15 text-purple-600'
                     : theme.app.dropdown_item_hover

@@ -17,6 +17,10 @@ const FileSchema = new mongoose.Schema({
   lastModified: { type: Date, default: Date.now },
   isPublic: { type: Boolean, default: false },
   mimeType: { type: String, default: 'text/plain' },
+  // Binary files uploaded through POST /api/files/upload keep their bytes in
+  // GridFS (#128): `content` stays empty and these point at the bytes.
+  gridfsId: { type: mongoose.Schema.Types.ObjectId, default: undefined },
+  size: { type: Number, default: undefined },
 });
 
 // Every listing and launcher search filters on owner OR collaborator and

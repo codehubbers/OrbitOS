@@ -399,9 +399,9 @@ export default function AppStoreApp() {
               placeholder="Search apps..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full px-4 py-3 pl-12 rounded-lg ${theme.app.table} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              className={`w-full px-4 py-3 ps-12 rounded-lg ${theme.app.table} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
             />
-            <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-xl">
+            <div className="absolute start-4 top-1/2 transform -translate-y-1/2 text-xl">
               🔍
             </div>
           </div>
@@ -471,7 +471,10 @@ export default function AppStoreApp() {
               disabled={currentPage === 1}
               className={`px-4 py-2 rounded-lg ${theme.app.button} disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transition-transform`}
             >
-              ← Back
+              <span aria-hidden="true" className="inline-block rtl:rotate-180">
+                ←
+              </span>{' '}
+              Back
             </button>
 
             <div className="flex gap-2">
@@ -499,7 +502,10 @@ export default function AppStoreApp() {
               disabled={currentPage === totalPages}
               className={`px-4 py-2 rounded-lg ${theme.app.button} disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transition-transform`}
             >
-              Forward →
+              Forward{' '}
+              <span aria-hidden="true" className="inline-block rtl:rotate-180">
+                →
+              </span>
             </button>
           </div>
         )}

@@ -127,7 +127,7 @@ const TabManager = ({ groupId, onClose }) => {
             <motion.button
               key={tab.id}
               onClick={() => switchTab(tab.id)}
-              className={`flex items-center space-x-2 px-4 py-2 border-r border-gray-200 dark:border-gray-600 whitespace-nowrap ${
+              className={`flex items-center gap-x-2 px-4 py-2 border-e border-gray-200 dark:border-gray-600 whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400'
                   : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600'
@@ -142,7 +142,7 @@ const TabManager = ({ groupId, onClose }) => {
                   e.stopPropagation();
                   removeTab(tab.id);
                 }}
-                className="ml-2 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
+                className="ms-2 text-gray-400 hover:text-red-500 dark:hover:text-red-400"
               >
                 ×
               </button>
