@@ -50,8 +50,17 @@ jest.mock('@/context/ContextMenuContext', () => ({
   useContextMenu: () => ({ openMenu: jest.fn() }),
 }));
 
+let mockLocale = 'en';
+
 jest.mock('@/context/I18nContext', () => ({
-  useI18n: () => ({ t: (key) => key }),
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
 }));
 
 jest.mock('@/context/AuthContext', () => ({
@@ -106,6 +115,7 @@ const FILES = [
 ];
 
 beforeEach(() => {
+  mockLocale = 'en';
   jest.clearAllMocks();
   global.fetch = jest.fn(() =>
     Promise.resolve({ ok: true, json: async () => ({ files: FILES }) }),
@@ -336,5 +346,26 @@ describe('opening images from the File Manager', () => {
       screen.getByRole('button', { name: 'Open beach.jpg' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Open notes.txt' })).toBeNull();
+  });
+
+  it('renders localized gallery and viewer controls in another locale', async () => {
+    mockLocale = 'de';
+    render(<PhotosApp />);
+
+    expect(
+      await screen.findByRole('heading', { name: /Fotos/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'beach.jpg öffnen' }),
+    );
+    expect(
+      screen.getByRole('region', { name: 'Bildbetrachter: beach.jpg' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Zurück zur Galerie' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Als Hintergrundbild festlegen' }),
+    ).toBeInTheDocument();
   });
 });

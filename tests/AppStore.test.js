@@ -1,6 +1,19 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import AppStoreApp from '@/pages/apps/appstore';
 
+let mockLocale = 'en';
+
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => {
+    const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    return {
+      locale: mockLocale,
+      t: (key, vars) =>
+        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+    };
+  },
+}));
+
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ theme: { app: {} } }),
 }));
@@ -29,6 +42,7 @@ const minimalPackage = {
 
 describe('App Store with a minimal package', () => {
   beforeEach(() => {
+    mockLocale = 'en';
     global.fetch = jest.fn().mockResolvedValue({
       json: () => Promise.resolve([minimalPackage]),
     });
@@ -46,5 +60,23 @@ describe('App Store with a minimal package', () => {
 
     fireEvent.change(search, { target: { value: 'nothing-matches' } });
     expect(screen.queryByText('Terminal')).not.toBeInTheDocument();
+  });
+
+  it('renders localized controls and empty state in another locale', async () => {
+    mockLocale = 'de';
+    render(<AppStoreApp />);
+
+    expect(
+      await screen.findByPlaceholderText('Apps suchen...'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 App gefunden')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Installieren' }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('Apps suchen...'), {
+      target: { value: 'missing-app' },
+    });
+    expect(screen.getByText('Keine Apps gefunden')).toBeInTheDocument();
   });
 });

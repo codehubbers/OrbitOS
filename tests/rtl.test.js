@@ -205,7 +205,9 @@ describe('Inherently LTR elements inside RTL containers (#100)', () => {
   it('keeps Terminal input and output LTR', () => {
     const { container } = render(
       <div dir="rtl">
-        <Terminal />
+        <I18nProvider>
+          <Terminal />
+        </I18nProvider>
       </div>,
     );
     const terminalRoot = container.querySelector('[dir="ltr"]');
