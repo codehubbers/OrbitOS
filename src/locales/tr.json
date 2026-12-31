@@ -83,7 +83,10 @@
     "share": "Paylaş",
     "delete": "Sil",
     "unshare": "Paylaşımı kaldır",
-    "noActions": "Kullanılabilir işlem yok"
+    "noActions": "Kullanılabilir işlem yok",
+    "storageLabel": "Depolama",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Depolama devre dışı ({{used}} kullanılıyor)"
   },
   "launcher": {
     "title": "Ara",
