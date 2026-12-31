@@ -95,6 +95,8 @@ export default async function handler(req, res) {
           .map((file) => file._id);
 
         if (missingIds.length > 0 && typeof File.aggregate === 'function') {
+          // Legacy rows written before `size` was stored fall back to content
+          // byte length; base64 data URLs estimate ~4/3 of their decoded size.
           const sizes = await File.aggregate([
             { $match: { _id: { $in: missingIds } } },
             {
