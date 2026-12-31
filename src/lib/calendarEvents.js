@@ -7,6 +7,9 @@ export const TITLE_MAX_LENGTH = 200;
 export const REMINDER_MAX_MINUTES = 7 * 24 * 60;
 // A single GET never returns more than this many events.
 export const EVENTS_LIST_LIMIT = 1000;
+// Soft per-user storage cap for POST /api/events (kept separate from the
+// GET page size so changing one never silently changes the other).
+export const EVENTS_MAX_PER_USER = 1000;
 
 // Colour categories. Stored as the key; the UI maps each to a swatch.
 export const EVENT_COLORS = [

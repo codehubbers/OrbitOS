@@ -31,11 +31,13 @@ const getDb = () => {
 };
 
 export async function cacheDriveFiles(files) {
+  if (!Array.isArray(files)) return;
   const db = getDb();
   if (!db) return; // Do nothing if we're on the server.
 
   const dbInstance = await db;
   const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+  await tx.store.clear();
   await Promise.all(files.map((file) => tx.store.put(file)));
   await tx.done;
   console.log('Google Drive files cached successfully.');
