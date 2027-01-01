@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react';
 import LoginForm from '@/components/auth/LoginForm';
 import RegisterForm from '@/components/auth/RegisterForm';
+import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
 
 const mockAuth = {
   login: jest.fn(),
@@ -211,6 +212,114 @@ describe('RegisterForm username check', () => {
     await wait();
     expect(global.fetch).toHaveBeenCalledWith(
       '/api/auth/check-username/a%2Fb%3Fc',
+    );
+  });
+});
+
+describe('Forgot password', () => {
+  const renderForgot = (props = {}) =>
+    render(<ForgotPasswordForm onBack={jest.fn()} theme={THEME} {...props} />);
+
+  const okJson = (data = {}) => ({ ok: true, json: async () => data });
+
+  it('wires the login button to the forgot-password step', () => {
+    const onForgotPassword = jest.fn();
+    render(
+      <LoginForm
+        onSuccess={jest.fn()}
+        onBack={jest.fn()}
+        onForgotPassword={onForgotPassword}
+        theme={THEME}
+      />,
+    );
+    click('Forgot password?');
+    expect(onForgotPassword).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the registered email and announces what happens next', async () => {
+    global.fetch.mockResolvedValue(okJson({ message: 'ok' }));
+    renderForgot();
+    typeIn('Email Address', 'ada@example.com');
+    click('Send reset code');
+
+    expect(await screen.findByLabelText('Reset code')).toBeTruthy();
+    expect(screen.getByRole('status')).toHaveTextContent('code has been sent');
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/auth/forgot-password',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('requires an email before asking for a code', async () => {
+    global.fetch.mockResolvedValue(okJson());
+    renderForgot();
+    click('Send reset code');
+
+    expect(await screen.findByText('Email is required')).toBeTruthy();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('shows and pre-fills the development code when the API returns one', async () => {
+    const devCode = 'd'.repeat(64);
+    global.fetch.mockResolvedValue(okJson({ devResetToken: devCode }));
+    renderForgot();
+    typeIn('Email Address', 'ada@example.com');
+    click('Send reset code');
+
+    const tokenInput = await screen.findByLabelText('Reset code');
+    expect(tokenInput.value).toBe(devCode);
+    expect(screen.getByRole('status')).toHaveTextContent(devCode);
+  });
+
+  it('starts on the reset step when the emailed link carried a code', () => {
+    renderForgot({ initialToken: 'e'.repeat(64) });
+    expect(screen.getByLabelText('Reset code').value).toBe('e'.repeat(64));
+    expect(screen.getByLabelText('New password')).toBeTruthy();
+  });
+
+  it('announces mismatched new passwords without calling the API', async () => {
+    renderForgot({ initialToken: 'e'.repeat(64) });
+    typeIn('New password', 'brand-new-pass');
+    typeIn('Confirm Password', 'different-pass');
+    click('Reset password');
+
+    expect(await screen.findByText('Passwords do not match')).toBeTruthy();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('resets the password and points back to sign in', async () => {
+    global.fetch.mockResolvedValue(okJson({ message: 'reset' }));
+    renderForgot({ initialToken: 'e'.repeat(64) });
+    typeIn('New password', 'brand-new-pass');
+    typeIn('Confirm Password', 'brand-new-pass');
+    click('Reset password');
+
+    expect(
+      await screen.findByText(/Your password has been reset/),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Back to sign in' }),
+    ).toBeTruthy();
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/auth/reset-password',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('announces a rejected reset code', async () => {
+    global.fetch.mockResolvedValue({
+      ok: false,
+      json: async () => ({
+        error: 'This reset link is invalid or has expired',
+      }),
+    });
+    renderForgot({ initialToken: 'e'.repeat(64) });
+    typeIn('New password', 'brand-new-pass');
+    typeIn('Confirm Password', 'brand-new-pass');
+    click('Reset password');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'invalid or has expired',
     );
   });
 });

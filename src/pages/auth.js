@@ -1,16 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTheme } from '@/context/ThemeContext';
 import ThemeRegistry from '@/themes/ThemeRegistry';
 import { getThemePresentation } from '@/themes/themePresentation';
 import LoginForm from '@/components/auth/LoginForm';
 import RegisterForm from '@/components/auth/RegisterForm';
+import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Auth() {
   const [step, setStep] = useState('choose');
   const { theme, switchTheme } = useTheme();
   const router = useRouter();
+  // The reset link in the email lands here: /auth?resetToken=<code>.
+  const { resetToken } = router.query;
+  const [initialResetToken, setInitialResetToken] = useState('');
+
+  useEffect(() => {
+    if (typeof resetToken === 'string' && resetToken) {
+      setInitialResetToken(resetToken);
+      setStep('forgot');
+      // Keep the code out of the address bar and browser history.
+      router.replace('/auth', undefined, { shallow: true }).catch(() => {});
+    }
+    // Runs once per landing, when the query first carries a token.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetToken]);
   const authPresentation = getThemePresentation(theme.id).auth;
 
   const handleThemeChange = (themeId) => switchTheme(themeId);
@@ -148,7 +163,17 @@ export default function Auth() {
               key="login"
               onSuccess={handleAuthSuccess}
               onBack={() => setStep('choose')}
+              onForgotPassword={() => setStep('forgot')}
               theme={theme}
+            />
+          )}
+
+          {step === 'forgot' && (
+            <ForgotPasswordForm
+              key="forgot"
+              theme={theme}
+              initialToken={initialResetToken}
+              onBack={() => setStep('login')}
             />
           )}
 

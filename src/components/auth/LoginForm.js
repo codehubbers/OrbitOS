@@ -5,7 +5,12 @@ import { getThemePresentation } from '@/themes/themePresentation';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 
-export default function LoginForm({ onSuccess, onBack, theme }) {
+export default function LoginForm({
+  onSuccess,
+  onBack,
+  onForgotPassword,
+  theme,
+}) {
   const emailId = useId();
   const passwordId = useId();
   const [formData, setFormData] = useState({
@@ -249,6 +254,7 @@ export default function LoginForm({ onSuccess, onBack, theme }) {
             </label>
             <button
               type="button"
+              onClick={onForgotPassword}
               className="text-sm text-[color:var(--auth-link)] transition-colors hover:text-[color:var(--auth-heading)]"
             >
               {t('auth.login.forgotPassword')}

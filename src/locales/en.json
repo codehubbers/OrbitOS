@@ -483,6 +483,25 @@
       "termsRequired": "You must accept the terms and conditions",
       "submit": "Create Account",
       "submitting": "Creating Account..."
+    },
+    "forgotPassword": {
+      "title": "Forgot password?",
+      "requestSubtitle": "Enter the email you registered with and we will send you a reset code.",
+      "resetSubtitle": "Enter the reset code from your email and choose a new password.",
+      "sent": "If an account with that email exists, a password reset code has been sent.",
+      "devCode": "Development code (no email configured):",
+      "tokenLabel": "Reset code",
+      "tokenPlaceholder": "Paste the reset code from your email",
+      "tokenRequired": "Reset code is required",
+      "newPasswordLabel": "New password",
+      "sendCode": "Send reset code",
+      "sending": "Sending...",
+      "resetPassword": "Reset password",
+      "resetting": "Resetting...",
+      "requestFailed": "Could not send the reset code. Try again.",
+      "resetFailed": "Could not reset your password. Try again.",
+      "success": "Your password has been reset. You can now sign in with it.",
+      "backToLogin": "Back to sign in"
     }
   }
 }

@@ -28,6 +28,19 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null,
   },
+  // Password-reset code (forgot password): only the SHA-256 hash of the
+  // code sent to the user is stored, with its expiry. Cleared when the
+  // password is reset or the code is replaced by a newer request.
+  passwordResetTokenHash: {
+    type: String,
+    select: false,
+    default: null,
+  },
+  passwordResetExpiresAt: {
+    type: Date,
+    select: false,
+    default: null,
+  },
   displayName: {
     type: String,
     trim: true,

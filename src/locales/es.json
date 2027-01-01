@@ -483,6 +483,25 @@
       "termsRequired": "Debes aceptar los términos y condiciones",
       "submit": "Crear cuenta",
       "submitting": "Creando cuenta..."
+    },
+    "forgotPassword": {
+      "title": "¿Has olvidado tu contraseña?",
+      "requestSubtitle": "Introduce el correo con el que te registraste y te enviaremos un código de restablecimiento.",
+      "resetSubtitle": "Introduce el código de tu correo y elige una nueva contraseña.",
+      "sent": "Si existe una cuenta con ese correo, se ha enviado un código de restablecimiento.",
+      "devCode": "Código de desarrollo (sin correo configurado):",
+      "tokenLabel": "Código de restablecimiento",
+      "tokenPlaceholder": "Pega el código de tu correo",
+      "tokenRequired": "El código de restablecimiento es obligatorio",
+      "newPasswordLabel": "Nueva contraseña",
+      "sendCode": "Enviar código",
+      "sending": "Enviando...",
+      "resetPassword": "Restablecer contraseña",
+      "resetting": "Restableciendo...",
+      "requestFailed": "No se pudo enviar el código. Inténtalo de nuevo.",
+      "resetFailed": "No se pudo restablecer tu contraseña. Inténtalo de nuevo.",
+      "success": "Tu contraseña se ha restablecido. Ya puedes iniciar sesión con ella.",
+      "backToLogin": "Volver al inicio de sesión"
     }
   }
 }
