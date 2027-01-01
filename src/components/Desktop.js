@@ -44,6 +44,9 @@ import TodoApp from '@/pages/apps/todo';
 import TaskReminders from './TaskReminders';
 import CalendarApp from '@/pages/apps/calendar';
 import CalendarReminders from './CalendarReminders';
+import ClockApp from '@/pages/apps/clock';
+import RemindersApp from '@/pages/apps/reminders';
+import RemindersRunner from './RemindersRunner';
 
 import TabManager from './TabManager';
 import WeatherWidget from './WeatherWidget';
@@ -66,6 +69,8 @@ const appComponents = {
   terminal: Terminal,
   todo: TodoApp,
   calendar: CalendarApp,
+  clock: ClockApp,
+  reminders: RemindersApp,
 
   'tab-manager': TabManager,
 };
@@ -512,6 +517,9 @@ export default function Desktop() {
 
         {/* Calendar reminders run here so they fire with the app closed. */}
         <CalendarReminders />
+
+        {/* Reminders app notifications run here so they fire with the app closed. */}
+        <RemindersRunner />
 
         {/* Open Application Windows */}
         {state.openApps.map((app) => renderWindow(app))}
