@@ -28,6 +28,11 @@ jest.mock('@/context/AuthContext', () => ({
   }),
 }));
 
+// LoginForm translates with useI18n; the real provider isn't needed here.
+jest.mock('@/context/I18nContext', () =>
+  require('./helpers/mockI18n').createI18nMock(),
+);
+
 function createResponse() {
   return {
     status: jest.fn().mockReturnThis(),

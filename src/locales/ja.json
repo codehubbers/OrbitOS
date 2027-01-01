@@ -384,5 +384,55 @@
     "blockedTitle": "{{host}} はここでは表示できません",
     "blockedDescription": "このサイトは、他のウェブサイト内での表示をブラウザに禁止するよう指示しています。",
     "openHostInNewTab": "{{host}} を新しいタブで開く"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "メールアドレス",
+      "emailPlaceholder": "メールアドレスを入力",
+      "passwordLabel": "パスワード",
+      "showPassword": "パスワードを表示",
+      "hidePassword": "パスワードを非表示",
+      "emailRequired": "メールアドレスを入力してください",
+      "emailInvalid": "メールアドレスの形式が正しくありません",
+      "passwordRequired": "パスワードを入力してください"
+    },
+    "login": {
+      "title": "おかえりなさい",
+      "subtitle": "サインインして OrbitOS を続ける",
+      "passwordPlaceholder": "パスワードを入力",
+      "rememberMe": "ログイン状態を保持する",
+      "forgotPassword": "パスワードをお忘れですか？",
+      "submit": "サインイン",
+      "submitting": "サインインしています...",
+      "localAdmin": "ローカル管理者として続行",
+      "localAdminNote": "ローカル開発専用です。アカウントもパスワードも不要です。"
+    },
+    "register": {
+      "title": "OrbitOS に参加",
+      "subtitle": "あなたのデジタルワークスペースを作成",
+      "usernameLabel": "ユーザー名",
+      "usernamePlaceholder": "ユーザー名を決めてください",
+      "usernameRequired": "ユーザー名を入力してください",
+      "usernameTooShort": "ユーザー名は{{min}}文字以上にしてください",
+      "usernameTaken": "このユーザー名はすでに使われています",
+      "usernameAvailable": "✓ このユーザー名は使用できます",
+      "displayNameLabel": "表示名（任意）",
+      "displayNamePlaceholder": "どのような名前で表示しますか？",
+      "passwordPlaceholder": "強力なパスワードを作成",
+      "passwordTooShort": "パスワードは{{min}}文字以上にしてください",
+      "strengthLabel": "パスワードの強度：",
+      "strengthWeak": "弱い",
+      "strengthMedium": "普通",
+      "strengthStrong": "強い",
+      "confirmPasswordLabel": "パスワードの確認",
+      "confirmPasswordPlaceholder": "パスワードをもう一度入力",
+      "passwordsMismatch": "パスワードが一致しません",
+      "termsAgreement": "{{terms}}と{{privacy}}に同意します",
+      "termsOfService": "利用規約",
+      "privacyPolicy": "プライバシーポリシー",
+      "termsRequired": "利用規約に同意する必要があります",
+      "submit": "アカウントを作成",
+      "submitting": "アカウントを作成しています..."
+    }
   }
 }
