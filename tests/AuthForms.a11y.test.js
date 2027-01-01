@@ -18,6 +18,11 @@ const mockAuth = {
 
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => mockAuth }));
 
+// The forms translate with useI18n; the real provider isn't needed here.
+jest.mock('@/context/I18nContext', () =>
+  require('./helpers/mockI18n').createI18nMock(),
+);
+
 // The forms read their colours from the active theme since #222.
 const THEME = { id: 'dark' };
 
