@@ -384,5 +384,55 @@
     "blockedTitle": "{{host}} burada gösterilemiyor",
     "blockedDescription": "Bu site, başka web sitelerinin içinde gösterilmesine izin vermiyor.",
     "openHostInNewTab": "{{host}} adresini yeni sekmede aç"
+  },
+  "auth": {
+    "common": {
+      "emailLabel": "E-posta Adresi",
+      "emailPlaceholder": "E-posta adresinizi girin",
+      "passwordLabel": "Parola",
+      "showPassword": "Parolayı göster",
+      "hidePassword": "Parolayı gizle",
+      "emailRequired": "E-posta gerekli",
+      "emailInvalid": "E-posta geçersiz",
+      "passwordRequired": "Parola gerekli"
+    },
+    "login": {
+      "title": "Tekrar Hoş Geldiniz",
+      "subtitle": "OrbitOS'a devam etmek için oturum açın",
+      "passwordPlaceholder": "Parolanızı girin",
+      "rememberMe": "Beni hatırla",
+      "forgotPassword": "Parolanızı mı unuttunuz?",
+      "submit": "Oturum Aç",
+      "submitting": "Oturum açılıyor...",
+      "localAdmin": "Yerel Yönetici olarak devam et",
+      "localAdminNote": "Yalnızca yerel geliştirme içindir. Hesap veya parola gerekmez."
+    },
+    "register": {
+      "title": "OrbitOS'a Katılın",
+      "subtitle": "Dijital çalışma alanınızı oluşturun",
+      "usernameLabel": "Kullanıcı Adı",
+      "usernamePlaceholder": "Bir kullanıcı adı seçin",
+      "usernameRequired": "Kullanıcı adı gerekli",
+      "usernameTooShort": "Kullanıcı adı en az {{min}} karakter olmalı",
+      "usernameTaken": "Bu kullanıcı adı zaten alınmış",
+      "usernameAvailable": "✓ Kullanıcı adı kullanılabilir",
+      "displayNameLabel": "Görünen Ad (İsteğe bağlı)",
+      "displayNamePlaceholder": "Adınız nasıl görünsün?",
+      "passwordPlaceholder": "Güçlü bir parola oluşturun",
+      "passwordTooShort": "Parola en az {{min}} karakter olmalı",
+      "strengthLabel": "Parola gücü:",
+      "strengthWeak": "Zayıf",
+      "strengthMedium": "Orta",
+      "strengthStrong": "Güçlü",
+      "confirmPasswordLabel": "Parolayı Onayla",
+      "confirmPasswordPlaceholder": "Parolanızı onaylayın",
+      "passwordsMismatch": "Parolalar eşleşmiyor",
+      "termsAgreement": "{{terms}} ve {{privacy}} metinlerini kabul ediyorum",
+      "termsOfService": "Hizmet Şartları",
+      "privacyPolicy": "Gizlilik Politikası",
+      "termsRequired": "Şartları ve koşulları kabul etmelisiniz",
+      "submit": "Hesap Oluştur",
+      "submitting": "Hesap oluşturuluyor..."
+    }
   }
 }
