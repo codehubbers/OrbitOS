@@ -20,6 +20,7 @@ import TextEditorApp from '@/system/apps/TextEditorApp';
 import TerminalApp from '@/system/apps/TerminalApp';
 import TodoApp from '@/system/apps/TodoApp';
 import WeatherApp from '@/system/apps/WeatherApp';
+import WhiteboardApp from '@/system/apps/WhiteboardApp';
 
 const apps = [
   AppStoreApp,
@@ -38,6 +39,7 @@ const apps = [
   TerminalApp,
   TodoApp,
   WeatherApp,
+  WhiteboardApp,
 ];
 const publicDir = path.join(__dirname, '..', 'public');
 

@@ -29,6 +29,7 @@ describe('AppRegistry.getAllApps', () => {
         'calculator',
         'appstore',
         'weather',
+        'whiteboard',
         'music-player',
         'photos',
         'paint',
