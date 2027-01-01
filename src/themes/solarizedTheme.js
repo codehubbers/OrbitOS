@@ -1,6 +1,7 @@
 export const solarizedTheme = {
   id: 'solarized',
   name: 'Solarized Light',
+  isDark: false,
 
   desktop: 'bg-gradient-to-br from-[#eee8d5] to-[#fdf6e3]',
 

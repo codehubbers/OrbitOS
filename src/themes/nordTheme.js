@@ -1,6 +1,7 @@
 export const nordTheme = {
   id: 'nord',
   name: 'Nord',
+  isDark: true,
 
   desktop: 'bg-gradient-to-br from-[#2e3440] to-[#434c5e]',
 

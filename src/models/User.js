@@ -52,7 +52,9 @@ const userSchema = new mongoose.Schema({
     allowedFileTypes: [{ type: String }],
   },
   preferences: {
-    theme: { type: String, default: 'light' },
+    // Unset until the user explicitly picks a theme so localStorage and
+    // prefers-color-scheme can apply on first visit.
+    theme: { type: String },
     wallpaper: { type: String, default: '/backgrounds/orbit-default.webp' },
     notifications: { type: Boolean, default: true },
     sound: {

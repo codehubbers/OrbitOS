@@ -33,6 +33,11 @@ const expectValidThemeValues = (value, parentPath = 'theme') => {
       return;
     }
 
+    if (parentPath === 'theme' && key === 'isDark') {
+      expect(typeof child).toBe('boolean');
+      return;
+    }
+
     expect(typeof child).toBe('string');
     expect(child.trim()).not.toBe('');
   });

@@ -1,6 +1,7 @@
 export const darkTheme = {
   id: 'dark',
   name: 'Dark Theme',
+  isDark: true,
 
   desktop: 'bg-black',
 

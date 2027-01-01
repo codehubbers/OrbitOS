@@ -1,6 +1,7 @@
 export const highContrastTheme = {
   id: 'highContrast',
   name: 'High Contrast Theme',
+  isDark: true,
 
   desktop: 'bg-black',
 

@@ -1,6 +1,7 @@
 export const draculaTheme = {
   id: 'dracula',
   name: 'Dracula',
+  isDark: true,
 
   desktop: 'bg-gradient-to-br from-[#282a36] to-[#44475a]',
 
