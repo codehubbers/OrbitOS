@@ -8,6 +8,9 @@
     "selectMonthYear": "Ay seçin - {{year}}",
     "label": "Görev çubuğu",
     "startMenu": "Başlat menüsü",
+    "openLauncher": "Başlatıcıyı aç",
+    "openApps": "Açık uygulamalar",
+    "moreWidgets": "Diğer görev çubuğu araçları",
     "calendar": "Takvimi aç"
   },
   "userProfile": {
@@ -50,7 +53,17 @@
     "reduceMotion": "Hareketi azalt",
     "privacy": "Gizlilik",
     "analytics": "Analiz",
-    "errorReporting": "Hata raporlama"
+    "errorReporting": "Hata raporlama",
+    "keyboardShortcuts": "Klavye kısayolları",
+    "keyboardShortcutsDescription": "Pencereleri, başlatıcıyı ve kilit ekranını klavyeden kontrol edin",
+    "shortcutActions": {
+      "launcher": "Başlatıcıyı aç",
+      "lock": "Ekranı kilitle",
+      "close": "Etkin pencereyi kapat",
+      "minimize": "Etkin pencereyi küçült",
+      "maximize": "Etkin pencereyi büyüt veya geri yükle",
+      "cycle": "Açık pencereler arasında geçiş yap"
+    }
   },
   "apps": {
     "appstore": "App Store",

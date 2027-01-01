@@ -11,9 +11,11 @@ import {
 
 const mockSwitchTheme = jest.fn();
 const mockChangeWallpaper = jest.fn();
+const mockChangeReduceMotion = jest.fn();
 const mockRefreshUser = jest.fn();
 let mockUser;
 let mockCurrentTheme;
+let mockReduceMotion = false;
 
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
@@ -31,6 +33,8 @@ jest.mock('@/context/SettingsContext', () => ({
   useSettings: () => ({
     wallpaper: '/backgrounds/a.jpg',
     changeWallpaper: mockChangeWallpaper,
+    reduceMotion: mockReduceMotion,
+    changeReduceMotion: mockChangeReduceMotion,
     availableWallpapers: ['/backgrounds/a.jpg', '/backgrounds/b.jpg'],
   }),
 }));
@@ -75,6 +79,7 @@ beforeEach(() => {
   global.ResizeObserver = MockResizeObserver;
   Element.prototype.scrollIntoView = jest.fn();
   mockCurrentTheme = 'light';
+  mockReduceMotion = false;
   mockUser = {
     username: 'ada',
     displayName: 'Ada Lovelace',
@@ -361,5 +366,33 @@ describe('SettingsApp', () => {
       method: 'POST',
     });
     expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
+  });
+
+  it('documents window and desktop keyboard shortcuts in System settings', () => {
+    expect(searchSettings('keyboard').map((s) => s.id)).toContain(
+      'keyboard-shortcuts',
+    );
+
+    render(<SettingsApp />);
+    openCategory('System');
+
+    expect(screen.getByText('Ctrl+Space')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+W')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+M')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+Enter')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+ArrowLeft')).toBeInTheDocument();
+    expect(screen.getByText('Alt+Shift+ArrowRight')).toBeInTheDocument();
+  });
+
+  it('displays the configured launcher shortcut and wires Reduce Motion to SettingsContext', () => {
+    mockUser.preferences.launcher = { shortcut: 'Alt+Space' };
+    render(<SettingsApp />);
+    openCategory('System');
+
+    expect(screen.getByText('Alt+Space')).toBeInTheDocument();
+    expect(screen.queryByText('Ctrl+Space')).toBeNull();
+
+    fireEvent.click(screen.getByRole('switch', { name: /reduce motion/i }));
+    expect(mockChangeReduceMotion).toHaveBeenCalledWith(true);
   });
 });

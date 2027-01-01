@@ -8,6 +8,9 @@
     "selectMonthYear": "月を選択 - {{year}}",
     "label": "タスクバー",
     "startMenu": "スタートメニュー",
+    "openLauncher": "ランチャーを開く",
+    "openApps": "開いているアプリ",
+    "moreWidgets": "その他のタスクバーウィジェット",
     "calendar": "カレンダーを開く"
   },
   "userProfile": {
@@ -50,7 +53,17 @@
     "reduceMotion": "動きを減らす",
     "privacy": "プライバシー",
     "analytics": "アナリティクス",
-    "errorReporting": "エラーレポート"
+    "errorReporting": "エラーレポート",
+    "keyboardShortcuts": "キーボードショートカット",
+    "keyboardShortcutsDescription": "キーボードからウィンドウ、ランチャー、ロック画面を操作します",
+    "shortcutActions": {
+      "launcher": "ランチャーを開く",
+      "lock": "画面をロック",
+      "close": "アクティブなウィンドウを閉じる",
+      "minimize": "アクティブなウィンドウを最小化",
+      "maximize": "アクティブなウィンドウを最大化または元に戻す",
+      "cycle": "開いているウィンドウを切り替え"
+    }
   },
   "apps": {
     "appstore": "アプリストア",
