@@ -8,6 +8,42 @@ import { isAuthError } from '@/lib/authErrors';
 const isPlainObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
+// Matches orbit.schema.json's `id` pattern (lowercase letters, digits, hyphens).
+const SAFE_APP_ID = /^[a-z0-9-]+$/;
+const MAX_MANIFEST_NAME_LENGTH = 200;
+const MAX_MANIFEST_VERSION_LENGTH = 64;
+
+const PRIVATE_OR_LOOPBACK_HOST =
+  /^(localhost|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$)/i;
+
+function isValidHttpsUrl(value) {
+  if (typeof value !== 'string' || !value) return false;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.username || parsed.password) return false;
+    if (PRIVATE_OR_LOOPBACK_HOST.test(parsed.hostname)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeManifest(manifest) {
+  if (!isPlainObject(manifest)) return null;
+  if (
+    typeof manifest.name !== 'string' ||
+    typeof manifest.version !== 'string'
+  ) {
+    return null;
+  }
+  const name = manifest.name.trim();
+  const version = manifest.version.trim();
+  if (!name || name.length > MAX_MANIFEST_NAME_LENGTH) return null;
+  if (!version || version.length > MAX_MANIFEST_VERSION_LENGTH) return null;
+  return { ...manifest, name, version };
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -30,6 +66,25 @@ export default async function handler(req, res) {
   ) {
     return res.status(400).json({
       error: 'appId, manifest and downloadUrl are required',
+    });
+  }
+
+  if (!SAFE_APP_ID.test(appId)) {
+    return res.status(400).json({
+      error: 'Invalid appId format',
+    });
+  }
+
+  if (!isValidHttpsUrl(downloadUrl)) {
+    return res.status(400).json({
+      error: 'downloadUrl must be a valid https URL',
+    });
+  }
+
+  const normalizedManifest = normalizeManifest(manifest);
+  if (!normalizedManifest) {
+    return res.status(400).json({
+      error: `manifest must include non-empty name (<= ${MAX_MANIFEST_NAME_LENGTH} chars) and version (<= ${MAX_MANIFEST_VERSION_LENGTH} chars) strings`,
     });
   }
 
@@ -76,13 +131,13 @@ export default async function handler(req, res) {
     const existingApp = user.installedApps.find((app) => app.appId === appId);
     if (existingApp) {
       // Reinstalling updates to the latest manifest.
-      existingApp.manifest = manifest;
+      existingApp.manifest = normalizedManifest;
       existingApp.downloadUrl = downloadUrl;
       existingApp.installedAt = new Date();
     } else {
       user.installedApps.push({
         appId,
-        manifest,
+        manifest: normalizedManifest,
         downloadUrl,
         installedAt: new Date(),
       });

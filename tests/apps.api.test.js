@@ -140,15 +140,46 @@ describe('POST /api/apps/install', () => {
     await call(installHandler, install());
 
     expect(user.installedApps.map((a) => a.appId)).toEqual(['clock', 'notes']);
-    expect(user.installedApps[0].manifest).toBe(manifest);
+    expect(user.installedApps[0].manifest).toEqual(manifest);
   });
 
   it.each([
     ['a missing appId', install({ appId: undefined })],
     ['an object appId', install({ appId: { $ne: null } })],
+    ['a path-traversal appId', install({ appId: '../etc/passwd' })],
+    ['an uppercase appId', install({ appId: 'Clock' })],
+    ['an underscore appId', install({ appId: 'my_app' })],
     ['a missing manifest', install({ manifest: undefined })],
     ['a string manifest', install({ manifest: 'nope' })],
+    ['a manifest missing version', install({ manifest: { name: 'Clock' } })],
+    ['a manifest missing name', install({ manifest: { version: '1.0.0' } })],
+    [
+      'an oversized manifest name',
+      install({ manifest: { name: 'x'.repeat(201), version: '1.0.0' } }),
+    ],
+    [
+      'an oversized manifest version',
+      install({ manifest: { name: 'Clock', version: '1'.repeat(65) } }),
+    ],
     ['a missing downloadUrl', install({ downloadUrl: '' })],
+    [
+      'a javascript downloadUrl',
+      install({ downloadUrl: 'javascript:alert(1)' }),
+    ],
+    ['an http downloadUrl', install({ downloadUrl: 'http://example.com/a' })],
+    [
+      'a downloadUrl with credentials',
+      install({ downloadUrl: 'https://user:pass@example.com/a.zip' }),
+    ],
+    [
+      'a localhost downloadUrl',
+      install({ downloadUrl: 'https://localhost:3000/a.zip' }),
+    ],
+    [
+      'a private IP downloadUrl',
+      install({ downloadUrl: 'https://192.168.1.10/a.zip' }),
+    ],
+    ['a malformed downloadUrl', install({ downloadUrl: 'not-a-url' })],
   ])('returns 400 for %s', async (_name, body) => {
     const res = await call(installHandler, body);
     expect(res.statusCode).toBe(400);
