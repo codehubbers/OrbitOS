@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sticky Notes">
+  <!-- OrbitOS app icon. Shared tile, lighting and stroke style: see public/icons/apps/README.md -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde047"/>
+      <stop offset="1" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="30" rx="14" fill="url(#shine)"/>
+  <path d="M16 15h32v24l-10 10H16z" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M38 39h10l-10 10z" fill="#facc15"/>
+  <line x1="22" y1="24" x2="40" y2="24" stroke="#854d0e" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="22" y1="31" x2="36" y2="31" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+</svg>

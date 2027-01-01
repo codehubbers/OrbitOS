@@ -16,6 +16,7 @@ import NotesApp from '@/system/apps/NotesApp';
 import PhotosApp from '@/system/apps/PhotosApp';
 import PaintApp from '@/system/apps/PaintApp';
 import SettingsApp from '@/system/apps/SettingsApp';
+import StickyNotesApp from '@/system/apps/StickyNotesApp';
 import TextEditorApp from '@/system/apps/TextEditorApp';
 import TerminalApp from '@/system/apps/TerminalApp';
 import TodoApp from '@/system/apps/TodoApp';
@@ -34,6 +35,7 @@ const apps = [
   PhotosApp,
   PaintApp,
   SettingsApp,
+  StickyNotesApp,
   TextEditorApp,
   TerminalApp,
   TodoApp,
