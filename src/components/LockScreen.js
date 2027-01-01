@@ -34,9 +34,12 @@ export default function LockScreen({ user, wallpaper, onUnlock }) {
     return () => clearInterval(timer);
   }, []);
 
+  // On mount and after every failed attempt. While checking, the field is
+  // disabled and can't take focus, so this waits for the render after it.
   useEffect(() => {
+    if (checking) return;
     (isLocalAdmin ? buttonRef : inputRef).current?.focus();
-  }, [isLocalAdmin]);
+  }, [isLocalAdmin, checking]);
 
   const name = user?.displayName || user?.username || 'User';
 
@@ -70,7 +73,6 @@ export default function LockScreen({ user, wallpaper, onUnlock }) {
     } finally {
       setChecking(false);
       setPassword('');
-      (isLocalAdmin ? buttonRef : inputRef).current?.focus();
     }
   };
 

@@ -244,6 +244,11 @@ export default function AppStoreApp() {
     setCurrentPage(1);
   }, [searchQuery, selectedCategory, showInstalledOnly]);
 
+  // Uninstalling the only app on the last page leaves that page empty.
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, Math.max(1, totalPages)));
+  }, [totalPages]);
+
   useEffect(() => {
     loadApps();
     loadUserInstalledApps();

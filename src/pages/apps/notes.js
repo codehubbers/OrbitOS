@@ -20,6 +20,20 @@ const deltaToText = (delta) =>
 import CollaborationToolbar from '@/components/collaboration/CollaborationToolbar';
 import { useNotification } from '@/system/services/NotificationRegistry';
 
+const CURRENT_NOTE_KEY = 'orbitos-current-note';
+const DRAFT_KEY = 'orbitos-current-note-draft';
+
+/** Reads JSON from localStorage; `fallback` when missing or unreadable. */
+const readStored = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const readCurrentNote = () => readStored(CURRENT_NOTE_KEY, {});
+
 /**
  * A modal for opening a text file from Google Drive.
  */
@@ -115,6 +129,18 @@ const Notes = ({
   const [availableFiles, setAvailableFiles] = useState([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
 
+  // The saved file this editor is showing: { _id }, or {} when it isn't a
+  // saved file yet. Save updates that file, so every way of putting something
+  // else in the editor must replace this object, or the next Save overwrites
+  // the previous file. Kept per window rather than read back from
+  // localStorage, where another tab may have opened a different note.
+  const openFileRef = useRef({});
+  const forgetCurrentNote = () => {
+    openFileRef.current = {};
+    localStorage.removeItem(CURRENT_NOTE_KEY);
+    localStorage.removeItem(DRAFT_KEY);
+  };
+
   // --- COLLABORATION STATE ---
   const [documentState, setDocumentState] = useState({
     content: new Delta(),
@@ -126,6 +152,21 @@ const Notes = ({
   const [findReplaceMode, setFindReplaceMode] = useState('find');
   // -1 means no match is selected yet, so the first Find Next picks match 0.
   const [currentSearchIndex, setCurrentSearchIndex] = useState(-1);
+
+  // --- LATEST HANDLERS FOR MENUS, SHORTCUTS AND THE TOOLBAR ---
+  // Desktop gives Notes the same services for the life of the window
+  // (#203), so menus and shortcuts are set up once, not on every render.
+  // What they register must therefore not be a handler from the render that
+  // set them up (it would save or format old text): each registered action
+  // calls the latest handler through this ref instead. An effect below fills
+  // the ref after every render.
+  const latestHandlersRef = useRef({});
+  const latest = useCallback(
+    (name) =>
+      (...args) =>
+        latestHandlersRef.current[name](...args),
+    [],
+  );
 
   // Add this function to load files
   const loadAvailableFiles = async () => {
@@ -154,12 +195,10 @@ const Notes = ({
     setHasChanges(true);
 
     // Update current note in storage (autosave draft)
-    const currentNote = JSON.parse(
-      localStorage.getItem('orbitos-current-note') || '{}',
-    );
+    const currentNote = readCurrentNote();
     if (currentNote.id) {
       localStorage.setItem(
-        'orbitos-current-note-draft',
+        DRAFT_KEY,
         JSON.stringify({
           ...currentNote,
           content: newContent,
@@ -191,8 +230,7 @@ const Notes = ({
   useEffect(() => {
     const words = content.trim().split(/\s+/).filter(Boolean);
     setWordCount(words.length === 1 && words[0] === '' ? 0 : words.length);
-    if (driveFileId || content) setHasChanges(true);
-  }, [content, driveFileId]);
+  }, [content]);
 
   useEffect(() => {
     if (topBarService) {
@@ -231,6 +269,7 @@ const Notes = ({
   // --- EVENT LISTENERS ---
   useEffect(() => {
     const handleNotesRefresh = () => {
+      forgetCurrentNote();
       setContent('');
       setFileName('Untitled Note');
       setHasChanges(false);
@@ -238,8 +277,15 @@ const Notes = ({
 
     const handleNotesLoad = (event) => {
       const note = event.detail.note;
+      forgetCurrentNote();
+      // The launcher opens saved files this way: Save must update that file.
+      if (note._id) {
+        openFileRef.current = { _id: note._id };
+        localStorage.setItem(CURRENT_NOTE_KEY, JSON.stringify(note));
+      }
       setContent(note.content || ''); // FIX: Ensure content is set
       setFileName(note.name || note.title);
+      setDriveFileId(null);
       setHasChanges(false);
     };
 
@@ -252,9 +298,9 @@ const Notes = ({
       setFindReplaceMode(event.detail.mode);
     };
 
-    const handleNotesPrint = () => {
-      handlePrint();
-    };
+    // Not handlePrint itself: this listener is added once, and would print
+    // the text from the first render.
+    const handleNotesPrint = latest('handlePrint');
 
     const handleShowNotesPicker = (event) => {
       if (event.detail.action === 'open') {
@@ -272,9 +318,10 @@ const Notes = ({
     window.addEventListener('toggle-find-replace', handleToggleFindReplace);
     window.addEventListener('show-notes-picker', handleShowNotesPicker);
 
-    // Initialize notes storage if it doesn't exist
-    if (!localStorage.getItem('orbitos-notes')) {
-      const initialNotes = [
+    // Initialize notes storage if it doesn't exist (or can't be read)
+    let notes = readStored('orbitos-notes', null);
+    if (!Array.isArray(notes)) {
+      notes = [
         {
           id: 'default',
           title: 'Welcome to Notes',
@@ -282,25 +329,16 @@ const Notes = ({
           createdAt: new Date().toISOString(),
         },
       ];
-      localStorage.setItem('orbitos-notes', JSON.stringify(initialNotes));
-      localStorage.setItem(
-        'orbitos-current-note',
-        JSON.stringify(initialNotes[0]),
-      );
-
-      setContent(initialNotes[0].content);
-      setFileName(initialNotes[0].title);
-    } else {
-      // Load the most recent note
-      const notes = JSON.parse(localStorage.getItem('orbitos-notes'));
-      const currentNote = JSON.parse(
-        localStorage.getItem('orbitos-current-note') ||
-          JSON.stringify(notes[0]),
-      );
-
-      setContent(currentNote.content || ''); // FIX: Ensure content is set
-      setFileName(currentNote.name || currentNote.title);
+      localStorage.setItem('orbitos-notes', JSON.stringify(notes));
     }
+
+    // Load the most recent note. The launcher may have put a file here just
+    // before opening Notes for the first time, so the welcome note is only
+    // the fallback.
+    const currentNote = readStored(CURRENT_NOTE_KEY, notes[0]) || {};
+    openFileRef.current = { _id: currentNote._id };
+    setContent(currentNote.content || ''); // FIX: Ensure content is set
+    setFileName(currentNote.name || currentNote.title || 'new.txt');
 
     return () => {
       window.removeEventListener('notes-print', handleNotesPrint);
@@ -314,10 +352,11 @@ const Notes = ({
       );
       window.removeEventListener('show-notes-picker', handleShowNotesPicker);
     };
-  }, []);
+  }, [latest]);
 
   // --- FILE HANDLERS ---
   const handleNew = () => {
+    forgetCurrentNote();
     setContent('');
     setFileName('new.txt');
     setDriveFileId(null);
@@ -343,7 +382,9 @@ const Notes = ({
     setShowOpenModal(false);
     try {
       const res = await fetch(`/api/files/gdrive/${file.id}`);
+      if (!res.ok) throw new Error(`Drive responded ${res.status}`);
       const data = await res.json();
+      forgetCurrentNote();
       setContent(data.content || '');
       setFileName(file.name);
       setDriveFileId(file.id);
@@ -383,11 +424,12 @@ const Notes = ({
     } else {
       // It's an existing file
       try {
-        await fetch(`/api/files/gdrive/${driveFileId}`, {
+        const res = await fetch(`/api/files/gdrive/${driveFileId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ content }),
         });
+        if (!res.ok) throw new Error(`Drive responded ${res.status}`);
         setHasChanges(false);
       } catch (error) {
         console.error('Failed to save file:', error);
@@ -425,10 +467,11 @@ const Notes = ({
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
+        forgetCurrentNote();
         setContent(e.target.result);
         setFileName(file.name);
         setDriveFileId(null); // Loading a local file means it's not a Drive file
-        setHasChanges(false);
+        setHasChanges(true); // Not in OrbitOS yet, so Save must be available
       };
       reader.readAsText(file);
     };
@@ -455,6 +498,7 @@ const Notes = ({
       'untitled.txt',
     );
     if (newFileName) {
+      forgetCurrentNote();
       setFileName(newFileName);
       setContent('');
       setDriveFileId(null);
@@ -466,7 +510,12 @@ const Notes = ({
   // --- TEXT EDITING HANDLERS ---
   const handleReplaceAll = () => {
     if (!findText) return alert('Please enter text to find.');
-    setContent((prevContent) => prevContent.replaceAll(findText, replaceText));
+    if (!content.includes(findText)) return;
+    // A function, so `$&` or `$$` in the replacement stays literal text.
+    setContent((prevContent) =>
+      prevContent.replaceAll(findText, () => replaceText),
+    );
+    setHasChanges(true);
   };
 
   const getSelectedText = () => {
@@ -544,6 +593,7 @@ const Notes = ({
       suffix +
       content.substring(end);
     setContent(newText);
+    setHasChanges(true);
     setTimeout(() => {
       textareaRef.focus();
       textareaRef.setSelectionRange(start + prefix.length, end + prefix.length);
@@ -564,12 +614,10 @@ const Notes = ({
       handleCollaborativeContentChange(newContent, delta.ops);
     } else {
       // Handle local storage updates
-      const currentNote = JSON.parse(
-        localStorage.getItem('orbitos-current-note') || '{}',
-      );
+      const currentNote = readCurrentNote();
       if (currentNote.id) {
         localStorage.setItem(
-          'orbitos-current-note-draft',
+          DRAFT_KEY,
           JSON.stringify({
             ...currentNote,
             content: newContent,
@@ -611,9 +659,7 @@ const Notes = ({
   };
 
   const handleSave = async () => {
-    const currentNote = JSON.parse(
-      localStorage.getItem('orbitos-current-note') || '{}',
-    );
+    const openFile = openFileRef.current;
 
     // FIX: Get content directly from state instead of querying DOM
     const contentToSave = content; // Use the React state directly
@@ -623,7 +669,7 @@ const Notes = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: currentNote._id, // Use database ID
+          id: openFile._id, // Use database ID
           name: fileName, // Use current fileName state
           content: contentToSave, // Use the state content
         }),
@@ -631,14 +677,16 @@ const Notes = ({
 
       if (response.ok) {
         const { file } = await response.json();
+        openFile._id = file._id;
+        notifyNotes('Note saved successfully!', 'success');
+        // Another note was opened while this one was being saved.
+        if (openFileRef.current !== openFile) return;
 
         // Update localStorage with the saved file data
-        localStorage.setItem('orbitos-current-note', JSON.stringify(file));
+        localStorage.setItem(CURRENT_NOTE_KEY, JSON.stringify(file));
 
         // Update fileName with the name from server (in case it was changed)
         setFileName(file.name);
-
-        notifyNotes('Note saved successfully!', 'success');
         setHasChanges(false);
       } else {
         throw new Error('Save failed');
@@ -650,6 +698,7 @@ const Notes = ({
   };
 
   const handleSaveAs = async () => {
+    const openFile = openFileRef.current;
     // FIX: Use state content directly
     const contentToSave = content;
 
@@ -668,15 +717,16 @@ const Notes = ({
 
       if (response.ok) {
         const { file: savedFile } = await response.json();
+        notifyNotes(`Note saved as "${savedFile.name}"`, 'success');
+        if (openFileRef.current !== openFile) return;
+        openFileRef.current = { _id: savedFile._id };
 
         // Update current note with the new file
-        localStorage.setItem('orbitos-current-note', JSON.stringify(savedFile));
+        localStorage.setItem(CURRENT_NOTE_KEY, JSON.stringify(savedFile));
 
         // Update state
         setFileName(savedFile.name);
         setHasChanges(false);
-
-        notifyNotes(`Note saved as "${savedFile.name}"`, 'success');
       } else {
         throw new Error('Save As failed');
       }
@@ -734,13 +784,6 @@ const Notes = ({
     }
   };
 
-  // --- LATEST HANDLERS FOR MENUS, SHORTCUTS AND THE TOOLBAR ---
-  // Desktop gives Notes the same services for the life of the window
-  // (#203), so menus and shortcuts are set up once, not on every render.
-  // What they register must therefore not be a handler from the render that
-  // set them up (it would save or format old text): each registered action
-  // calls the latest handler through this ref instead.
-  const latestHandlersRef = useRef({});
   useEffect(() => {
     latestHandlersRef.current = {
       handleNew,
@@ -759,13 +802,6 @@ const Notes = ({
       wrapSelectedText,
     };
   });
-  const latest = useCallback(
-    (name) =>
-      (...args) =>
-        latestHandlersRef.current[name](...args),
-    [],
-  );
-
   // The markdown toolbar lives in EnhancedWindow, so Notes hands these
   // actions up through setMarkdownActions. They keep one identity for the
   // life of the window: new functions on every render re-ran that hand-off,
@@ -1100,8 +1136,11 @@ const Notes = ({
                         onClick={() => {
                           setContent(file.content || '');
                           setFileName(file.name);
+                          setDriveFileId(null);
                           setHasChanges(false);
                           setShowDocumentPicker(false);
+
+                          openFileRef.current = { _id: file._id };
 
                           // Update current note in localStorage
                           const currentNote = {
@@ -1111,7 +1150,7 @@ const Notes = ({
                             lastModified: file.lastModified,
                           };
                           localStorage.setItem(
-                            'orbitos-current-note',
+                            CURRENT_NOTE_KEY,
                             JSON.stringify(currentNote),
                           );
                         }}

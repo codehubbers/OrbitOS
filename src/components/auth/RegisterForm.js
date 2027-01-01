@@ -57,27 +57,32 @@ export default function RegisterForm({ onSuccess, onBack, theme }) {
     return strength;
   };
 
-  const checkUsernameAvailability = async (username) => {
-    if (username.length < MIN_USERNAME_LENGTH) return;
-
-    try {
-      const response = await fetch(`/api/auth/check-username/${username}`);
-      const data = await response.json();
-      setUsernameAvailable(data.available);
-    } catch (error) {
-      console.error('Error checking username:', error);
-    }
-  };
+  const { username } = formData;
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (formData.username) {
-        checkUsernameAvailability(formData.username);
+    // The last answer was about another name.
+    setUsernameAvailable(null);
+    if (username.length < MIN_USERNAME_LENGTH) return undefined;
+
+    let current = true;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `/api/auth/check-username/${encodeURIComponent(username)}`,
+        );
+        const data = await response.json();
+        // Replies can arrive after the name was changed again.
+        if (current) setUsernameAvailable(data.available);
+      } catch (error) {
+        console.error('Error checking username:', error);
       }
     }, 500);
 
-    return () => clearTimeout(timer);
-  }, [formData.username]);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [username]);
 
   useEffect(() => {
     setPasswordStrength(checkPasswordStrength(formData.password));

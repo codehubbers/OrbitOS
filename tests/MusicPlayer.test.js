@@ -192,3 +192,72 @@ describe('MusicProvider playback service', () => {
     expect(screen.getByTestId('playlist-length')).toHaveTextContent('2');
   });
 });
+
+describe('when a track ends', () => {
+  const RealAudio = global.Audio;
+  let audio;
+
+  beforeEach(() => {
+    window.HTMLMediaElement.prototype.play.mockClear();
+    global.Audio = jest.fn(() => {
+      audio = new RealAudio();
+      return audio;
+    });
+  });
+  afterEach(() => {
+    global.Audio = RealAudio;
+  });
+
+  function TwoTracks() {
+    const music = useMusic();
+    return (
+      <>
+        <PlayerProbe />
+        <button
+          onClick={() =>
+            music.addTrack({ id: 'two', title: 'Second', src: '/two.mp3' })
+          }
+        >
+          add second
+        </button>
+      </>
+    );
+  }
+
+  const start = () => {
+    render(
+      <MusicProvider>
+        <TwoTracks />
+      </MusicProvider>,
+    );
+    fireEvent(audio, new Event('play'));
+  };
+  // Browsers fire `pause` right before `ended`.
+  const end = () => {
+    fireEvent(audio, new Event('pause'));
+    fireEvent(audio, new Event('ended'));
+  };
+
+  it('plays the next track, not just selects it', () => {
+    start();
+    fireEvent.click(screen.getByText('add second'));
+    window.HTMLMediaElement.prototype.play.mockClear();
+    end();
+    expect(screen.getByTestId('title')).toHaveTextContent('Second');
+    expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalled();
+  });
+
+  it('starts a single track again on repeat all', () => {
+    start();
+    fireEvent.click(screen.getByText('repeat')); // off -> all
+    end();
+    expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops after the last track without repeat', () => {
+    start();
+    end();
+    expect(window.HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    expect(screen.getByTestId('playing')).toHaveTextContent('false');
+  });
+});
