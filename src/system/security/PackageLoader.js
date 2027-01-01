@@ -51,32 +51,4 @@ export class PackageLoader {
       AppValidator.validateSignature(pkg, pkg.signature)
     );
   }
-
-  static createSandboxedComponent(appCode, manifest) {
-    // Create isolated React component
-    const sandboxedCode = `
-      (function() {
-        const React = arguments[0];
-        const orbitAPI = arguments[1];
-        
-        // Restricted globals
-        const window = undefined;
-        const document = undefined;
-        const eval = undefined;
-        const Function = undefined;
-        
-        ${appCode}
-        
-        return typeof App !== 'undefined' ? App : null;
-      })
-    `;
-
-    try {
-      const componentFactory = new Function('return ' + sandboxedCode)();
-      return componentFactory;
-    } catch (error) {
-      console.error('Failed to create sandboxed component:', error);
-      return null;
-    }
-  }
 }
