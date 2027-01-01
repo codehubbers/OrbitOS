@@ -35,6 +35,7 @@ describe('AppRegistry.getAllApps', () => {
         'games',
         'todo',
         'calendar',
+        'converter',
       ]),
     );
   });
