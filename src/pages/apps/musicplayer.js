@@ -8,7 +8,14 @@ import {
 } from '@/context/MusicContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
+import { useI18n } from '@/context/I18nContext';
 import { formatMegabytes, maxUploadBytesFor } from '@/lib/uploadLimits';
+
+const REPEAT_LABEL_KEYS = {
+  off: 'musicPlayer.repeatOff',
+  all: 'musicPlayer.repeatAll',
+  one: 'musicPlayer.repeatOne',
+};
 
 const formatTime = (seconds) => {
   if (!seconds || Number.isNaN(seconds)) return '0:00';
@@ -95,6 +102,7 @@ function Visualiser({ isPlaying, getAnalyser }) {
  */
 function LibraryPanel({ theme }) {
   const { addTrack, playlist } = useMusic();
+  const { t } = useI18n();
   const { user } = useAuth();
   // The user's own limit, never above the player's; the server checks again.
   const maxBytes = Math.min(maxUploadBytesFor(user), MAX_AUDIO_UPLOAD_BYTES);
@@ -108,7 +116,7 @@ function LibraryPanel({ theme }) {
     setError(null);
     try {
       const res = await fetch('/api/files?meta=1');
-      if (!res.ok) throw new Error('Failed to load your files');
+      if (!res.ok) throw new Error(t('musicPlayer.loadFailed'));
       const data = await res.json();
       setFiles((data.files || []).filter(isAudioFile));
     } catch (e) {
@@ -137,14 +145,15 @@ function LibraryPanel({ theme }) {
     event.target.value = '';
     if (!file) return;
     if (!isAudioFile({ name: file.name, mimeType: file.type })) {
-      setError('Please choose an audio file (mp3, wav, ogg, m4a, flac…).');
+      setError(t('musicPlayer.chooseAudio'));
       return;
     }
     if (file.size > maxBytes) {
       setError(
-        `"${file.name}" is too large. The maximum upload size is ${formatMegabytes(
-          maxBytes,
-        )}.`,
+        t('musicPlayer.fileTooLarge', {
+          name: file.name,
+          size: formatMegabytes(maxBytes),
+        }),
       );
       return;
     }
@@ -168,12 +177,12 @@ function LibraryPanel({ theme }) {
         const body = await res.json().catch(() => ({}));
         throw new Error(
           res.status === 413
-            ? `Upload failed: the file is too large${
-                body.maxBytes
-                  ? ` (limit ${formatMegabytes(body.maxBytes)})`
-                  : ''
-              }.`
-            : 'Upload failed',
+            ? body.maxBytes
+              ? t('musicPlayer.uploadTooLargeLimit', {
+                  size: formatMegabytes(body.maxBytes),
+                })
+              : t('musicPlayer.uploadTooLarge')
+            : t('musicPlayer.uploadFailed'),
         );
       }
       const data = await res.json();
@@ -191,13 +200,13 @@ function LibraryPanel({ theme }) {
           onClick={() => fileInputRef.current?.click()}
           className={`px-3 py-1.5 rounded-lg text-sm ${theme.app.button}`}
         >
-          ⬆️ Upload audio
+          ⬆️ {t('musicPlayer.upload')}
         </button>
         <button
           onClick={scanFiles}
           className={`px-3 py-1.5 rounded-lg text-sm ${theme.app.button}`}
         >
-          ↻ Refresh
+          ↻ {t('musicPlayer.refresh')}
         </button>
         <input
           ref={fileInputRef}
@@ -205,7 +214,7 @@ function LibraryPanel({ theme }) {
           accept="audio/*"
           className="hidden"
           onChange={handleUpload}
-          aria-label="Upload audio file"
+          aria-label={t('musicPlayer.uploadInputLabel')}
         />
       </div>
       {error && (
@@ -221,11 +230,11 @@ function LibraryPanel({ theme }) {
       >
         {loading ? (
           <div className={`px-3 py-4 text-sm ${theme.app.text_subtle}`}>
-            Scanning your files…
+            {t('musicPlayer.scanning')}
           </div>
         ) : !files || files.length === 0 ? (
           <div className={`px-3 py-4 text-sm ${theme.app.text_subtle}`}>
-            No audio files found. Upload one to get started.
+            {t('musicPlayer.noFiles')}
           </div>
         ) : (
           files.map((file) => {
@@ -251,7 +260,7 @@ function LibraryPanel({ theme }) {
                   disabled={added}
                   className={`px-2 py-1 rounded text-xs ${theme.app.button} disabled:opacity-50`}
                 >
-                  {added ? 'Added ✓' : '+ Add'}
+                  {added ? t('musicPlayer.added') : t('musicPlayer.add')}
                 </button>
               </div>
             );
@@ -287,10 +296,15 @@ export default function MusicPlayer() {
     getAnalyser,
   } = useMusic();
   const { theme } = useTheme();
+  const { t } = useI18n();
   const [tab, setTab] = useState('playlist');
 
   const repeatIcon = repeat === 'one' ? '🔂' : '🔁';
   const repeatActive = repeat !== 'off';
+  const repeatMode = t(REPEAT_LABEL_KEYS[repeat]);
+  const [beforeMyFiles, afterMyFiles] = t('musicPlayer.emptyPlaylist').split(
+    '{{myFiles}}',
+  );
 
   return (
     <div
@@ -303,7 +317,7 @@ export default function MusicPlayer() {
         </div>
         <div className="min-w-0">
           <div className="text-lg font-bold truncate">
-            {currentTrack?.title || 'Nothing playing'}
+            {currentTrack?.title || t('musicPlayer.nothingPlaying')}
           </div>
           <div className={`text-sm ${theme.app.text_subtle} truncate`}>
             {currentTrack?.artist || '—'}
@@ -336,7 +350,7 @@ export default function MusicPlayer() {
           value={currentTime}
           onChange={(e) => seekTo(Number(e.target.value))}
           className="w-full accent-purple-500"
-          aria-label="Seek"
+          aria-label={t('musicPlayer.seek')}
         />
         <div
           className={`flex justify-between text-xs ${theme.app.text_subtle}`}
@@ -354,8 +368,8 @@ export default function MusicPlayer() {
         <button
           onClick={toggleShuffle}
           className={`text-lg ${shuffle ? 'text-purple-500' : theme.app.text_subtle} hover:scale-110 transition-transform`}
-          title="Shuffle"
-          aria-label="Shuffle"
+          title={t('musicPlayer.shuffle')}
+          aria-label={t('musicPlayer.shuffle')}
           aria-pressed={shuffle}
         >
           🔀
@@ -363,32 +377,34 @@ export default function MusicPlayer() {
         <button
           onClick={previous}
           className="hover:scale-110 transition-transform"
-          title="Previous"
-          aria-label="Previous track"
+          title={t('musicPlayer.previous')}
+          aria-label={t('musicPlayer.previousTrack')}
         >
           ⏮️
         </button>
         <button
           onClick={togglePlay}
           className="w-14 h-14 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-2xl shadow-lg hover:scale-105 transition-transform"
-          title={isPlaying ? 'Pause' : 'Play'}
-          aria-label={isPlaying ? 'Pause' : 'Play'}
+          title={isPlaying ? t('musicPlayer.pause') : t('musicPlayer.play')}
+          aria-label={
+            isPlaying ? t('musicPlayer.pause') : t('musicPlayer.play')
+          }
         >
           {isPlaying ? '⏸' : '▶️'}
         </button>
         <button
           onClick={next}
           className="hover:scale-110 transition-transform"
-          title="Next"
-          aria-label="Next track"
+          title={t('musicPlayer.next')}
+          aria-label={t('musicPlayer.nextTrack')}
         >
           ⏭️
         </button>
         <button
           onClick={cycleRepeat}
           className={`text-lg ${repeatActive ? 'text-purple-500' : theme.app.text_subtle} hover:scale-110 transition-transform`}
-          title={`Repeat: ${repeat}`}
-          aria-label={`Repeat mode ${repeat}`}
+          title={t('musicPlayer.repeat', { mode: repeatMode })}
+          aria-label={t('musicPlayer.repeatMode', { mode: repeatMode })}
         >
           {repeatIcon}
         </button>
@@ -399,8 +415,8 @@ export default function MusicPlayer() {
         <button
           onClick={toggleMute}
           className="text-lg"
-          title={isMuted ? 'Unmute' : 'Mute'}
-          aria-label={isMuted ? 'Unmute' : 'Mute'}
+          title={isMuted ? t('musicPlayer.unmute') : t('musicPlayer.mute')}
+          aria-label={isMuted ? t('musicPlayer.unmute') : t('musicPlayer.mute')}
         >
           {isMuted || volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}
         </button>
@@ -412,15 +428,15 @@ export default function MusicPlayer() {
           value={isMuted ? 0 : volume}
           onChange={(e) => setVolume(Number(e.target.value))}
           className="flex-1 accent-purple-500"
-          aria-label="Volume"
+          aria-label={t('musicPlayer.volume')}
         />
       </div>
 
       {/* Playlist / My Files tabs */}
       <div className="flex gap-x-1 mb-2">
         {[
-          { id: 'playlist', label: 'Playlist' },
-          { id: 'library', label: 'My Files' },
+          { id: 'playlist', label: t('musicPlayer.playlist') },
+          { id: 'library', label: t('musicPlayer.myFiles') },
         ].map((t) => (
           <button
             key={t.id}
@@ -443,12 +459,13 @@ export default function MusicPlayer() {
           <div
             className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide ${theme.app.tableHeader}`}
           >
-            Playlist
+            {t('musicPlayer.playlist')}
           </div>
           {playlist.length === 0 && (
             <div className={`px-3 py-4 text-sm ${theme.app.text_subtle}`}>
-              Your playlist is empty. Open <strong>My Files</strong> to upload
-              audio or add tracks you already have.
+              {beforeMyFiles}
+              <strong>{t('musicPlayer.myFiles')}</strong>
+              {afterMyFiles}
             </div>
           )}
           {playlist.map((track, index) => {
@@ -478,7 +495,7 @@ export default function MusicPlayer() {
                 </span>
                 {isCurrent && (
                   <span className="text-xs text-purple-500 font-semibold">
-                    Now playing
+                    {t('musicPlayer.nowPlaying')}
                   </span>
                 )}
               </button>

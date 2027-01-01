@@ -19,6 +19,13 @@ beforeAll(() => {
 });
 
 let mockUser = null;
+jest.mock('@/context/I18nContext', () => {
+  const { translate } = jest.requireActual('@/lib/i18n');
+  const en = jest.requireActual('@/locales/en.json');
+  const t = (key, vars) => translate(en, en, key, vars);
+  return { useI18n: () => ({ t, locale: 'en' }) };
+});
+
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, isLoading: false }),
 }));
