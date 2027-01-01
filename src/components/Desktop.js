@@ -36,6 +36,7 @@ import AppStoreApp from '@/pages/apps/appstore';
 import WeatherApp from '@/pages/apps/weather';
 import MusicPlayerApp from '@/pages/apps/musicplayer';
 import PhotosApp from '@/pages/apps/photos';
+import ReaderApp from '@/pages/apps/reader';
 import PaintApp from '@/pages/apps/paint';
 import GamesApp from '@/pages/apps/games';
 import TextEditor from '@/pages/apps/texteditor';
@@ -60,6 +61,7 @@ const appComponents = {
   weather: WeatherApp,
   musicplayer: MusicPlayerApp,
   photos: PhotosApp,
+  reader: ReaderApp,
   paint: PaintApp,
   games: GamesApp,
   texteditor: TextEditor,
