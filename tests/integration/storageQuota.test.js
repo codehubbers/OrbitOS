@@ -1,5 +1,7 @@
 // Per-user storage quota enforcement (#316), against a real MongoDB.
 import http from 'http';
+import { execFileSync } from 'child_process';
+import path from 'path';
 import { randomBytes } from 'crypto';
 import mongoose from 'mongoose';
 import registerHandler from '@/pages/api/auth/register';
@@ -17,7 +19,11 @@ import {
 } from '@/lib/storageQuota';
 import { createClient, startApiServer } from './helpers/apiServer';
 
-const { backfillFileSizes } = require('../../scripts/backfill-file-sizes');
+const {
+  backfillFileSizes,
+  formatSummary,
+  resolveExitCode,
+} = require('../../scripts/backfill-file-sizes');
 
 const KB = 1024;
 const MB = 1024 * 1024;
@@ -672,6 +678,223 @@ describe('overwrites and shared files', () => {
     expect(smaller.body.file.gridfsId).toBeUndefined();
     expect((await storedCounts()).files).toBe(beforeGrid.files - 1);
   });
+
+  it('includes uncounted legacy old size in effective usage on positive growth for owners and collaborators (inline and GridFS)', async () => {
+    // Mixed modern + legacy inline boundary: quota 100, accounted 60, legacy 30.
+    // Growing legacy 30 -> 50 would push actual usage to 110 (> 100): must return 413.
+    const owner = await register('mixed-legacy-owner', 100);
+    const editor = await register('mixed-legacy-editor', 500);
+    const ownerId = await userIdOf('mixed-legacy-owner');
+    const editorId = await userIdOf('mixed-legacy-editor');
+
+    expect(
+      (
+        await owner.post('/api/files', {
+          name: 'modern.txt',
+          content: 'a'.repeat(60),
+        })
+      ).status,
+    ).toBe(201);
+
+    const legacyInline = await File.create({
+      name: 'legacy-inline.txt',
+      owner: ownerId,
+      content: 'b'.repeat(30),
+      collaborators: [{ user: editorId, permission: 'edit' }],
+    });
+
+    // Owner tries 30 -> 50 (total would be 110 > 100): rejected with effective usage 90 / 10 remaining.
+    const ownerOver = await owner.post('/api/files', {
+      id: legacyInline._id.toString(),
+      content: 'c'.repeat(50),
+    });
+    expect(ownerOver.status).toBe(413);
+    expect(ownerOver.body).toEqual({
+      error: 'Storage quota exceeded: 10 B remaining of 100 B',
+      quotaBytes: 100,
+      usedBytes: 90,
+      remainingBytes: 10,
+    });
+
+    // Collaborator tries 30 -> 50: rejected and omits owner usedBytes/quotaBytes.
+    const collabOver = await editor.post('/api/files', {
+      id: legacyInline._id.toString(),
+      content: 'c'.repeat(50),
+    });
+    expect(collabOver.status).toBe(413);
+    expect(collabOver.body).toEqual({
+      error: "The file owner's storage quota is exceeded: 10 B remaining",
+      remainingBytes: 10,
+    });
+    expect(collabOver.body).not.toHaveProperty('usedBytes');
+    expect(collabOver.body).not.toHaveProperty('quotaBytes');
+
+    // Exact boundary fit (30 -> 40, total = 60 + 40 = 100) succeeds for collaborator.
+    const collabFit = await editor.post('/api/files', {
+      id: legacyInline._id.toString(),
+      content: 'd'.repeat(40),
+    });
+    expect(collabFit.status).toBe(200);
+    expect(collabFit.body.file.size).toBe(40);
+    expect((await owner.get('/api/files')).body.storage.usedBytes).toBe(100);
+
+    // Mixed modern + legacy GridFS file: quota 100, accounted 60, legacy GridFS 30.
+    const gridOwner = await register('mixed-grid-owner', 100);
+    const gridOwnerId = await userIdOf('mixed-grid-owner');
+    expect(
+      (
+        await gridOwner.post('/api/files', {
+          name: 'modern.txt',
+          content: 'a'.repeat(60),
+        })
+      ).status,
+    ).toBe(201);
+
+    const gridId = await writeGridfsBlob('legacy.bin', randomBytes(30));
+    const legacyGrid = await File.create({
+      name: 'legacy.bin',
+      owner: gridOwnerId,
+      mimeType: 'image/png',
+      content: '',
+      gridfsId: gridId,
+    });
+
+    const beforeGrid = await storedCounts();
+    const gridOver = await gridOwner.post('/api/files', {
+      id: legacyGrid._id.toString(),
+      content: 'x'.repeat(50),
+    });
+    expect(gridOver.status).toBe(413);
+    expect(gridOver.body.usedBytes).toBe(90);
+    expect(gridOver.body.remainingBytes).toBe(10);
+    // Refused overwrite must keep GridFS bytes intact.
+    expect((await storedCounts()).files).toBe(beforeGrid.files);
+
+    // Shrinking and same-size overwrites remain allowed even if accounted + legacy > quota.
+    expect(
+      (
+        await gridOwner.post('/api/files', {
+          name: 'extra.txt',
+          content: 'e'.repeat(20),
+        })
+      ).status,
+    ).toBe(201); // accounted = 80, plus 30 legacy = 110 > 100
+    const sameSize = await gridOwner.post('/api/files', {
+      id: legacyGrid._id.toString(),
+      content: 's'.repeat(30),
+    });
+    expect(sameSize.status).toBe(200);
+    expect(sameSize.body.file.size).toBe(30);
+  });
+
+  it('resolves decoded base64, GridFS, corrupt, and unknown sizes consistently on GET /api/files?meta=1', async () => {
+    const user = await register('meta-legacy-user', 10 * MB);
+    const ownerId = await userIdOf('meta-legacy-user');
+    const col = db().collection('files');
+
+    const gridId = await writeGridfsBlob(
+      'track.mp3',
+      randomBytes(2048),
+      'audio/mpeg',
+    );
+    const bigBytes = randomBytes(MB);
+
+    await col.insertMany([
+      {
+        name: 'small-b64.txt',
+        owner: ownerId,
+        content: 'data:text/plain;base64,QUJD', // 3 decoded bytes (27 raw chars)
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'large-b64.png',
+        owner: ownerId,
+        content: `data:image/png;base64,${bigBytes.toString('base64')}`,
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'wrapped-b64.txt',
+        owner: ownerId,
+        content: 'data:text/plain;base64,QU\nJD\r\n', // 3 decoded bytes
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'bad-b64.txt',
+        owner: ownerId,
+        content: 'data:text/plain;base64,QU!JD', // non-base64 char -> null
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'empty-mime.txt',
+        owner: ownerId,
+        content: 'data:;base64,AAAA', // 17 UTF-8 bytes
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'neg-size.txt',
+        owner: ownerId,
+        content: 'café', // 5 UTF-8 bytes
+        size: -10,
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'nan-size.txt',
+        owner: ownerId,
+        content: 'hello', // 5 UTF-8 bytes
+        size: Number.NaN,
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'inf-size.txt',
+        owner: ownerId,
+        content: 'world!', // 6 UTF-8 bytes
+        size: Number.POSITIVE_INFINITY,
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'legacy-grid.mp3',
+        owner: ownerId,
+        content: '',
+        gridfsId: gridId,
+        collaborators: [],
+        lastModified: new Date(),
+      },
+      {
+        name: 'orphan-grid.mp3',
+        owner: ownerId,
+        content: '',
+        gridfsId: new mongoose.Types.ObjectId(),
+        collaborators: [],
+        lastModified: new Date(),
+      },
+    ]);
+
+    const res = await user.get('/api/files?meta=1');
+    expect(res.status).toBe(200);
+    const byName = Object.fromEntries(res.body.files.map((f) => [f.name, f]));
+
+    expect(byName['small-b64.txt'].size).toBe(3);
+    expect(byName['large-b64.png'].size).toBe(MB);
+    expect(byName['wrapped-b64.txt'].size).toBe(3);
+    expect(byName['bad-b64.txt'].size).toBeNull();
+    expect(byName['empty-mime.txt'].size).toBe(17);
+    expect(byName['neg-size.txt'].size).toBe(5);
+    expect(byName['nan-size.txt'].size).toBe(5);
+    expect(byName['inf-size.txt'].size).toBe(6);
+    expect(byName['legacy-grid.mp3'].size).toBe(2048);
+    expect(byName['orphan-grid.mp3'].size).toBeNull();
+    for (const file of res.body.files) {
+      expect(file).not.toHaveProperty('content');
+    }
+  });
 });
 
 describe('backfillFileSizes migration', () => {
@@ -777,7 +1000,16 @@ describe('backfillFileSizes migration', () => {
     const log = (line) => logs.push(line);
 
     const dry = await backfillFileSizes(db(), { dryRun: true, log });
-    expect(dry).toEqual({ found: 12, updated: 0, bytes: 0, skipped: 1 });
+    expect(dry).toEqual({
+      found: 12,
+      updated: 0,
+      bytes: 0,
+      skipped: 0,
+      unresolved: 1,
+    });
+    expect(formatSummary(dry, { dryRun: true })).toContain('1 unresolved');
+    expect(resolveExitCode(dry, { strict: false })).toBe(0);
+    expect(resolveExitCode(dry, { strict: true })).toBe(1);
     expect((await col.findOne({ _id: plain.insertedId })).size).toBeUndefined();
 
     const expectedBytes = 10 + 500 + 777 + 0 + 3 + 2 + 4 + 5 + 6 + 1 + 0 + 17;
@@ -786,8 +1018,10 @@ describe('backfillFileSizes migration', () => {
       found: 12,
       updated: 12,
       bytes: expectedBytes,
-      skipped: 1,
+      skipped: 0,
+      unresolved: 1,
     });
+    expect(formatSummary(real)).toContain('1 unresolved');
 
     expect((await col.findOne({ _id: plain.insertedId })).size).toBe(10);
     expect((await col.findOne({ _id: dataUrl.insertedId })).size).toBe(500);
@@ -811,7 +1045,7 @@ describe('backfillFileSizes migration', () => {
       42 + expectedBytes,
     );
 
-    // Concurrent-save guard: if a doc changes before updateOne runs, skip it.
+    // Concurrent-save guard: if a doc changes before updateOne runs, count as skipped (not unresolved).
     const racingDoc = await col.insertOne({
       name: 'race.txt',
       owner,
@@ -835,11 +1069,54 @@ describe('backfillFileSizes migration', () => {
       },
     };
     const raced = await backfillFileSizes(fakeDb, { log });
-    expect(raced).toEqual({ found: 1, updated: 0, bytes: 0, skipped: 2 });
+    expect(raced).toEqual({
+      found: 1,
+      updated: 0,
+      bytes: 0,
+      skipped: 1,
+      unresolved: 1,
+    });
     expect((await col.findOne({ _id: racingDoc.insertedId })).size).toBe(10);
 
-    // Second run finds nothing left to update (only the missing GridFS ref).
+    // Second run finds nothing left to update (only the unresolved GridFS ref).
     const repeat = await backfillFileSizes(db(), { log });
-    expect(repeat).toEqual({ found: 0, updated: 0, bytes: 0, skipped: 1 });
+    expect(repeat).toEqual({
+      found: 0,
+      updated: 0,
+      bytes: 0,
+      skipped: 0,
+      unresolved: 1,
+    });
+
+    // CLI --strict exits 1 while unresolved GridFS references remain, and 0 once cleaned up.
+    const scriptPath = path.resolve(
+      process.cwd(),
+      'scripts/backfill-file-sizes.js',
+    );
+    let strictError;
+    try {
+      execFileSync(process.execPath, [scriptPath, '--dry-run', '--strict'], {
+        env: { ...process.env, MONGODB_URI: process.env.MONGODB_URI },
+        encoding: 'utf8',
+      });
+    } catch (error) {
+      strictError = error;
+    }
+    expect(strictError).toBeDefined();
+    expect(strictError.status).toBe(1);
+    expect(strictError.stderr).toContain(
+      '1 file(s) have missing or invalid GridFS metadata',
+    );
+
+    await col.deleteOne({ _id: orphanGrid.insertedId });
+    const cleanOut = execFileSync(
+      process.execPath,
+      [scriptPath, '--dry-run', '--strict'],
+      {
+        env: { ...process.env, MONGODB_URI: process.env.MONGODB_URI },
+        encoding: 'utf8',
+      },
+    );
+    expect(cleanOut).toContain('0 unresolved');
   });
 });

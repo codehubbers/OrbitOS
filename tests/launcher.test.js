@@ -98,6 +98,7 @@ jest.mock('@/lib/storageQuota', () => ({
   getUserStorageSummary: jest.fn(),
   isValidStoredSize: jest.fn(),
   quotaExceededPayload: jest.fn(),
+  resolveMissingFileSizes: jest.fn(),
 }));
 
 const ctrlSpace = (target = document.body, extra = {}) =>

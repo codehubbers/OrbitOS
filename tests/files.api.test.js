@@ -8,6 +8,8 @@ import filesHandler, {
 } from '@/pages/api/files/index';
 import File from '@/models/File';
 import User from '@/models/User';
+import { getBucket } from '@/lib/gridfs';
+import { LEGACY_INLINE_SIZE_EXPR } from '@/lib/storageQuota';
 import { AuthError } from '@/lib/authErrors';
 
 jest.mock('mongoose', () => ({
@@ -15,7 +17,10 @@ jest.mock('mongoose', () => ({
   default: {
     Types: {
       ObjectId: Object.assign(
-        jest.fn((value) => value),
+        jest.fn(function ObjectId(value) {
+          this.value = value;
+          this.toString = () => String(value);
+        }),
         { isValid: jest.fn(() => false) },
       ),
     },
@@ -445,13 +450,79 @@ describe('POST /api/files update permission', () => {
 
     expect(select).toHaveBeenCalledWith('-content');
     expect(File.aggregate).toHaveBeenCalledWith([
-      { $match: { _id: { $in: [FILE_ID] } } },
-      { $project: { size: { $strLenBytes: { $ifNull: ['$content', ''] } } } },
+      {
+        $match: {
+          _id: { $in: [expect.objectContaining({ value: FILE_ID })] },
+        },
+      },
+      { $project: { size: LEGACY_INLINE_SIZE_EXPR } },
     ]);
     expect(res.json).toHaveBeenCalledWith({
       files: [
         { _id: FILE_ID, name: 'legacy.txt', size: 128 },
         { _id: '6b0682d5ed108c432cf4685e', name: 'modern.txt', size: 42 },
+      ],
+      storage: expect.objectContaining({ usedBytes: 0 }),
+    });
+  });
+
+  it('rejects negative/non-finite sizes on GET /api/files?meta=1 and resolves GridFS or unknown null sizes', async () => {
+    const gridFoundId = '6b0682d5ed108c432cf4685a';
+    const gridMissingId = '6b0682d5ed108c432cf4685b';
+    const negInlineId = '6b0682d5ed108c432cf4685c';
+    const badBase64Id = '6b0682d5ed108c432cf4685d';
+    const gridDocId1 = '6b0682d5ed108c432cf46851';
+    const gridDocId2 = '6b0682d5ed108c432cf46852';
+
+    const lean = jest.fn().mockResolvedValueOnce([
+      { _id: negInlineId, name: 'neg.txt', size: -5 },
+      { _id: badBase64Id, name: 'bad-b64.txt', size: Number.NaN },
+      {
+        _id: gridDocId1,
+        name: 'grid-ok.mp3',
+        gridfsId: gridFoundId,
+        size: Number.POSITIVE_INFINITY,
+      },
+      { _id: gridDocId2, name: 'grid-missing.mp3', gridfsId: gridMissingId },
+    ]);
+    const select = jest.fn(() => ({ lean }));
+    const populate = jest.fn(() => ({ select }));
+    File.find.mockReturnValueOnce({ populate });
+
+    getBucket.mockReturnValueOnce({
+      find: jest.fn(() => ({
+        toArray: jest
+          .fn()
+          .mockResolvedValueOnce([{ _id: gridFoundId, length: 4096 }]),
+      })),
+    });
+    File.aggregate.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { _id: negInlineId, size: 12 },
+      { _id: badBase64Id, size: null },
+    ]);
+
+    const res = createResponse();
+    await filesHandler(
+      { method: 'GET', query: { meta: '1' }, headers: {} },
+      res,
+    );
+
+    expect(res.json).toHaveBeenCalledWith({
+      files: [
+        { _id: negInlineId, name: 'neg.txt', size: 12 },
+        { _id: badBase64Id, name: 'bad-b64.txt', size: null },
+        {
+          _id: gridDocId1,
+          name: 'grid-ok.mp3',
+          gridfsId: gridFoundId,
+          size: 4096,
+        },
+        {
+          _id: gridDocId2,
+          name: 'grid-missing.mp3',
+          gridfsId: gridMissingId,
+          size: null,
+        },
       ],
       storage: expect.objectContaining({ usedBytes: 0 }),
     });

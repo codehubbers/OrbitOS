@@ -45,5 +45,7 @@ Files saved before `#279` do not have a `size` field and count as `0` bytes towa
 
 ```bash
 MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js --dry-run
-MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js
+MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js --strict
 ```
+
+Verify the summary reports `0 unresolved` (and re-run if any concurrent writes were `skipped`). With `--strict`, the CLI exits with status `1` if any files reference missing or invalid GridFS metadata so broken records are surfaced before relying on quota totals.

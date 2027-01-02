@@ -4,6 +4,7 @@ import filesHandler from '@/pages/api/files/index';
 import fileHandler from '@/pages/api/files/[id]';
 import File from '@/models/File';
 import { storedBytes } from '@/lib/uploadLimits';
+import { LEGACY_INLINE_SIZE_EXPR } from '@/lib/storageQuota';
 import { createClient, startApiServer } from './helpers/apiServer';
 
 let api;
@@ -209,7 +210,7 @@ describe('?meta=1 (#236)', () => {
       const backfillCall = aggregateSpy.mock.calls.find(
         ([pipeline]) =>
           pipeline?.[0]?.$match?._id?.$in &&
-          pipeline?.[1]?.$project?.size?.$strLenBytes,
+          pipeline?.[1]?.$project?.size === LEGACY_INLINE_SIZE_EXPR,
       );
       expect(backfillCall[0][0]).toEqual({
         $match: { _id: { $in: [legacyFileId] } },

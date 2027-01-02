@@ -16,6 +16,7 @@ import {
   getUserStorageSummary,
   isValidStoredSize,
   quotaExceededPayload,
+  resolveMissingFileSizes,
 } from '../../../lib/storageQuota';
 import { deleteStoredBytes } from '../../../lib/gridfs';
 
@@ -102,31 +103,7 @@ export default async function handler(req, res) {
           query.select('-content').lean(),
           getUserStorageSummary(user),
         ]);
-        const missingIds = files
-          .filter((file) => typeof file.size !== 'number' && file._id)
-          .map((file) => file._id);
-
-        if (missingIds.length > 0 && typeof File.aggregate === 'function') {
-          // Legacy rows written before `size` was stored fall back to content
-          // byte length; base64 data URLs estimate ~4/3 of their decoded size.
-          const sizes = await File.aggregate([
-            { $match: { _id: { $in: missingIds } } },
-            {
-              $project: {
-                size: { $strLenBytes: { $ifNull: ['$content', ''] } },
-              },
-            },
-          ]);
-          const sizeById = new Map(
-            sizes.map((entry) => [String(entry._id), entry.size]),
-          );
-          for (const file of files) {
-            if (typeof file.size !== 'number') {
-              file.size = sizeById.get(String(file._id)) ?? 0;
-            }
-          }
-        }
-
+        await resolveMissingFileSizes(files);
         return res.json({ files, storage });
       }
 
@@ -247,10 +224,25 @@ export default async function handler(req, res) {
             const summary = await getUserStorageSummary(
               ownerDoc || { _id: existing.owner },
             );
-            if (delta > summary.remainingBytes) {
+            // If the existing file had no valid stored `size`, `summary.usedBytes`
+            // counted it as 0. Add its recovered `oldSize` to the effective usage
+            // before checking positive growth so overwriting a legacy file cannot
+            // credit uncounted bytes and push the account past its quota.
+            const effectiveUsedBytes =
+              summary.usedBytes + (hasStoredSize ? 0 : oldSize);
+            const effectiveSummary = hasStoredSize
+              ? summary
+              : {
+                  usedBytes: effectiveUsedBytes,
+                  quotaBytes: summary.quotaBytes,
+                  remainingBytes: Math.floor(
+                    Math.max(0, summary.quotaBytes - effectiveUsedBytes),
+                  ),
+                };
+            if (delta > effectiveSummary.remainingBytes) {
               return res
                 .status(413)
-                .json(quotaExceededPayload(summary, { isOwner }));
+                .json(quotaExceededPayload(effectiveSummary, { isOwner }));
             }
           }
 

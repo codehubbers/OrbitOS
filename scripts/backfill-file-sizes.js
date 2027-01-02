@@ -9,11 +9,14 @@
 //
 // Usage:
 //   MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js --dry-run
-//   MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js
+//   MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js --strict
 //
-// --dry-run reports what would change without writing anything. The real run
-// is safe to repeat and to stop halfway: each document is updated only if its
-// content, gridfsId, and missing/invalid size still match what was read.
+// --dry-run reports what would change without writing anything.
+// --strict exits with status 1 if any records have unresolved (missing or
+// invalid) GridFS metadata, so broken references are caught before relying on
+// quota totals. The real run is safe to repeat and to stop halfway: each
+// document is updated only if its content, gridfsId, and missing/invalid size
+// still match what was read.
 //
 // Self-contained on purpose (plain CommonJS, no src/ imports): runs with
 // `node` alone, outside Next and Babel.
@@ -55,7 +58,11 @@ function fieldEquals(field, value) {
 
 /**
  * Populates finite non-negative numeric `size` for every File missing one (or
- * holding a bad value). Resolves to `{ found, updated, bytes, skipped }`.
+ * holding a bad value). Resolves to
+ * `{ found, updated, bytes, skipped, unresolved }`:
+ * - `skipped`: concurrent saves prevented an update (re-running resolves these).
+ * - `unresolved`: `gridfsId` points to missing/invalid GridFS metadata
+ *   (re-running cannot fix these; requires operator cleanup).
  */
 async function backfillFileSizes(
   db,
@@ -63,7 +70,7 @@ async function backfillFileSizes(
 ) {
   const files = db.collection('files');
   const gridfsFiles = db.collection(`${BUCKET_NAME}.files`);
-  const stats = { found: 0, updated: 0, bytes: 0, skipped: 0 };
+  const stats = { found: 0, updated: 0, bytes: 0, skipped: 0, unresolved: 0 };
 
   // One document at a time: legacy docs can hold ~10 MB of base64.
   const cursor = files.find(MISSING_SIZE_FILTER, {
@@ -90,9 +97,9 @@ async function backfillFileSizes(
         !Number.isFinite(meta.length) ||
         meta.length < 0
       ) {
-        stats.skipped += 1;
+        stats.unresolved += 1;
         log(
-          `skip ${file._id}: GridFS metadata missing for ${String(file.gridfsId)}`,
+          `unresolved ${file._id}: GridFS metadata missing or invalid for ${String(file.gridfsId)}`,
         );
         continue;
       }
@@ -133,22 +140,48 @@ async function backfillFileSizes(
   return stats;
 }
 
-async function main() {
-  const dryRun = process.argv.includes('--dry-run');
-  if (!process.env.MONGODB_URI) {
+function formatSummary(stats, { dryRun = false } = {}) {
+  return dryRun
+    ? `Dry run: ${stats.found} file(s) would be updated, ${stats.skipped} skipped, ${stats.unresolved} unresolved. Nothing changed.`
+    : `Done: ${stats.updated} file(s) updated (${stats.bytes} bytes total), ${stats.skipped} skipped, ${stats.unresolved} unresolved.`;
+}
+
+function resolveExitCode(stats, { strict = false } = {}) {
+  return strict && stats.unresolved > 0 ? 1 : 0;
+}
+
+const ALLOWED_FLAGS = new Set(['--dry-run', '--strict']);
+
+async function main(argv = process.argv.slice(2), env = process.env) {
+  const unknown = argv.filter((arg) => !ALLOWED_FLAGS.has(arg));
+  if (unknown.length > 0) {
+    console.error(
+      `Unknown argument(s): ${unknown.join(', ')}. Supported flags: --dry-run, --strict`,
+    );
+    process.exit(1);
+  }
+  const dryRun = argv.includes('--dry-run');
+  const strict = argv.includes('--strict');
+  if (!env.MONGODB_URI) {
     console.error('Set MONGODB_URI to the database to backfill.');
     process.exit(1);
   }
-  await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connect(env.MONGODB_URI);
+  let exitCode = 0;
   try {
     const stats = await backfillFileSizes(mongoose.connection.db, { dryRun });
-    console.log(
-      dryRun
-        ? `Dry run: ${stats.found} file(s) would be updated, ${stats.skipped} skipped. Nothing changed.`
-        : `Done: ${stats.updated} file(s) updated (${stats.bytes} bytes total), ${stats.skipped} skipped.`,
-    );
+    console.log(formatSummary(stats, { dryRun }));
+    exitCode = resolveExitCode(stats, { strict });
+    if (exitCode !== 0) {
+      console.error(
+        `Strict mode failed: ${stats.unresolved} file(s) have missing or invalid GridFS metadata.`,
+      );
+    }
   } finally {
     await mongoose.disconnect();
+  }
+  if (exitCode !== 0) {
+    process.exit(exitCode);
   }
 }
 
@@ -159,4 +192,9 @@ if (require.main === module) {
   });
 }
 
-module.exports = { backfillFileSizes, storedBytes };
+module.exports = {
+  backfillFileSizes,
+  formatSummary,
+  resolveExitCode,
+  storedBytes,
+};
