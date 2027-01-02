@@ -36,7 +36,7 @@ own container, and the app hot-reloads when you edit files. See
 - ☁️ Optional Google sign-in and Google Drive sync
 - 📦 App Store that installs third-party packages, with a validation and sandboxing layer
 - 🎨 Light, dark and high-contrast themes, plus a theme registry for adding more
-- 🌍 Multi-language UI: English, German, Spanish, Japanese, Turkish and Chinese (Simplified and Hong Kong)
+- 🌍 Multi-language UI: English, German, Spanish, French, Japanese, Turkish and Chinese (Simplified and Hong Kong)
 
 ## Tech stack
 

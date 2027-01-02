@@ -42,11 +42,12 @@ describe('locale files', () => {
     }
   });
 
-  it('ships the first-rollout languages plus English, Japanese and Turkish', () => {
+  it('ships the first-rollout languages plus English, Japanese, Turkish and French', () => {
     expect(LOCALES.map((l) => l.id).sort()).toEqual([
       'de',
       'en',
       'es',
+      'fr',
       'ja',
       'tr',
       'zh-CN',
@@ -74,7 +75,7 @@ describe('resolveLocale', () => {
   });
 
   it('returns null for unknown languages', () => {
-    expect(resolveLocale('fr-FR')).toBeNull();
+    expect(resolveLocale('it-IT')).toBeNull();
     expect(resolveLocale('')).toBeNull();
     expect(resolveLocale(undefined)).toBeNull();
   });
@@ -98,7 +99,7 @@ describe('localeFromNavigator', () => {
   });
 
   it('falls back to English for anything else', () => {
-    expect(localeFromNavigator('fr-FR')).toBe(DEFAULT_LOCALE);
+    expect(localeFromNavigator('it-IT')).toBe(DEFAULT_LOCALE);
     expect(localeFromNavigator('')).toBe(DEFAULT_LOCALE);
   });
 
@@ -108,6 +109,11 @@ describe('localeFromNavigator', () => {
 
   it('resolves Turkish locales to tr', () => {
     expect(localeFromNavigator('tr-TR')).toBe('tr');
+  });
+
+  it('resolves French locales to fr', () => {
+    expect(localeFromNavigator('fr-FR')).toBe('fr');
+    expect(localeFromNavigator('fr-MA')).toBe('fr');
   });
 });
 
