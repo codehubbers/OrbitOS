@@ -96,7 +96,10 @@
     "share": "共有",
     "delete": "削除",
     "unshare": "共有を解除",
-    "noActions": "操作はありません"
+    "noActions": "操作はありません",
+    "storageLabel": "ストレージ",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "ストレージは無効です（{{used}} 使用中）"
   },
   "musicPlayer": {
     "loadFailed": "ファイルを読み込めませんでした",
@@ -133,7 +136,9 @@
     "myFiles": "マイファイル",
     "emptyPlaylist": "プレイリストは空です。{{myFiles}}を開いて音声をアップロードするか、既存の曲を追加してください。",
     "nowPlaying": "再生中",
-    "openPlayer": "ミュージックプレーヤーを開く"
+    "openPlayer": "ミュージックプレーヤーを開く",
+    "storageQuotaExceeded": "ストレージ容量の上限を超えました（残り {{remaining}} / {{quota}}）",
+    "uploadsDisabled": "このアカウントではアップロードが無効です"
   },
   "launcher": {
     "title": "検索",

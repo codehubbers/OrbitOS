@@ -96,7 +96,10 @@
     "share": "Paylaş",
     "delete": "Sil",
     "unshare": "Paylaşımı kaldır",
-    "noActions": "Kullanılabilir işlem yok"
+    "noActions": "Kullanılabilir işlem yok",
+    "storageLabel": "Depolama",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Depolama devre dışı ({{used}} kullanılıyor)"
   },
   "musicPlayer": {
     "loadFailed": "Dosyalarınız yüklenemedi",
@@ -133,7 +136,9 @@
     "myFiles": "Dosyalarım",
     "emptyPlaylist": "Çalma listeniz boş. Ses yüklemek veya mevcut parçaları eklemek için {{myFiles}} bölümünü açın.",
     "nowPlaying": "Şimdi çalıyor",
-    "openPlayer": "Müzik Çaları aç"
+    "openPlayer": "Müzik Çaları aç",
+    "storageQuotaExceeded": "Depolama kotası aşıldı: {{quota}} içinden {{remaining}} kaldı",
+    "uploadsDisabled": "Bu hesap için yüklemeler devre dışı"
   },
   "launcher": {
     "title": "Ara",

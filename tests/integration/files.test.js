@@ -4,6 +4,7 @@ import filesHandler from '@/pages/api/files/index';
 import fileHandler from '@/pages/api/files/[id]';
 import File from '@/models/File';
 import { storedBytes } from '@/lib/uploadLimits';
+import { LEGACY_INLINE_SIZE_EXPR } from '@/lib/storageQuota';
 import { createClient, startApiServer } from './helpers/apiServer';
 
 let api;
@@ -204,10 +205,19 @@ describe('?meta=1 (#236)', () => {
       expect(res.status).toBe(200);
       expect(projections).toContainEqual({ content: 0 });
 
-      expect(aggregateSpy).toHaveBeenCalledTimes(1);
-      expect(aggregateSpy.mock.calls[0][0][0]).toEqual({
+      // One call for getUserStorageSummary() and one for legacy inline sizes.
+      expect(aggregateSpy).toHaveBeenCalledTimes(2);
+      const backfillCall = aggregateSpy.mock.calls.find(
+        ([pipeline]) =>
+          pipeline?.[0]?.$match?._id?.$in &&
+          pipeline?.[1]?.$project?.size === LEGACY_INLINE_SIZE_EXPR,
+      );
+      expect(backfillCall[0][0]).toEqual({
         $match: { _id: { $in: [legacyFileId] } },
       });
+      expect(res.body.storage).toEqual(
+        expect.objectContaining({ usedBytes: 3072 }),
+      );
 
       const migrated = res.body.files.find(
         (f) => f.name === 'migrated-track.mp3',

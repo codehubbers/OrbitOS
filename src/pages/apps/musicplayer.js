@@ -9,7 +9,11 @@ import {
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useI18n } from '@/context/I18nContext';
-import { formatMegabytes, maxUploadBytesFor } from '@/lib/uploadLimits';
+import {
+  formatBytes,
+  formatMegabytes,
+  maxUploadBytesFor,
+} from '@/lib/uploadLimits';
 
 const REPEAT_LABEL_KEYS = {
   off: 'musicPlayer.repeatOff',
@@ -175,15 +179,28 @@ function LibraryPanel({ theme }) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(
-          res.status === 413
-            ? body.maxBytes
-              ? t('musicPlayer.uploadTooLargeLimit', {
-                  size: formatMegabytes(body.maxBytes),
-                })
-              : t('musicPlayer.uploadTooLarge')
-            : t('musicPlayer.uploadFailed'),
-        );
+        let message;
+        if (
+          res.status === 413 &&
+          typeof body.remainingBytes === 'number' &&
+          typeof body.quotaBytes === 'number'
+        ) {
+          message = t('musicPlayer.storageQuotaExceeded', {
+            remaining: formatBytes(body.remainingBytes),
+            quota: formatBytes(body.quotaBytes),
+          });
+        } else if (res.status === 413) {
+          message = body.maxBytes
+            ? t('musicPlayer.uploadTooLargeLimit', {
+                size: formatMegabytes(body.maxBytes),
+              })
+            : t('musicPlayer.uploadTooLarge');
+        } else if (res.status === 403) {
+          message = t('musicPlayer.uploadsDisabled');
+        } else {
+          message = t('musicPlayer.uploadFailed');
+        }
+        throw new Error(message);
       }
       const data = await res.json();
       addFileTrack(data.file);

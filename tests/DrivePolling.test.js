@@ -32,6 +32,10 @@ jest.mock('@/context/DriveContext', () => ({
   useDrive: () => mockDriveState,
 }));
 
+jest.mock('@/context/I18nContext', () => ({
+  useI18n: () => ({ t: (key) => key }),
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
   jest.useFakeTimers();

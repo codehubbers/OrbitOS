@@ -38,3 +38,14 @@ vercel env add MONGODB_URI
 vercel env add JWT_SECRET
 vercel env add NODE_ENV
 ```
+
+## One-time Storage Quota Backfill
+
+Files saved before `#279` do not have a `size` field and count as `0` bytes toward a user's storage quota until backfilled. This does not run automatically on deploy — run it once against your MongoDB instance (for both Vercel and self-hosted Docker Compose deployments; safe to re-run):
+
+```bash
+MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js --dry-run
+MONGODB_URI=mongodb://... node scripts/backfill-file-sizes.js --strict
+```
+
+Verify the summary reports `0 unresolved` (and re-run if any concurrent writes were `skipped`). With `--strict`, the CLI exits with status `1` if any files reference missing or invalid GridFS metadata so broken records are surfaced before relying on quota totals.

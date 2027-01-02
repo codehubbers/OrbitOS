@@ -96,7 +96,10 @@
     "share": "Share",
     "delete": "Delete",
     "unshare": "Unshare",
-    "noActions": "No actions"
+    "noActions": "No actions",
+    "storageLabel": "Storage",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Storage disabled ({{used}} used)"
   },
   "musicPlayer": {
     "loadFailed": "Failed to load your files",
@@ -133,7 +136,9 @@
     "myFiles": "My Files",
     "emptyPlaylist": "Your playlist is empty. Open {{myFiles}} to upload audio or add tracks you already have.",
     "nowPlaying": "Now playing",
-    "openPlayer": "Open Music Player"
+    "openPlayer": "Open Music Player",
+    "storageQuotaExceeded": "Storage quota exceeded: {{remaining}} remaining of {{quota}}",
+    "uploadsDisabled": "Uploads are disabled for this account"
   },
   "launcher": {
     "title": "Search",

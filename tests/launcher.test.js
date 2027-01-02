@@ -89,6 +89,17 @@ jest.mock('@/models/File', () => {
   File.find = jest.fn();
   return { __esModule: true, default: File };
 });
+jest.mock('@/models/User', () => ({
+  __esModule: true,
+  default: { findById: jest.fn() },
+}));
+jest.mock('@/lib/storageQuota', () => ({
+  existingFileBytes: jest.fn(),
+  getUserStorageSummary: jest.fn(),
+  isValidStoredSize: jest.fn(),
+  quotaExceededPayload: jest.fn(),
+  resolveMissingFileSizes: jest.fn(),
+}));
 
 const ctrlSpace = (target = document.body, extra = {}) =>
   fireEvent.keyDown(target, {
@@ -375,6 +386,7 @@ describe('GET /api/files?search=', () => {
   const res = () => ({
     status: jest.fn().mockReturnThis(),
     json: jest.fn().mockReturnThis(),
+    setHeader: jest.fn(),
   });
   const chain = (files) => {
     const q = {};

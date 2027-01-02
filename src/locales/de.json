@@ -96,7 +96,10 @@
     "share": "Teilen",
     "delete": "Löschen",
     "unshare": "Freigabe aufheben",
-    "noActions": "Keine Aktionen"
+    "noActions": "Keine Aktionen",
+    "storageLabel": "Speicher",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Speicher deaktiviert ({{used}} belegt)"
   },
   "musicPlayer": {
     "loadFailed": "Deine Dateien konnten nicht geladen werden",
@@ -133,7 +136,9 @@
     "myFiles": "Meine Dateien",
     "emptyPlaylist": "Deine Wiedergabeliste ist leer. Öffne {{myFiles}}, um Audio hochzuladen oder vorhandene Titel hinzuzufügen.",
     "nowPlaying": "Läuft gerade",
-    "openPlayer": "Musikplayer öffnen"
+    "openPlayer": "Musikplayer öffnen",
+    "storageQuotaExceeded": "Speicherlimit überschritten: {{remaining}} von {{quota}} frei",
+    "uploadsDisabled": "Uploads sind für dieses Konto deaktiviert"
   },
   "launcher": {
     "title": "Suche",

@@ -96,7 +96,10 @@
     "share": "共享",
     "delete": "删除",
     "unshare": "取消共享",
-    "noActions": "无可用操作"
+    "noActions": "无可用操作",
+    "storageLabel": "存储空间",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "已禁用存储（已用 {{used}}）"
   },
   "musicPlayer": {
     "loadFailed": "无法加载你的文件",
@@ -133,7 +136,9 @@
     "myFiles": "我的文件",
     "emptyPlaylist": "播放列表为空。打开{{myFiles}}上传音频或添加已有曲目。",
     "nowPlaying": "正在播放",
-    "openPlayer": "打开音乐播放器"
+    "openPlayer": "打开音乐播放器",
+    "storageQuotaExceeded": "超出存储配额：剩余 {{remaining}} / 共 {{quota}}",
+    "uploadsDisabled": "此账户已禁用上传"
   },
   "launcher": {
     "title": "搜索",

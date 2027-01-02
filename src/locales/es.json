@@ -96,7 +96,10 @@
     "share": "Compartir",
     "delete": "Eliminar",
     "unshare": "Dejar de compartir",
-    "noActions": "Sin acciones"
+    "noActions": "Sin acciones",
+    "storageLabel": "Almacenamiento",
+    "storageUsage": "{{used}} / {{quota}}",
+    "storageDisabled": "Almacenamiento desactivado ({{used}} en uso)"
   },
   "musicPlayer": {
     "loadFailed": "No se pudieron cargar tus archivos",
@@ -133,7 +136,9 @@
     "myFiles": "Mis archivos",
     "emptyPlaylist": "Tu lista está vacía. Abre {{myFiles}} para subir audio o añadir pistas que ya tengas.",
     "nowPlaying": "Reproduciendo",
-    "openPlayer": "Abrir el reproductor de música"
+    "openPlayer": "Abrir el reproductor de música",
+    "storageQuotaExceeded": "Cuota de almacenamiento superada: {{remaining}} disponibles de {{quota}}",
+    "uploadsDisabled": "Las subidas están desactivadas para esta cuenta"
   },
   "launcher": {
     "title": "Buscar",

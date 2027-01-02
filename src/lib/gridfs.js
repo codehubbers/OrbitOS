@@ -46,8 +46,16 @@ export function gridfsStorage() {
         callback(error, info);
       };
       upload.once('error', (error) => {
-        // Nothing usable was stored: drop whatever chunks made it in.
-        deleteStoredBytes(upload.id).finally(() => finish(error));
+        // Nothing usable was stored: drop whatever chunks made it in without
+        // turning a cleanup failure into an unhandled rejection.
+        deleteStoredBytes(upload.id)
+          .catch((cleanupError) => {
+            console.error(
+              'GridFS upload: could not remove partial bytes:',
+              cleanupError?.message || cleanupError,
+            );
+          })
+          .then(() => finish(error));
       });
       upload.once('finish', () =>
         finish(null, { gridfsId: upload.id, size: upload.length }),

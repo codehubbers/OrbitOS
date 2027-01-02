@@ -72,6 +72,7 @@ export const getLocalAdminUser = () => ({
     canShare: true,
     canDelete: true,
     maxFileSize: 52428800,
+    maxStorageBytes: 1073741824,
     allowedFileTypes: [],
   },
   preferences: {
