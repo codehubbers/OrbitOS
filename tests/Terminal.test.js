@@ -1,18 +1,40 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Terminal from '@/pages/apps/terminal';
 
-jest.mock('@/context/ThemeContext', () => ({
-  useTheme: () => ({
-    theme: {
-      id: 'dark',
-      app: {
-        bg: 'bg-black',
-        text: 'text-white',
-        text_subtle: 'text-gray-400',
-      },
-    },
+const mockUserAgent = jest.spyOn(window.navigator, 'userAgent', 'get');
+
+const mockDispatch = jest.fn();
+const mockSwitchTheme = jest.fn();
+
+jest.mock('@/context/AppContext', () => ({
+  useApp: () => ({
+    dispatch: mockDispatch,
   }),
 }));
+
+jest.mock('@/context/ThemeContext', () => {
+  const getThemes = () => ({
+    light: { id: 'light' },
+    dark: { id: 'dark' },
+  });
+
+  return {
+    useTheme: () => ({
+      theme: {
+        id: 'dark',
+        app: {
+          bg: 'bg-black',
+          text: 'text-white',
+          text_subtle: 'text-gray-400',
+        },
+      },
+      switchTheme: mockSwitchTheme.mockImplementation((theme) =>
+        Object.hasOwn(getThemes(), theme),
+      ),
+      themes: getThemes,
+    }),
+  };
+});
 
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
@@ -27,8 +49,22 @@ describe('Terminal', () => {
     fireEvent.submit(input.closest('form'));
   };
 
+  let container;
+  beforeEach(() => {
+    mockUserAgent.mockReturnValue('Chrome/120.0.0.0');
+
+    mockDispatch.mockClear();
+    mockSwitchTheme.mockClear();
+    container = render(<Terminal />).container;
+  });
+
+  afterEach(() => {
+    mockUserAgent.mockClear();
+
+    container = null;
+  });
+
   it('renders welcome message', () => {
-    render(<Terminal />);
     expect(screen.getByText(/Welcome to OrbitOS Terminal/)).toBeInTheDocument();
     expect(
       screen.getByText(/Type 'help' for available commands/),
@@ -36,7 +72,6 @@ describe('Terminal', () => {
   });
 
   it('displays help command output', () => {
-    render(<Terminal />);
     typeCommand('help');
     expect(screen.getByText(/Available commands:/)).toBeInTheDocument();
     expect(
@@ -45,7 +80,6 @@ describe('Terminal', () => {
   });
 
   it('shows error for unknown commands', () => {
-    render(<Terminal />);
     typeCommand('unknowncmd');
     expect(
       screen.getByText(/unknowncmd: command not found/),
@@ -53,7 +87,6 @@ describe('Terminal', () => {
   });
 
   it('rejects inherited object properties like constructor', () => {
-    render(<Terminal />);
     typeCommand('constructor');
     expect(
       screen.getByText(/constructor: command not found/),
@@ -61,7 +94,6 @@ describe('Terminal', () => {
   });
 
   it('rejects __proto__ and toString', () => {
-    render(<Terminal />);
     typeCommand('__proto__');
     expect(
       screen.getByText(/__proto__: command not found/),
@@ -72,19 +104,16 @@ describe('Terminal', () => {
   });
 
   it('executes echo command', () => {
-    render(<Terminal />);
     typeCommand('echo hello world');
     expect(screen.getByText('hello world')).toBeInTheDocument();
   });
 
   it('shows current directory with pwd', () => {
-    render(<Terminal />);
     typeCommand('pwd');
     expect(screen.getByText('/home')).toBeInTheDocument();
   });
 
   it('lists files in current directory', () => {
-    render(<Terminal />);
     typeCommand('ls');
     expect(
       screen.getByText(/documents.*downloads.*pictures/),
@@ -92,14 +121,12 @@ describe('Terminal', () => {
   });
 
   it('changes directory with cd', () => {
-    render(<Terminal />);
     typeCommand('cd documents');
     typeCommand('pwd');
     expect(screen.getByText('/home/documents')).toBeInTheDocument();
   });
 
   it('normalizes paths with cd .. and .', () => {
-    render(<Terminal />);
     typeCommand('cd documents');
     typeCommand('cd ..');
     typeCommand('pwd');
@@ -107,21 +134,18 @@ describe('Terminal', () => {
   });
 
   it('normalizes trailing slashes in cd paths', () => {
-    render(<Terminal />);
     typeCommand('cd documents/');
     typeCommand('pwd');
     expect(screen.getByText('/home/documents')).toBeInTheDocument();
   });
 
   it('normalizes .. in absolute paths', () => {
-    render(<Terminal />);
     typeCommand('cd /home/documents/..');
     typeCommand('pwd');
     expect(screen.getByText('/home')).toBeInTheDocument();
   });
 
   it('normalizes complex relative paths', () => {
-    render(<Terminal />);
     typeCommand('cd documents');
     typeCommand('cd ../downloads');
     typeCommand('pwd');
@@ -129,7 +153,6 @@ describe('Terminal', () => {
   });
 
   it('shows error for nonexistent directories', () => {
-    render(<Terminal />);
     typeCommand('cd nonexistent');
     expect(
       screen.getByText(/cd: nonexistent: No such file or directory/),
@@ -137,7 +160,6 @@ describe('Terminal', () => {
   });
 
   it('shows error when ls is used in invalid directory', () => {
-    render(<Terminal />);
     typeCommand('cd /invalid');
     // cd fails, so we're still in /home
     typeCommand('pwd');
@@ -145,26 +167,22 @@ describe('Terminal', () => {
   });
 
   it('shows current user with whoami', () => {
-    render(<Terminal />);
     typeCommand('whoami');
     expect(screen.getByText('testuser')).toBeInTheDocument();
   });
 
   it('displays current date', () => {
-    render(<Terminal />);
     typeCommand('date');
     expect(screen.getByText(/\d{4}/)).toBeInTheDocument(); // Should show year
   });
 
   it('shows about information with theme', () => {
-    render(<Terminal />);
     typeCommand('about');
     expect(screen.getByText(/Current theme: dark/)).toBeInTheDocument();
     expect(screen.getByText(/demonstration environment/)).toBeInTheDocument();
   });
 
   it('shows command history including current command', () => {
-    render(<Terminal />);
     typeCommand('echo first');
     typeCommand('echo second');
     typeCommand('history');
@@ -172,7 +190,8 @@ describe('Terminal', () => {
     // Check that history command output is present
     const historyOutput = screen.getByText((content, element) => {
       return (
-        element.tagName === 'PRE' &&
+        element.tagName === 'SPAN' &&
+        element.parentElement.tagName === 'PRE' &&
         content.includes('echo first') &&
         content.includes('echo second')
       );
@@ -181,14 +200,14 @@ describe('Terminal', () => {
   });
 
   it('shows history list when commands exist', () => {
-    render(<Terminal />);
     typeCommand('echo test');
     typeCommand('history');
 
     // Check that history includes the commands
     const historyOutput = screen.getByText((content, element) => {
       return (
-        element.tagName === 'PRE' &&
+        element.tagName === 'SPAN' &&
+        element.parentElement.tagName === 'PRE' &&
         content.includes('echo test') &&
         content.includes('history')
       );
@@ -197,7 +216,6 @@ describe('Terminal', () => {
   });
 
   it('clears screen with clear command', () => {
-    render(<Terminal />);
     typeCommand('echo test');
     expect(screen.getByText('test')).toBeInTheDocument();
 
@@ -205,8 +223,77 @@ describe('Terminal', () => {
     expect(screen.queryByText('test')).not.toBeInTheDocument();
   });
 
+  it('opens apps with open command', () => {
+    typeCommand('open notes');
+    expect(mockDispatch).toHaveBeenCalled();
+  });
+
+  it.each(['Notes', 'nOtes', 'noteS', 'NOTES'])(
+    'opens apps with open command (%s)',
+    (appName) => {
+      typeCommand(`open ${appName}`);
+      expect(mockDispatch).toHaveBeenCalled();
+    },
+  );
+
+  it('requires open command to be followed by an app name', () => {
+    typeCommand('open');
+    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(screen.getByText('open: missing operand')).toBeInTheDocument();
+  });
+
+  it('fails to open unknown app', () => {
+    typeCommand('open unknown');
+    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("open: app 'unknown' does not exist"),
+    ).toBeInTheDocument();
+  });
+
+  it('prints current theme when no theme is supplied to theme command', () => {
+    typeCommand('theme');
+    expect(mockSwitchTheme).not.toHaveBeenCalled();
+    expect(screen.getByText('Current theme: dark')).toBeInTheDocument();
+  });
+
+  it('changes theme with theme command', () => {
+    typeCommand('theme light');
+    expect(mockSwitchTheme).toHaveBeenCalled();
+    expect(screen.queryByText('Invalid theme')).not.toBeInTheDocument();
+  });
+
+  it('detects invalid themes', () => {
+    typeCommand('theme unknown');
+    // switchTheme gets called and returns false if the theme is not found
+    expect(mockSwitchTheme).toHaveBeenCalled();
+    expect(screen.getByText('Invalid theme')).toBeInTheDocument();
+  });
+
+  it('displays system information with neofetch command', () => {
+    typeCommand('neofetch');
+
+    const output = screen.getByText('OS:').closest('pre');
+
+    expect(output).toBeInTheDocument();
+    expect(output).toHaveTextContent('testuser@orbitos');
+    expect(output).toHaveTextContent('OS: OrbitOS');
+    expect(output).toHaveTextContent('Terminal: OrbitOS Terminal');
+    expect(output).toHaveTextContent('Browser: Chrome');
+    expect(output).toHaveTextContent(
+      `Resolution: ${window.screen.width}x${window.screen.height}`,
+    );
+    // if mocked useTheme().theme changes this need to change as well.
+    expect(output).toHaveTextContent(`Theme: dark`);
+  });
+
+  it('reports error when neofetch is called with extra args', () => {
+    typeCommand('neofetch something');
+    expect(
+      screen.getByText("neofetch doesn't accept any arguments"),
+    ).toBeInTheDocument();
+  });
+
   it('navigates history with arrow keys', () => {
-    render(<Terminal />);
     const input = screen.getByRole('textbox');
 
     typeCommand('echo first');
@@ -230,7 +317,6 @@ describe('Terminal', () => {
   });
 
   it('focuses input when terminal is clicked', async () => {
-    const { container } = render(<Terminal />);
     const input = screen.getByRole('textbox');
     const terminal = container.firstChild;
 

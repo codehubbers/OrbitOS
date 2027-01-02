@@ -3,6 +3,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
+import { useApp } from '@/context/AppContext';
+import appRegistry from '@/system/services/AppRegistry';
+
+const getUsername = (user) => user?.username || 'guest';
 
 const COMMANDS = new Map([
   [
@@ -19,6 +23,9 @@ const COMMANDS = new Map([
   pwd        - Print working directory
   ls         - List files and directories
   cd         - Change directory
+  open       - Launch an application
+  neofetch   - Display system information
+  theme      - Change OrbitOS theme
   about      - About OrbitOS Terminal
   history    - Show command history
 
@@ -40,7 +47,10 @@ File operations are demonstrations only.`;
     'echo',
     {
       description: 'Print text to the terminal',
-      execute: (args) => args.join(' '),
+      execute: (args) => ({
+        content: args.join(' '),
+        colored: false,
+      }),
     },
   ],
   [
@@ -54,7 +64,7 @@ File operations are demonstrations only.`;
     'whoami',
     {
       description: 'Display current user',
-      execute: (args, user) => user || 'guest',
+      execute: (args, user) => getUsername(user),
     },
   ],
   [
@@ -153,6 +163,115 @@ File operations are demonstrations only.`;
     },
   ],
   [
+    'open',
+    {
+      description: 'Launch an application',
+      execute: (args, user, cwd, history, theme, switchTheme, dispatch) => {
+        if (!args[0]) return 'open: missing operand';
+
+        const app = appRegistry
+          .getAllApps()
+          .find((app) => app.id === args[0].trim().toLowerCase());
+        if (app === undefined) return `open: app '${args[0]}' does not exist`;
+
+        dispatch({
+          type: 'OPEN_APP',
+          payload: app,
+        });
+      },
+    },
+  ],
+  [
+    'theme',
+    {
+      description: 'Change OrbitOS theme',
+      execute: (args, user, cwd, history, theme, switchTheme) => {
+        if (!args[0]) return `Current theme: ${theme}`;
+
+        if (!switchTheme(args[0])) return 'Invalid theme';
+      },
+    },
+  ],
+  [
+    'neofetch',
+    {
+      description: 'Display system information',
+      execute: (args, user, cwd, history, theme) => {
+        if (args.length > 0) return "neofetch doesn't accept any arguments";
+
+        const width = window.screen.width;
+        const height = window.screen.height;
+
+        let browser = 'unknown';
+        const ua = navigator.userAgent;
+
+        if (ua.includes('Edg/')) browser = 'Edge';
+        else if (ua.includes('Firefox/')) browser = 'Firefox';
+        else if (ua.includes('Chrome/')) browser = 'Chrome';
+        else if (ua.includes('Safari/')) browser = 'Safari';
+
+        const username = getUsername(user);
+
+        const systemInfo = [
+          [null, `[g]${username}[/g]@[g]orbitos[/g]`],
+          [null, '-'.repeat(username.length + 8)],
+          ['OS', 'OrbitOS'],
+          ['Terminal', 'OrbitOS Terminal'],
+          ['Browser', browser],
+          ['Resolution', `${width}x${height}`],
+          ['Theme', theme],
+          [null, ''],
+          [
+            null,
+            '[r]██[/r][b]██[/b][g]██[/g][y]██[/y][c]██[/c][m]██[/m][w]██[/w][k]██[/k]',
+          ],
+          [
+            null,
+            '[r]██[/r][b]██[/b][g]██[/g][y]██[/y][c]██[/c][m]██[/m][w]██[/w][k]██[/k]',
+          ],
+        ];
+
+        const logo = `             [b]@@@@@@@@@@[/b]
+           [b]@@@@@@@@@@@@@@[/b]       [c]***[/c]
+         [b]@@@@@@@@@@@@@@@@@@[/b][c]**********[/c]
+        [b]@@@@@@@@@@@@@@@@@@@@[/b]      [c]***[/c]
+        [b]@@@@@@@@@@@@@@@@@@@@[/b]    [c]****[/c]
+       [b]:@@@@@@@@@@@@@@@@@@@@[/b] [c]****[/c]
+     [c]**%[/c][b]@@@@@@@@@@@@@@@@@[/b][c]*****[/c]
+   [c]***[/c]  [b]@@@@@@@@@@@@@[/b][c]*****[/c][b]@@[/b]
+ [c]**[/c]     [b]@@@@@@@[/b][c]******[/c][b]@@@@@@@[/b]
+[c]***[/c]     [c]********[/c][b]@@@@@@@@@@@[/b]
+[c]**********[/c][b]@@@@@@@@@@@@@@@%[/b]
+            [b]*@@@@@@@@@@[/b]
+`;
+
+        const logoLines = logo.trimEnd().split('\n');
+        const infoLines = systemInfo.map(([label, value]) =>
+          label !== null ? `[g]${label}:[/g] ${value}` : value,
+        );
+
+        const gap = 3;
+        const maxLength =
+          Math.max(
+            ...logoLines.map((line) => line.replace(/\[\/?[bc]]/g, '').length),
+          ) + gap;
+
+        /** @type {number[]} */
+        const paddings = logoLines.map(
+          (line) => maxLength - line.replace(/\[\/?[bc]]/g, '').length,
+        );
+
+        return Array.from(
+          { length: Math.max(logoLines.length, infoLines.length) },
+          (_, i) =>
+            (logoLines[i] ?? '') +
+            ' '.repeat(paddings[i]) +
+            (infoLines[i] ?? ''),
+        ).join('\n');
+      },
+    },
+  ],
+  [
     'about',
     {
       description: 'About OrbitOS Terminal',
@@ -178,15 +297,19 @@ Commands simulate a filesystem but do not perform real operations.`;
         if (history.length === 0) {
           return 'No commands in history.';
         }
-        return history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n');
+        return {
+          content: history.map((cmd, i) => `  ${i + 1}  ${cmd}`).join('\n'),
+          colored: false,
+        };
       },
     },
   ],
 ]);
 
 export default function Terminal() {
-  const { theme } = useTheme();
+  const { theme, switchTheme } = useTheme();
   const { user } = useAuth();
+  const { dispatch } = useApp();
   const appTheme = theme.app;
 
   const [currentDir, setCurrentDir] = useState('/home');
@@ -220,7 +343,7 @@ export default function Terminal() {
   }, []);
 
   const getPrompt = () => {
-    const username = user?.username || 'guest';
+    const username = getUsername(user);
     return `${username}@orbitos:${currentDir}$`;
   };
 
@@ -269,10 +392,12 @@ export default function Terminal() {
     // Execute command with updated history
     const result = command.execute(
       args,
-      user?.username,
+      user,
       currentDir,
       updatedHistory,
       theme.id,
+      switchTheme,
+      dispatch,
     );
 
     // Handle special command results
@@ -281,12 +406,23 @@ export default function Terminal() {
       return;
     }
 
-    if (result) {
+    // Handle output with options
+    if (result && typeof result === 'object') {
+      setOutput((prev) => [
+        ...prev,
+        {
+          type: 'output',
+          content: result.content,
+          colored: result.colored,
+        },
+      ]);
+    } else if (result) {
       setOutput((prev) => [
         ...prev,
         {
           type: 'output',
           content: result,
+          colored: true, // default
         },
       ]);
     }
@@ -335,9 +471,55 @@ export default function Terminal() {
   };
 
   // Theme-aware colors
+  const outputColor = appTheme.text;
   const promptColor = theme.id === 'dark' ? 'text-green-400' : 'text-green-600';
   const errorColor = theme.id === 'dark' ? 'text-red-400' : 'text-red-600';
   const systemColor = theme.id === 'dark' ? 'text-blue-400' : 'text-blue-600';
+
+  /**
+   * Converts text color markers into React elements
+   * with the corresponding theme-aware text colors.
+   *
+   * Uses short color tags (e.g. [r]...[/r]).
+   *
+   * Available colors: [r]Red [g]Green [b]Blue
+   * [k]Black [w]White [y]Yellow [m]Magenta [c]Cyan.
+   *
+   * @param {string} text - The terminal text to parse.
+   * @param {string} theme - The current theme ID.
+   * @returns {string[][]} - An array of (text, color) pairs.
+   */
+  const colorize = (text, theme) => {
+    const colors = {
+      k: theme === 'dark' ? 'text-gray-600' : 'text-black',
+      w: theme === 'dark' ? 'text-white' : 'text-gray-600',
+      r: theme === 'dark' ? 'text-red-500' : 'text-red-600',
+      g: theme === 'dark' ? 'text-green-500' : 'text-green-600',
+      b: theme === 'dark' ? 'text-blue-500' : 'text-blue-600',
+      y: theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600',
+      m: theme === 'dark' ? 'text-purple-400' : 'text-purple-600',
+      c: theme === 'dark' ? 'text-cyan-500' : 'text-cyan-600',
+    };
+
+    const regex = /\[([kwrgbymc])](.*?)\[\/\1]/g;
+    const parts = [];
+
+    let lastIndex = 0;
+    for (const match of text.matchAll(regex)) {
+      // Uncolored text before this match
+      const plainText = text.slice(lastIndex, match.index);
+      parts.push([plainText, outputColor]);
+
+      const color = colors[match[1]] ?? outputColor;
+      parts.push([match[2], color]);
+
+      lastIndex = match.index + match[0].length;
+    }
+
+    // Remaining uncolored text
+    parts.push([text.slice(lastIndex), outputColor]);
+    return parts;
+  };
 
   return (
     <div
@@ -361,8 +543,18 @@ export default function Terminal() {
             )}
 
             {line.type === 'output' && (
-              <pre className={`whitespace-pre-wrap ${appTheme.text}`}>
-                {line.content}
+              <pre className="whitespace-pre-wrap">
+                {line.colored ? (
+                  colorize(line.content, theme.id).map(
+                    ([text, color], index) => (
+                      <span key={index} className={color}>
+                        {text}
+                      </span>
+                    ),
+                  )
+                ) : (
+                  <span>{line.content}</span>
+                )}
               </pre>
             )}
 
