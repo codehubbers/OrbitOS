@@ -1,15 +1,7 @@
 // src/pages/api/files/database.js
-import { OAuth2Client } from 'google-auth-library';
 import { drive as createDriveClient } from '@googleapis/drive';
 import * as cookie from 'cookie';
-
-function getCallbackUrl(req) {
-  const protocol =
-    req.headers['x-forwarded-proto'] ||
-    (req.connection.encrypted ? 'https' : 'http');
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return `${protocol}://${host}/api/auth/google/callback`;
-}
+import { createGoogleOAuthClient } from '../../../lib/googleOAuth';
 
 // In-memory database (replace with MongoDB in production)
 let fileDatabase = new Map();
@@ -18,11 +10,7 @@ let backupFileId = null;
 // Load database from Google Drive backup
 async function loadFromBackup(req) {
   try {
-    const oauth2Client = new OAuth2Client(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET,
-      getCallbackUrl(req),
-    );
+    const oauth2Client = createGoogleOAuthClient();
 
     const cookies = cookie.parse(req.headers.cookie || '');
     const accessToken = cookies.gdrive_token;
@@ -55,11 +43,7 @@ async function loadFromBackup(req) {
 // Save database to Google Drive backup
 async function saveToBackup(req) {
   try {
-    const oauth2Client = new OAuth2Client(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET,
-      getCallbackUrl(req),
-    );
+    const oauth2Client = createGoogleOAuthClient();
 
     const cookies = cookie.parse(req.headers.cookie || '');
     const accessToken = cookies.gdrive_token;

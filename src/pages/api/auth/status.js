@@ -1,15 +1,7 @@
 // src/pages/api/auth/status.js
-import { OAuth2Client } from 'google-auth-library';
 import { drive as createDriveClient } from '@googleapis/drive';
 import * as cookie from 'cookie';
-
-function getCallbackUrl(req) {
-  const protocol =
-    req.headers['x-forwarded-proto'] ||
-    (req.connection.encrypted ? 'https' : 'http');
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return `${protocol}://${host}/api/auth/google/callback`;
-}
+import { createGoogleOAuthClient } from '../../../lib/googleOAuth';
 
 export default async function handler(req, res) {
   try {
@@ -20,11 +12,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ connected: false });
     }
 
-    const oauth2Client = new OAuth2Client(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET,
-      getCallbackUrl(req),
-    );
+    const oauth2Client = createGoogleOAuthClient();
 
     oauth2Client.setCredentials({ access_token: accessToken });
     const drive = createDriveClient({ version: 'v3', auth: oauth2Client });
