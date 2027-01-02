@@ -1,0 +1,22 @@
+{
+  "monitor": {
+    "fileCountZero": "لا ملفات في مساحة العمل",
+    "fileCountOne": "ملف واحد في مساحة العمل",
+    "fileCountTwo": "ملفان في مساحة العمل",
+    "fileCountFew": "{{count}} ملفات في مساحة العمل",
+    "fileCountMany": "{{count}} ملفًا في مساحة العمل",
+    "fileCountOther": "{{count}} ملف في مساحة العمل",
+    "groupCountZero": "لا مجموعات نوافذ",
+    "groupCountOne": "مجموعة نوافذ واحدة",
+    "groupCountTwo": "مجموعتا نوافذ",
+    "groupCountFew": "{{count}} مجموعات نوافذ",
+    "groupCountMany": "{{count}} مجموعة نوافذ",
+    "groupCountOther": "{{count}} مجموعة نوافذ",
+    "processCountZero": "لا عمليات",
+    "processCountOne": "عملية واحدة",
+    "processCountTwo": "عمليتان",
+    "processCountFew": "{{count}} عمليات",
+    "processCountMany": "{{count}} عملية",
+    "processCountOther": "{{count}} عملية"
+  }
+}
