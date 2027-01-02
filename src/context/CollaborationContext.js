@@ -116,3 +116,5 @@ export const useCollaboration = () => {
   }
   return context;
 };
+
+export const useOptionalCollaboration = () => useContext(CollaborationContext);
