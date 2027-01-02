@@ -495,6 +495,7 @@
       "tokenRequired": "重置碼係必填",
       "newPasswordLabel": "新密碼",
       "sendCode": "寄出重置碼",
+      "sendNewCode": "寄個新碼",
       "sending": "寄緊...",
       "resetPassword": "重置密碼",
       "resetting": "重置緊...",

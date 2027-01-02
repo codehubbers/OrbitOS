@@ -495,6 +495,7 @@
       "tokenRequired": "リセットコードは必須です",
       "newPasswordLabel": "新しいパスワード",
       "sendCode": "リセットコードを送信",
+      "sendNewCode": "新しいコードを送信",
       "sending": "送信中...",
       "resetPassword": "パスワードをリセット",
       "resetting": "リセット中...",

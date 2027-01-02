@@ -1,14 +1,14 @@
 import { body } from 'express-validator';
 import dbConnect from '../../../lib/mongodb';
 import User from '../../../models/User';
-import { sendPasswordResetEmail } from '../../../lib/mailer';
+import { isSmtpConfigured, sendPasswordResetEmail } from '../../../lib/mailer';
 import {
   RESET_TOKEN_TTL_MS,
   generateResetToken,
   hashResetToken,
   resetUrlFor,
 } from '../../../lib/passwordReset';
-import { withRateLimit } from '../../../middleware/withRateLimit';
+import { clientKey, withRateLimit } from '../../../middleware/withRateLimit';
 import { withValidation } from '../../../middleware/withValidation';
 
 // Every response to a well-formed request is the same, whether or not the
@@ -32,6 +32,16 @@ const rules = [
 async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // Production with no SMTP: nobody can receive a code, so refuse for
+  // every address alike instead of logging codes nobody should see or
+  // telling the user an email is on its way. Development keeps the
+  // log-and-return-the-code behaviour below for local testing.
+  if (process.env.NODE_ENV === 'production' && !isSmtpConfigured()) {
+    return res.status(503).json({
+      error: 'Password reset is not available. Please try again later.',
+    });
   }
 
   try {
@@ -61,11 +71,17 @@ async function handler(req, res) {
       return res.status(500).json({ error: 'Failed to process request' });
     }
 
+    // Fire-and-forget on purpose: awaiting the mail server only for
+    // real accounts would let response timing reveal which emails are
+    // registered (a ~300 ms mail server vs a ~5 ms miss). Mail is
+    // best-effort here; a failure is logged, never surfaced.
     try {
-      await sendPasswordResetEmail(user.email, token, resetUrlFor(req, token));
+      sendPasswordResetEmail(user.email, token, resetUrlFor(token)).catch(
+        (error) => {
+          console.error('Forgot password: email failed:', error.message);
+        },
+      );
     } catch (error) {
-      // The link is logged/mailed best-effort; failing the request here
-      // would tell the caller the account exists.
       console.error('Forgot password: email failed:', error.message);
     }
 
@@ -81,11 +97,41 @@ async function handler(req, res) {
     .json({ message: MESSAGE, ...(devResetToken ? { devResetToken } : {}) });
 }
 
-// Counts every request, successful or not: each one sends mail and
-// replaces the outstanding code, so successful requests must count too.
-export default withRateLimit(withValidation(rules)(handler), {
-  name: 'forgot-password',
+export const FORGOT_PASSWORD_IP_LIMIT = {
   windowMs: 15 * 60 * 1000,
   max: 5,
+};
+export const FORGOT_PASSWORD_EMAIL_LIMIT = {
+  windowMs: 15 * 60 * 1000,
+  max: 3,
+};
+
+const emailKey = (req) => {
+  const email = req.body?.email;
+  // Validation runs after the limiter, so cap the length here: an oversized
+  // value shares one bucket instead of making the key arbitrarily large.
+  return typeof email === 'string' && email.length <= 254
+    ? email.trim().toLowerCase()
+    : '';
+};
+
+// Rate limits first, then validate, then the handler (as in login.js):
+// - per IP: 5 requests / 15 min over all emails. Checked first, so a
+//   blocked client creates no per-email buckets.
+// - per email: 3 requests / 15 min however many IPs ask, so one address
+//   can't be flooded with replacement codes from rotating clients.
+// Both count every request, successful or not: each one sends mail and
+// replaces the outstanding code, so successful requests must count too.
+const perEmail = withRateLimit(withValidation(rules)(handler), {
+  name: 'forgot-password-email',
+  ...FORGOT_PASSWORD_EMAIL_LIMIT,
   methods: ['POST'],
+  key: emailKey,
+});
+
+export default withRateLimit(perEmail, {
+  name: 'forgot-password',
+  ...FORGOT_PASSWORD_IP_LIMIT,
+  methods: ['POST'],
+  key: clientKey,
 });

@@ -495,6 +495,7 @@
       "tokenRequired": "Reset-Code ist erforderlich",
       "newPasswordLabel": "Neues Passwort",
       "sendCode": "Reset-Code senden",
+      "sendNewCode": "Neuen Code senden",
       "sending": "Wird gesendet...",
       "resetPassword": "Passwort zurücksetzen",
       "resetting": "Wird zurückgesetzt...",
