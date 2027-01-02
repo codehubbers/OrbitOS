@@ -486,4 +486,51 @@ describe('Notes keyboard shortcuts inside EnhancedWindow (no StrictMode)', () =>
       errorSpy.mockRestore();
     }
   });
+
+  it('re-attaches shortcuts to the new window element after minimize and restore', async () => {
+    const dropdownService = new TopBarDropdownService();
+    const file = dropdownService.createFileDropdown({});
+    dropdownService.addDropdown(file.label, file.items);
+    const services = {
+      topBarService: new TopBarService(app.id, app.name),
+      dropdownService,
+      infoService: new TopBarInfoAboutService({ onShowAbout: () => {} }),
+      keyShortcutService: new WindowTopBarKeyShortcutRegistrationService(),
+    };
+    const renderWithMinimized = (isMinimized) => (
+      <ThemeProvider>
+        <EnhancedWindow app={{ ...app, isMinimized }} {...services}>
+          <Notes {...services} />
+        </EnhancedWindow>
+      </ThemeProvider>
+    );
+
+    const { container, rerender } = render(renderWithMinimized(false));
+    await act(async () => {});
+
+    const firstWindowEl = services.keyShortcutService.windowElement;
+    expect(firstWindowEl.isConnected).toBe(true);
+
+    // Minimize unmounts motion.div and Notes (calling cleanup()).
+    rerender(renderWithMinimized(true));
+    await act(async () => {});
+    expect(container.querySelector('textarea')).not.toBeInTheDocument();
+
+    // Restore mounts a new motion.div; EnhancedWindow must re-bind the service.
+    rerender(renderWithMinimized(false));
+    await act(async () => {});
+
+    const restoredWindowEl = services.keyShortcutService.windowElement;
+    expect(restoredWindowEl).not.toBe(firstWindowEl);
+    expect(restoredWindowEl.isConnected).toBe(true);
+
+    // The old detached node must no longer flip focus state.
+    fireEvent.focusIn(firstWindowEl);
+    expect(services.keyShortcutService.isWindowFocused).toBe(false);
+
+    const textarea = container.querySelector('textarea');
+    textarea.focus();
+    fireEvent.keyDown(textarea, { key: 'f', ctrlKey: true });
+    expect(screen.getByPlaceholderText('Find')).toBeInTheDocument();
+  });
 });

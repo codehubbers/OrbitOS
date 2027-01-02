@@ -124,7 +124,7 @@ export default function EnhancedWindow({
     if (keyShortcutService && windowRef.current) {
       keyShortcutService.windowElement = windowRef.current;
     }
-  }, [keyShortcutService]);
+  }, [keyShortcutService, app.isMinimized]);
 
   return (
     <AnimatePresence>
