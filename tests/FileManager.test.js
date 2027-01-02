@@ -115,7 +115,7 @@ describe('File Manager upload and download (#176)', () => {
       if (url === '/api/files' && options.method === 'POST') {
         return Promise.resolve({ ok: true, json: async () => ({}) });
       }
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       return Promise.resolve({ ok: true, json: async () => ({}) });
     });
     global.fetch = fetchMock;
@@ -157,7 +157,7 @@ describe('File Manager upload and download (#176)', () => {
           json: async () => ({}),
         });
       }
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       return Promise.resolve({ ok: true, json: async () => ({}) });
     });
     global.fetch = fetchMock;
@@ -190,7 +190,7 @@ describe('File Manager upload and download (#176)', () => {
 
   it('refuses a file over the limit without sending it', async () => {
     const fetchMock = jest.fn((url) => {
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       return Promise.resolve({ ok: true, json: async () => ({}) });
     });
     global.fetch = fetchMock;
@@ -212,7 +212,7 @@ describe('File Manager upload and download (#176)', () => {
   it('downloads a file from GET /api/files/[id] as a blob', async () => {
     const blob = new Blob(['binary'], { type: 'audio/mpeg' });
     const fetchMock = jest.fn((url) => {
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       if (url === `/api/files/${FILE_ID}`) {
         return Promise.resolve({ ok: true, blob: async () => blob });
       }
@@ -236,7 +236,7 @@ describe('File Manager context menu (#94)', () => {
   it('offers the row actions on right-click and runs them', async () => {
     const blob = new Blob(['binary']);
     const fetchMock = jest.fn((url) => {
-      if (url === '/api/files') return listFilesResponse();
+      if (url === '/api/files?meta=1') return listFilesResponse();
       if (url === `/api/files/${FILE_ID}`) {
         return Promise.resolve({ ok: true, blob: async () => blob });
       }
@@ -266,7 +266,7 @@ describe('File Manager context menu (#94)', () => {
 
   it('shows a disabled "No actions" item for folders', async () => {
     global.fetch = jest.fn((url) =>
-      url === '/api/files'
+      url === '/api/files?meta=1'
         ? Promise.resolve({
             ok: true,
             json: async () => ({
@@ -296,9 +296,9 @@ describe('File Manager context menu (#94)', () => {
 });
 
 describe('File Manager storage quota (#316)', () => {
-  it('shows used space and quota from GET /api/files with accessible metadata', async () => {
+  it('shows used space and quota from GET /api/files?meta=1 with accessible metadata', async () => {
     global.fetch = jest.fn((url) =>
-      url === '/api/files'
+      url === '/api/files?meta=1'
         ? Promise.resolve({
             ok: true,
             json: async () => ({
@@ -326,7 +326,7 @@ describe('File Manager storage quota (#316)', () => {
 
   it('shows a disabled message when quotaBytes is 0', async () => {
     global.fetch = jest.fn((url) =>
-      url === '/api/files'
+      url === '/api/files?meta=1'
         ? Promise.resolve({
             ok: true,
             json: async () => ({
@@ -359,7 +359,7 @@ describe('File Manager storage quota (#316)', () => {
           }),
         });
       }
-      if (url === '/api/files') {
+      if (url === '/api/files?meta=1') {
         return Promise.resolve({
           ok: true,
           json: async () => ({
@@ -405,7 +405,7 @@ describe('File Manager storage quota (#316)', () => {
           }),
         });
       }
-      if (url === '/api/files') {
+      if (url === '/api/files?meta=1') {
         return Promise.resolve({
           ok: true,
           json: async () => ({

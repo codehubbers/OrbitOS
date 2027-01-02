@@ -11,12 +11,15 @@ import {
 
 export { isValidWallpaper };
 
+const REDUCE_MOTION_STORAGE_KEY = 'orbitos_reduce_motion';
+
 // Ensure the context is created
 const SettingsContext = createContext();
 
 export function SettingsProvider({ children }) {
   const { user } = useAuth();
   const [wallpaper, setWallpaper] = useState(CANONICAL_DEFAULT_WALLPAPER);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const migratedKeyRef = useRef(null);
 
   useEffect(() => {
@@ -28,7 +31,21 @@ export function SettingsProvider({ children }) {
       }
       setWallpaper(migrated);
     }
+
+    const savedReduceMotion = localStorage.getItem(REDUCE_MOTION_STORAGE_KEY);
+    if (savedReduceMotion === 'true' || savedReduceMotion === 'false') {
+      setReduceMotion(savedReduceMotion === 'true');
+    }
   }, []);
+
+  useEffect(() => {
+    if (typeof user?.preferences?.reduceMotion !== 'boolean') return;
+    localStorage.setItem(
+      REDUCE_MOTION_STORAGE_KEY,
+      String(user.preferences.reduceMotion),
+    );
+    setReduceMotion(user.preferences.reduceMotion);
+  }, [user?.preferences?.reduceMotion]);
 
   useEffect(() => {
     const serverRaw = user?.preferences?.wallpaper;
@@ -88,9 +105,30 @@ export function SettingsProvider({ children }) {
     }
   };
 
+  const changeReduceMotion = async (enabled) => {
+    const next = Boolean(enabled);
+    localStorage.setItem(REDUCE_MOTION_STORAGE_KEY, String(next));
+    setReduceMotion(next);
+
+    if (!user) return;
+    try {
+      await fetch('/api/users/preferences', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ preferences: { reduceMotion: next } }),
+      });
+    } catch (error) {
+      console.error('Failed to save reduceMotion preference to server:', error);
+    }
+  };
+
   const value = {
     wallpaper,
     changeWallpaper,
+    reduceMotion,
+    changeReduceMotion,
     availableWallpapers: DEFAULT_WALLPAPERS,
   };
 

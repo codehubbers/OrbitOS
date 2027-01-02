@@ -278,6 +278,25 @@ describe('LockScreen', () => {
     expect(onUnlock).not.toHaveBeenCalled();
   });
 
+  it('puts the cursor back in the field after a wrong password', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({}),
+    });
+    render(<LockScreen user={user} onUnlock={jest.fn()} />);
+    const field = screen.getByLabelText('Password');
+    expect(field).toHaveFocus();
+
+    fireEvent.change(field, { target: { value: 'nope' } });
+    // Clicking the button moves focus there in a browser.
+    screen.getByRole('button', { name: 'Unlock' }).focus();
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+
+    await screen.findByRole('alert');
+    await waitFor(() => expect(field).toHaveFocus());
+  });
+
   it('stays locked and shows an error for exceeding allowed attempts', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,

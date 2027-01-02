@@ -1,4 +1,6 @@
 // Backfills File.size for documents saved before #279 (#316).
+// Deploy note: run once after deploying storage quotas, because files without
+// a `size` field count as 0 bytes toward a user's quota until backfilled.
 // Same meaning as storedBytes() in src/lib/uploadLimits.js and GET /api/files/[id]:
 // - GridFS files: files.files.length
 // - Base64 data URLs (with non-empty MIME type): decoded byte length

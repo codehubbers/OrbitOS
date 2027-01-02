@@ -85,8 +85,16 @@ export const getLocalAdminUser = () => ({
   isActive: true,
 });
 
-export const generateToken = (userId) => {
-  return jwt.sign({ userId }, getJwtSecret(), { expiresIn: '7d' });
+export const generateToken = (
+  userId,
+  expiresIn = '7d',
+  { rememberMe = false } = {},
+) => {
+  // Recorded so a reissued session (change-password) can keep the same
+  // length instead of dropping a "remember me" session back to 7 days.
+  // Tokens minted before this claim existed simply don't have it.
+  const payload = rememberMe ? { userId, rememberMe: true } : { userId };
+  return jwt.sign(payload, getJwtSecret(), { expiresIn });
 };
 
 export const generateLocalAdminToken = () =>
@@ -121,7 +129,9 @@ export const isTokenRevoked = (decoded, user) => {
   return typeof decoded?.iat !== 'number' || decoded.iat < changedAt;
 };
 
-export const verifyToken = async (req) => {
+// As verifyToken, but also returns the verified claims, for callers that
+// reissue the session and need to know how it was issued (rememberMe).
+export const verifyTokenWithClaims = async (req) => {
   const token = getRequestToken(req);
   if (!token) {
     throw new AuthError('No token provided');
@@ -134,7 +144,7 @@ export const verifyToken = async (req) => {
         'Local admin sessions are only available on localhost',
       );
     }
-    return getLocalAdminUser();
+    return { user: getLocalAdminUser(), claims: decoded };
   }
 
   const user = await User.findById(decoded.userId).select('-passwordHash');
@@ -145,5 +155,8 @@ export const verifyToken = async (req) => {
     throw new AuthError('Session ended after a password change');
   }
 
-  return user;
+  return { user, claims: decoded };
 };
+
+export const verifyToken = async (req) =>
+  (await verifyTokenWithClaims(req)).user;

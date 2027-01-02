@@ -37,6 +37,11 @@ export const SEARCH_LIMIT = 20;
 export const escapeRegex = (text) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Returns the decoded byte size of stored file content. */
+export function getContentByteSize(content) {
+  return typeof content === 'string' ? storedBytes(content) : 0;
+}
+
 export default async function handler(req, res) {
   try {
     await dbConnect();
@@ -97,6 +102,31 @@ export default async function handler(req, res) {
           query.select('-content').lean(),
           getUserStorageSummary(user),
         ]);
+        const missingIds = files
+          .filter((file) => typeof file.size !== 'number' && file._id)
+          .map((file) => file._id);
+
+        if (missingIds.length > 0 && typeof File.aggregate === 'function') {
+          // Legacy rows written before `size` was stored fall back to content
+          // byte length; base64 data URLs estimate ~4/3 of their decoded size.
+          const sizes = await File.aggregate([
+            { $match: { _id: { $in: missingIds } } },
+            {
+              $project: {
+                size: { $strLenBytes: { $ifNull: ['$content', ''] } },
+              },
+            },
+          ]);
+          const sizeById = new Map(
+            sizes.map((entry) => [String(entry._id), entry.size]),
+          );
+          for (const file of files) {
+            if (typeof file.size !== 'number') {
+              file.size = sizeById.get(String(file._id)) ?? 0;
+            }
+          }
+        }
+
         return res.json({ files, storage });
       }
 

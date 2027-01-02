@@ -19,6 +19,13 @@ beforeAll(() => {
 });
 
 let mockUser = null;
+jest.mock('@/context/I18nContext', () => {
+  const { translate } = jest.requireActual('@/lib/i18n');
+  const en = jest.requireActual('@/locales/en.json');
+  const t = (key, vars) => translate(en, en, key, vars);
+  return { useI18n: () => ({ t, locale: 'en' }) };
+});
+
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, isLoading: false }),
 }));
@@ -117,7 +124,7 @@ it("follows the user's own lower limit", async () => {
   );
 });
 
-it('shows the server quota message when a 413 response reports remaining space', async () => {
+it('shows the localized quota message when a 413 response reports remaining space and quota', async () => {
   global.fetch = jest.fn((url) => {
     if (url === '/api/files/upload') {
       return Promise.resolve({
@@ -125,8 +132,9 @@ it('shows the server quota message when a 413 response reports remaining space',
         status: 413,
         json: () =>
           Promise.resolve({
-            error: 'Storage quota exceeded: 2 KB remaining of 1 MB',
+            error: 'Server-side English message',
             remainingBytes: 2048,
+            quotaBytes: 1024 * 1024,
           }),
       });
     }
@@ -142,5 +150,29 @@ it('shows the server quota message when a 413 response reports remaining space',
 
   expect(
     await screen.findByText('Storage quota exceeded: 2 KB remaining of 1 MB'),
+  ).toBeInTheDocument();
+});
+
+it('shows the localized disabled message when a 403 response is returned', async () => {
+  global.fetch = jest.fn((url) => {
+    if (url === '/api/files/upload') {
+      return Promise.resolve({
+        ok: false,
+        status: 403,
+        json: () => Promise.resolve({ error: 'Uploads off', quotaBytes: 0 }),
+      });
+    }
+    return Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ files: [] }),
+    });
+  });
+
+  const input = await openMyFiles();
+  const file = new File(['fLaC'], 'song.flac', { type: 'audio/flac' });
+  fireEvent.change(input, { target: { files: [file] } });
+
+  expect(
+    await screen.findByText('Uploads are disabled for this account'),
   ).toBeInTheDocument();
 });

@@ -1,5 +1,8 @@
 // src/apps/App.js
 
+// Unique per app and never blank, for the System Monitor's PID column.
+let nextProcessId = 1000;
+
 /**
  * Base class for all applications. This acts as a manifest,
  * providing the OS with metadata to launch and manage an app.
@@ -14,7 +17,7 @@ export default class App {
    */
   constructor({ id, name, icon, component }) {
     this.id = id;
-    this.processId = Math.random().toString(10).substring(16);
+    this.processId = nextProcessId++;
     this.name = name;
     this.icon = icon;
     this.component = component;

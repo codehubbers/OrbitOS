@@ -7,9 +7,9 @@ import { useSettings } from '@/context/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import useStartupSound from '@/hooks/useStartupSound';
 import useDesktopLayout from '@/hooks/useDesktopLayout';
+import useWindowShortcuts from '@/hooks/useWindowShortcuts';
 import { useI18n } from '@/context/I18nContext';
 import { useContextMenu } from '@/context/ContextMenuContext';
-import { useNotification } from '@/system/services/NotificationRegistry';
 
 import AppIcon from './AppIcon';
 import Window from './Window';
@@ -26,24 +26,9 @@ import WindowTopBarKeyShortcutRegistrationService from '@/system/services/Window
 import AppRegistry from '@/system/services/AppRegistry';
 import SettingsAppDefinition from '@/system/apps/SettingsApp';
 
-// App component imports for the mapping
-import NotesApp from '@/pages/apps/notes';
-import BrowserApp from '@/pages/apps/browser';
-import SettingsApp from '@/pages/apps/settings';
-import MonitorApp from '@/pages/apps/monitor';
-import FilemanagerApp from '@/pages/apps/filemanager';
-import Calculator from '@/pages/apps/calculator';
-import AppStoreApp from '@/pages/apps/appstore';
-import WeatherApp from '@/pages/apps/weather';
-import MusicPlayerApp from '@/pages/apps/musicplayer';
-import PhotosApp from '@/pages/apps/photos';
-import PaintApp from '@/pages/apps/paint';
-import GamesApp from '@/pages/apps/games';
-import TextEditor from '@/pages/apps/texteditor';
-import Terminal from '@/pages/apps/terminal';
-import TodoApp from '@/pages/apps/todo';
+import builtInApps from './appComponents';
+import DynamicApp from './DynamicApp';
 import TaskReminders from './TaskReminders';
-import CalendarApp from '@/pages/apps/calendar';
 import CalendarReminders from './CalendarReminders';
 
 import TabManager from './TabManager';
@@ -51,82 +36,8 @@ import WeatherWidget from './WeatherWidget';
 import { useLock } from '@/context/LockContext';
 
 const appComponents = {
-  notes: NotesApp,
-  browser: BrowserApp,
-  settings: SettingsApp,
-  monitor: MonitorApp,
-  filemanager: FilemanagerApp,
-  calculator: Calculator,
-  appstore: AppStoreApp,
-  weather: WeatherApp,
-  musicplayer: MusicPlayerApp,
-  photos: PhotosApp,
-  paint: PaintApp,
-  games: GamesApp,
-  texteditor: TextEditor,
-  terminal: Terminal,
-  todo: TodoApp,
-  calendar: CalendarApp,
-
+  ...builtInApps,
   'tab-manager': TabManager,
-};
-
-// Dynamic app component for installed apps
-const DynamicApp = ({ appId }) => {
-  const [AppComponent, setAppComponent] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const loadApp = async () => {
-      try {
-        // Get app code from GitHub
-        const response = await fetch(
-          `https://raw.githubusercontent.com/codehubbers/OrbitOSPackages/main/${appId}/App.jsx`,
-        );
-        const appCode = await response.text();
-
-        // Create sandboxed component
-        const componentFactory = new Function(
-          'React',
-          `
-          ${appCode}
-          return App;
-        `,
-        );
-
-        const Component = componentFactory(React);
-        setAppComponent(() => Component);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadApp();
-  }, [appId]);
-
-  if (loading)
-    return React.createElement(
-      'div',
-      { style: { padding: '20px' } },
-      'Loading app...',
-    );
-  if (error)
-    return React.createElement(
-      'div',
-      { style: { padding: '20px', color: 'red' } },
-      `Error: ${error}`,
-    );
-  if (!AppComponent)
-    return React.createElement(
-      'div',
-      { style: { padding: '20px' } },
-      'App not found',
-    );
-
-  return React.createElement(AppComponent);
 };
 
 export default function Desktop() {
@@ -134,7 +45,6 @@ export default function Desktop() {
   const { theme } = useTheme();
   const { wallpaper, availableWallpapers, changeWallpaper } = useSettings();
   const { openMenu } = useContextMenu();
-  const { showNotification } = useNotification();
   const { user, refreshUser } = useAuth();
   // Plays the startup sound once per session when enabled in Settings.
   useStartupSound();
@@ -143,6 +53,13 @@ export default function Desktop() {
   // LockContext so the user menu can lock too; the idle timeout comes from
   // Settings → Security (see LockContent in _app.js).
   const { locked, unlock } = useLock();
+  useWindowShortcuts({
+    openApps: state.openApps,
+    activeApp: state.activeApp,
+    windowGroups: state.windowGroups,
+    dispatch,
+    disabled: locked,
+  });
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
   const { t } = useI18n();
 
@@ -186,7 +103,11 @@ export default function Desktop() {
       const keyShortcutService =
         new WindowTopBarKeyShortcutRegistrationService();
 
-      // Enhanced menu handlers
+      // Enhanced menu handlers. The File dropdown built from these is
+      // only a scaffold: Notes replaces its items with its own handlers
+      // on mount, because saving must use the file open in that window,
+      // not the copy in localStorage (another window may have switched
+      // notes meanwhile). So no save/open-local handlers live here.
       const menuHandlers = {
         onNew: () => {
           // Create a new blank document
@@ -213,151 +134,6 @@ export default function Desktop() {
             detail: { action: 'open' },
           });
           window.dispatchEvent(event);
-        },
-        onOpenLocal: () => {
-          // Create file input for local file opening
-          const fileInput = document.createElement('input');
-          fileInput.type = 'file';
-          fileInput.accept = '.txt,.md,.json,text/plain';
-          fileInput.style.display = 'none';
-
-          fileInput.onchange = (event) => {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-              const content = e.target.result;
-              const newNote = {
-                id: Date.now().toString(),
-                title: file.name.replace(/\.[^/.]+$/, ''), // Remove extension
-                content: content,
-                createdAt: new Date().toISOString(),
-                isLocalFile: true,
-              };
-
-              // Save to notes collection
-              const existingNotes = JSON.parse(
-                localStorage.getItem('orbitos-notes') || '[]',
-              );
-              existingNotes.unshift(newNote);
-              localStorage.setItem(
-                'orbitos-notes',
-                JSON.stringify(existingNotes),
-              );
-
-              // Load this note
-              window.dispatchEvent(
-                new CustomEvent('notes-load', {
-                  detail: { note: newNote },
-                }),
-              );
-            };
-            reader.readAsText(file);
-          };
-
-          document.body.appendChild(fileInput);
-          fileInput.click();
-          document.body.removeChild(fileInput);
-        },
-        onSave: async () => {
-          const currentNote = JSON.parse(
-            localStorage.getItem('orbitos-current-note') || '{}',
-          );
-          const textarea = document.querySelector('.notes-textarea');
-          const content = textarea ? textarea.value : '';
-
-          try {
-            const response = await fetch('/api/files', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                id: currentNote._id, // Use database ID
-                title: currentNote.title,
-                content: content,
-              }),
-            });
-
-            if (response.ok) {
-              const { file } = await response.json();
-              // Update current note with saved version from database
-              localStorage.setItem(
-                'orbitos-current-note',
-                JSON.stringify(file),
-              );
-              showNotification('Note saved successfully!', 'success', 5000, {
-                appId: 'notes',
-              });
-            } else {
-              const body = await response.json().catch(() => ({}));
-              showNotification(
-                body?.error || 'Failed to save note',
-                'error',
-                5000,
-                { appId: 'notes' },
-              );
-            }
-          } catch (error) {
-            console.error('Save failed:', error);
-            showNotification('Failed to save note', 'error', 5000, {
-              appId: 'notes',
-            });
-          }
-        },
-        onSaveAs: async () => {
-          const textarea = document.querySelector('.notes-textarea');
-          const content = textarea ? textarea.value : '';
-          const currentNote = JSON.parse(
-            localStorage.getItem('orbitos-current-note') || '{}',
-          );
-
-          const fileName = prompt(
-            'Save as:',
-            currentNote.name || 'Untitled Note',
-          );
-          if (!fileName) return;
-
-          try {
-            const response = await fetch('/api/files', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                name: fileName,
-                content: content,
-              }),
-            });
-
-            if (response.ok) {
-              const { file: savedFile } = await response.json();
-              localStorage.setItem(
-                'orbitos-current-note',
-                JSON.stringify(savedFile),
-              );
-
-              window.dispatchEvent(
-                new CustomEvent('notes-title-update', {
-                  detail: { name: fileName }, // Update to use 'name'
-                }),
-              );
-
-              showNotification(`File saved as "${fileName}"`, 'success', 5000, {
-                appId: 'notes',
-              });
-            } else {
-              const body = await response.json().catch(() => ({}));
-              showNotification(
-                body?.error || 'Failed to save note',
-                'error',
-                5000,
-                { appId: 'notes' },
-              );
-            }
-          } catch (error) {
-            console.error('Save As failed:', error);
-            showNotification('Failed to save file', 'error', 5000, {
-              appId: 'notes',
-            });
-          }
         },
         onPrint: () => window.print(),
         onUndo: () => document.execCommand('undo'),

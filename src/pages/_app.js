@@ -1,11 +1,12 @@
 // src/pages/_app.js
 
 import '@/styles/globals.css';
+import { MotionConfig } from 'framer-motion';
 import { AppProvider } from '@/context/AppContext';
 import { CollaborationProvider } from '@/context/CollaborationContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { NotificationProvider } from '@/system/services/NotificationRegistry';
-import { SettingsProvider } from '@/context/SettingsContext';
+import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { LockProvider } from '@/context/LockContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DriveProvider } from '@/context/DriveContext';
@@ -36,6 +37,16 @@ function AccountNotifications({ children }) {
   );
 }
 
+function MotionPreferences({ children }) {
+  const { reduceMotion } = useSettings() || {};
+
+  return (
+    <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
+      {children}
+    </MotionConfig>
+  );
+}
+
 // We will use one function for our app wrapper
 export default function MyApp({ Component, pageProps }) {
   return (
@@ -48,13 +59,15 @@ export default function MyApp({ Component, pageProps }) {
                 <PwaManager />
                 <CollaborationProvider>
                   <SettingsProvider>
-                    <DriveProvider>
-                      <MusicProvider>
-                        <ContextMenuProvider>
-                          <Component {...pageProps} />
-                        </ContextMenuProvider>
-                      </MusicProvider>
-                    </DriveProvider>
+                    <MotionPreferences>
+                      <DriveProvider>
+                        <MusicProvider>
+                          <ContextMenuProvider>
+                            <Component {...pageProps} />
+                          </ContextMenuProvider>
+                        </MusicProvider>
+                      </DriveProvider>
+                    </MotionPreferences>
                   </SettingsProvider>
                 </CollaborationProvider>
               </AccountNotifications>

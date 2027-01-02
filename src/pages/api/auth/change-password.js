@@ -4,7 +4,7 @@ import User from '../../../models/User';
 import {
   generateToken,
   hasLocalAdminSession,
-  verifyToken,
+  verifyTokenWithClaims,
 } from '../../../lib/auth';
 import { isAuthError } from '../../../lib/authErrors';
 import { authCookie } from '../../../lib/cookies';
@@ -20,7 +20,12 @@ export const CHANGE_PASSWORD_LIMIT = { windowMs: 15 * 60 * 1000, max: 5 };
 export const PASSWORD_MIN = 6;
 export const PASSWORD_MAX = 128;
 
-const SESSION_SECONDS = 7 * 24 * 60 * 60;
+// Login gives a normal session a 1-day cookie around the default 7-day
+// token, and a "remember me" session 30 days for both (see login.js).
+// Reissue the same lengths here, so changing a password neither shortens
+// a remember-me session to 7 days nor lengthens a normal one to 7 days.
+const COOKIE_SECONDS = 24 * 60 * 60;
+const REMEMBER_SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 const rules = [
   body('currentPassword')
@@ -63,8 +68,10 @@ async function handler(req, res) {
   }
 
   let sessionUser;
+  let sessionClaims;
   try {
-    sessionUser = await verifyToken(req);
+    ({ user: sessionUser, claims: sessionClaims } =
+      await verifyTokenWithClaims(req));
   } catch (error) {
     if (isAuthError(error)) {
       return res.status(401).json({ error: 'Unauthorized' });
@@ -98,11 +105,18 @@ async function handler(req, res) {
     user.passwordChangedAt = new Date();
     await user.save();
 
-    // Keep this session signed in with a token issued after the change.
-    res.setHeader(
-      'Set-Cookie',
-      authCookie(generateToken(user._id), SESSION_SECONDS),
-    );
+    // Keep this session signed in with a token issued after the change,
+    // at the same lengths login gave it (see the constants above).
+    const rememberMe = sessionClaims?.rememberMe === true;
+    const cookieSeconds = rememberMe
+      ? REMEMBER_SESSION_SECONDS
+      : COOKIE_SECONDS;
+    const token = rememberMe
+      ? generateToken(user._id, REMEMBER_SESSION_SECONDS, {
+          rememberMe: true,
+        })
+      : generateToken(user._id);
+    res.setHeader('Set-Cookie', authCookie(token, cookieSeconds));
     return res.json({ message: 'Password changed' });
   } catch (error) {
     console.error('Change password: save failed:', error.message);

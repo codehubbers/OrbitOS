@@ -2,7 +2,10 @@ import fileHandler, {
   getSafeMimeType,
   parseRange,
 } from '@/pages/api/files/[id]';
-import filesHandler, { isValidMimeType } from '@/pages/api/files/index';
+import filesHandler, {
+  getContentByteSize,
+  isValidMimeType,
+} from '@/pages/api/files/index';
 import File from '@/models/File';
 import User from '@/models/User';
 import { AuthError } from '@/lib/authErrors';
@@ -30,8 +33,9 @@ jest.mock('@/lib/auth', () => ({
 }));
 jest.mock('@/models/File', () => {
   const File = jest.fn();
-  File.findOne = jest.fn();
+  File.find = jest.fn();
   File.findById = jest.fn();
+  File.findOne = jest.fn();
   File.findOneAndUpdate = jest.fn();
   File.aggregate = jest.fn().mockResolvedValue([]);
   return { __esModule: true, default: File };
@@ -191,13 +195,26 @@ describe('GET /api/files/:id', () => {
 
   it('returns 401 instead of crashing when not signed in', async () => {
     const { verifyToken } = jest.requireMock('@/lib/auth');
-    verifyToken.mockRejectedValueOnce(new Error('No token provided'));
+    verifyToken.mockRejectedValueOnce(new AuthError('No token provided'));
     const res = createResponse();
     await fileHandler(
       { method: 'GET', query: { id: FILE_ID }, headers: {} },
       res,
     );
     expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it('returns 503 when the database is down, not 401', async () => {
+    jest
+      .requireMock('@/lib/mongodb')
+      .default.mockRejectedValueOnce(new Error('no server'));
+    jest.spyOn(console, 'error').mockImplementationOnce(() => {});
+    const res = createResponse();
+    await fileHandler(
+      { method: 'GET', query: { id: FILE_ID }, headers: {} },
+      res,
+    );
+    expect(res.status).toHaveBeenCalledWith(503);
   });
 
   it('returns 404 for malformed ids without querying MongoDB', async () => {
@@ -369,6 +386,75 @@ describe('POST /api/files update permission', () => {
       remainingBytes: 5,
     });
     expect(File.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('stores updated byte size when content changes', async () => {
+    File.findOne.mockReturnValueOnce({
+      select: jest.fn(() => ({
+        lean: jest.fn().mockResolvedValueOnce({
+          _id: FILE_ID,
+          owner: 'user-1',
+          size: 10,
+          lastModified: new Date('2026-01-01T00:00:00Z'),
+        }),
+      })),
+    });
+    File.findOneAndUpdate.mockResolvedValueOnce({ _id: FILE_ID });
+    File.findById.mockResolvedValueOnce({ _id: FILE_ID });
+    const audioBytes = Buffer.from('ID3-test-audio');
+    const audioDataUrl = `data:audio/mpeg;base64,${audioBytes.toString('base64')}`;
+
+    const res = createResponse();
+    await filesHandler(
+      {
+        method: 'POST',
+        body: { id: FILE_ID, content: 'héllo' },
+        headers: {},
+      },
+      res,
+    );
+
+    const [, update] = File.findOneAndUpdate.mock.calls[0];
+    expect(update.$set.size).toBe(Buffer.byteLength('héllo', 'utf8'));
+    expect(getContentByteSize(audioDataUrl)).toBe(audioBytes.length);
+    expect(getContentByteSize(undefined)).toBe(0);
+    expect(res.json).toHaveBeenCalledWith({
+      message: 'File saved',
+      file: { _id: FILE_ID },
+    });
+  });
+
+  it('backfills byte size on GET /api/files?meta=1 for legacy files without size', async () => {
+    const lean = jest.fn().mockResolvedValueOnce([
+      { _id: FILE_ID, name: 'legacy.txt' },
+      { _id: '6b0682d5ed108c432cf4685e', name: 'modern.txt', size: 42 },
+    ]);
+    const select = jest.fn(() => ({ lean }));
+    const populate = jest.fn(() => ({ select }));
+    File.find.mockReturnValueOnce({ populate });
+    // First call is getUserStorageSummary(); second is legacy size backfill.
+    File.aggregate
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ _id: FILE_ID, size: 128 }]);
+
+    const res = createResponse();
+    await filesHandler(
+      { method: 'GET', query: { meta: '1' }, headers: {} },
+      res,
+    );
+
+    expect(select).toHaveBeenCalledWith('-content');
+    expect(File.aggregate).toHaveBeenCalledWith([
+      { $match: { _id: { $in: [FILE_ID] } } },
+      { $project: { size: { $strLenBytes: { $ifNull: ['$content', ''] } } } },
+    ]);
+    expect(res.json).toHaveBeenCalledWith({
+      files: [
+        { _id: FILE_ID, name: 'legacy.txt', size: 128 },
+        { _id: '6b0682d5ed108c432cf4685e', name: 'modern.txt', size: 42 },
+      ],
+      storage: expect.objectContaining({ usedBytes: 0 }),
+    });
   });
 
   it('returns 400 when POST /api/files receives a missing or non-object body', async () => {
