@@ -1,7 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useApp } from '@/context/AppContext';
 import { useOptionalCollaboration } from '@/context/CollaborationContext';
 import { useI18n } from '@/context/I18nContext';
+import { createCountFormatter } from '@/lib/i18n';
 import { useTheme } from '@/context/ThemeContext';
 import { getThemePresentation } from '@/themes/themePresentation';
 
@@ -121,6 +128,10 @@ function Sparkline({ values, maxValue, label }) {
 export default function Monitor() {
   const { theme } = useTheme();
   const { t, locale } = useI18n();
+  const formatCount = useMemo(
+    () => createCountFormatter(locale, t),
+    [locale, t],
+  );
   const monitorPresentation = getThemePresentation(theme.id).monitor;
   const { state, dispatch } = useApp();
   const { openApps = [], windowGroups = [] } = state;
@@ -261,12 +272,7 @@ export default function Monitor() {
 
   const storageDetail =
     storageState.status === 'ready'
-      ? t(
-          storageState.fileCount === 1
-            ? 'monitor.fileCountOne'
-            : 'monitor.fileCountOther',
-          { count: storageState.fileCount },
-        )
+      ? formatCount('monitor.fileCount', storageState.fileCount)
       : t('monitor.storageFromWorkspace');
 
   const heapValue = heapMemory.supported
@@ -280,19 +286,11 @@ export default function Monitor() {
       })
     : t('monitor.heapUnsupported');
 
-  const groupsCountText = t(
-    windowGroups.length === 1
-      ? 'monitor.groupCountOne'
-      : 'monitor.groupCountOther',
-    { count: windowGroups.length },
+  const groupsCountText = formatCount(
+    'monitor.groupCount',
+    windowGroups.length,
   );
-
-  const processCountText = t(
-    openApps.length === 1
-      ? 'monitor.processCountOne'
-      : 'monitor.processCountOther',
-    { count: openApps.length },
-  );
+  const processCountText = formatCount('monitor.processCount', openApps.length);
 
   const heapSeries = history
     .map((point) => point.heapPercent)

@@ -7,6 +7,7 @@
 import {
   DEFAULT_LOCALE,
   LOCALES,
+  createCountFormatter,
   dirFor,
   localeFromNavigator,
   messagesFor,
@@ -14,6 +15,7 @@ import {
   translate,
 } from '@/lib/i18n';
 import en from '@/locales/en.json';
+import arMonitor from './fixtures/ar-monitor.json';
 
 const flatten = (obj, prefix = '') =>
   Object.entries(obj).flatMap(([key, value]) =>
@@ -22,12 +24,36 @@ const flatten = (obj, prefix = '') =>
       : [`${prefix}${key}`],
   );
 
+// Require every English key. Only allow extra plural categories for a
+// locale that uses them and a key with an existing One/Other pair.
+const enKeys = flatten(en).sort();
+function isExtraPlural(key, locale) {
+  const match = key.match(/^(.+)(Zero|Two|Few|Many)$/);
+  if (!match) return false;
+  const [, base, suffix] = match;
+  return (
+    enKeys.includes(base + 'One') &&
+    enKeys.includes(base + 'Other') &&
+    new Intl.PluralRules(locale)
+      .resolvedOptions()
+      .pluralCategories.includes(suffix.toLowerCase())
+  );
+}
+
 describe('locale files', () => {
-  it('every shipped locale has exactly the same keys as en.json', () => {
-    const enKeys = flatten(en).sort();
+  it('keeps English key parity apart from valid locale-specific plurals', () => {
     for (const locale of LOCALES) {
-      expect(flatten(locale.messages).sort()).toEqual(enKeys);
+      const keys = flatten(locale.messages).filter(
+        (key) => !isExtraPlural(key, locale.id),
+      );
+      expect(keys.sort()).toEqual(enKeys);
     }
+  });
+
+  it('rejects unsupported categories and unrelated extra keys', () => {
+    expect(isExtraPlural('monitor.fileCountTwo', 'ar')).toBe(true);
+    expect(isExtraPlural('monitor.fileCountTwo', 'de')).toBe(false);
+    expect(isExtraPlural('monitor.typoFew', 'ar')).toBe(false);
   });
 
   it('has no empty translations anywhere', () => {
@@ -277,5 +303,42 @@ describe('I18nProvider device-only fallback', () => {
       </I18nProvider>,
     );
     expect(screen.getByTestId('locale').textContent).toBe('de');
+  });
+});
+
+describe('createCountFormatter', () => {
+  const countLabel = (locale, messages) =>
+    createCountFormatter(locale, (key, vars) =>
+      translate(messages, en, key, vars),
+    );
+
+  it.each([
+    [0, 'لا ملفات في مساحة العمل'],
+    [1, 'ملف واحد في مساحة العمل'],
+    [2, 'ملفان في مساحة العمل'],
+    [3, '# ملفات في مساحة العمل'],
+    [11, '# ملفًا في مساحة العمل'],
+    [100, '# ملف في مساحة العمل'],
+    [103, '# ملفات في مساحة العمل'],
+  ])('renders the Arabic form for %i files', (count, expected) => {
+    const format = countLabel('ar-EG', arMonitor);
+    expect(format('monitor.fileCount', count)).toBe(
+      expected.replace('#', new Intl.NumberFormat('ar-EG').format(count)),
+    );
+  });
+
+  it('uses the local Other form if a specific category is absent', () => {
+    const format = countLabel('ar', {
+      monitor: { fileCountOther: 'عدد الملفات: {{count}}' },
+    });
+    expect(format('monitor.fileCount', 2)).toBe(
+      'عدد الملفات: ' + new Intl.NumberFormat('ar').format(2),
+    );
+  });
+
+  it('uses the active locale for large numbers and preserves translated labels', () => {
+    const format = countLabel('de', messagesFor('de'));
+    expect(format('monitor.processCount', 1234)).toBe('1.234 Prozesse');
+    expect(format('monitor.processCount', 1)).toBe('1 Prozess');
   });
 });

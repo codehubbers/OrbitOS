@@ -97,3 +97,20 @@ export function messagesFor(localeId) {
 export function dirFor(localeId) {
   return (LOCALES.find((l) => l.id === localeId) || LOCALES[0]).dir;
 }
+
+// Count keys use a CLDR suffix (e.g. fileCountTwo). Keep the existing
+// Other translation when a locale doesn't supply a more specific form.
+export function createCountFormatter(locale, t) {
+  const rules = new Intl.PluralRules(locale);
+  const numbers = new Intl.NumberFormat(locale);
+  return (key, count) => {
+    const category = rules.select(count);
+    const suffix = category[0].toUpperCase() + category.slice(1);
+    const selected = key + suffix;
+    const vars = { count: numbers.format(count) };
+    const label = t(selected, vars);
+    return label === selected && category !== 'other'
+      ? t(key + 'Other', vars)
+      : label;
+  };
+}

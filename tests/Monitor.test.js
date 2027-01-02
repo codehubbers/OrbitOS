@@ -16,10 +16,13 @@ const mockDispatch = jest.fn();
 jest.mock('@/context/I18nContext', () => ({
   useI18n: () => {
     const { messagesFor, translate } = jest.requireActual('@/lib/i18n');
+    const messages =
+      mockLocale === 'ar'
+        ? require('./fixtures/ar-monitor.json')
+        : messagesFor(mockLocale);
     return {
       locale: mockLocale,
-      t: (key, vars) =>
-        translate(messagesFor(mockLocale), messagesFor('en'), key, vars),
+      t: (key, vars) => translate(messages, messagesFor('en'), key, vars),
     };
   },
 }));
@@ -260,6 +263,24 @@ describe('Monitor', () => {
       type: 'CLOSE_APP',
       payload: 'browser',
     });
+  });
+
+  it('renders Arabic dual, few and zero forms together', async () => {
+    mockLocale = 'ar';
+    mockWindowGroups = [{}, {}, {}];
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ files: [{ size: 1 }, { size: 2 }] }),
+    });
+
+    render(<Monitor />);
+    expect(await screen.findByText('ملفان في مساحة العمل')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `${new Intl.NumberFormat('ar').format(3)} مجموعات نوافذ`,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('لا عمليات')).toHaveLength(2);
   });
 
   it('renders localized UI, plural counts, and app names in another locale', () => {
