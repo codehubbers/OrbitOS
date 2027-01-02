@@ -508,6 +508,26 @@
       "termsRequired": "你必須接受條款及細則",
       "submit": "建立帳戶",
       "submitting": "建立緊帳戶..."
+    },
+    "forgotPassword": {
+      "title": "唔記得密碼？",
+      "requestSubtitle": "輸入您註冊嘅電郵，我哋會寄畀您重置碼。",
+      "resetSubtitle": "輸入電郵入面嘅重置碼，再揀個新密碼。",
+      "sent": "如果呢個電郵有帳戶，重置碼已經寄出。",
+      "devCode": "開發碼（未設定電郵）：",
+      "tokenLabel": "重置碼",
+      "tokenPlaceholder": "黐貼電郵入面嘅重置碼",
+      "tokenRequired": "重置碼係必填",
+      "newPasswordLabel": "新密碼",
+      "sendCode": "寄出重置碼",
+      "sendNewCode": "寄個新碼",
+      "sending": "寄緊...",
+      "resetPassword": "重置密碼",
+      "resetting": "重置緊...",
+      "requestFailed": "寄唔到重置碼，再試下啦。",
+      "resetFailed": "密碼重置唔到，再試下啦。",
+      "success": "密碼已經重置，而家可以用新密碼登入。",
+      "backToLogin": "返去登入"
     }
   }
 }

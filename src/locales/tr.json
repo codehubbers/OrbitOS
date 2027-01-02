@@ -508,6 +508,26 @@
       "termsRequired": "Şartları ve koşulları kabul etmelisiniz",
       "submit": "Hesap Oluştur",
       "submitting": "Hesap oluşturuluyor..."
+    },
+    "forgotPassword": {
+      "title": "Parolanızı mı unuttunuz?",
+      "requestSubtitle": "Kayıtlı e-postanızı girin, size bir sıfırlama kodu gönderelim.",
+      "resetSubtitle": "E-postanızdaki sıfırlama kodunu girin ve yeni bir parola seçin.",
+      "sent": "Bu e-postayla bir hesap varsa sıfırlama kodu gönderildi.",
+      "devCode": "Geliştirme kodu (e-posta yapılandırılmadı):",
+      "tokenLabel": "Sıfırlama kodu",
+      "tokenPlaceholder": "E-postanızdaki kodu yapıştırın",
+      "tokenRequired": "Sıfırlama kodu gerekli",
+      "newPasswordLabel": "Yeni parola",
+      "sendCode": "Kodu gönder",
+      "sendNewCode": "Yeni kod gönder",
+      "sending": "Gönderiliyor...",
+      "resetPassword": "Parolayı sıfırla",
+      "resetting": "Sıfırlanıyor...",
+      "requestFailed": "Kod gönderilemedi. Tekrar deneyin.",
+      "resetFailed": "Parolanız sıfırlanamadı. Tekrar deneyin.",
+      "success": "Parolanız sıfırlandı. Artık onunla giriş yapabilirsiniz.",
+      "backToLogin": "Girişe dön"
     }
   }
 }

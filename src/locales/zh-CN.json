@@ -508,6 +508,26 @@
       "termsRequired": "你必须接受条款和条件",
       "submit": "创建账号",
       "submitting": "正在创建账号..."
+    },
+    "forgotPassword": {
+      "title": "忘记密码？",
+      "requestSubtitle": "输入您注册的邮箱，我们将发送重置验证码。",
+      "resetSubtitle": "输入邮件中的重置验证码并设置新密码。",
+      "sent": "如果该邮箱有账户，重置验证码已发送。",
+      "devCode": "开发验证码（未配置邮件）：",
+      "tokenLabel": "重置验证码",
+      "tokenPlaceholder": "粘贴邮件中的重置验证码",
+      "tokenRequired": "重置验证码为必填",
+      "newPasswordLabel": "新密码",
+      "sendCode": "发送验证码",
+      "sendNewCode": "发送新验证码",
+      "sending": "发送中...",
+      "resetPassword": "重置密码",
+      "resetting": "重置中...",
+      "requestFailed": "验证码发送失败，请重试。",
+      "resetFailed": "密码重置失败，请重试。",
+      "success": "密码已重置，现在可以使用新密码登录。",
+      "backToLogin": "返回登录"
     }
   }
 }

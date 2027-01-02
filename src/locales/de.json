@@ -508,6 +508,26 @@
       "termsRequired": "Du musst die Nutzungsbedingungen akzeptieren",
       "submit": "Konto erstellen",
       "submitting": "Konto wird erstellt..."
+    },
+    "forgotPassword": {
+      "title": "Passwort vergessen?",
+      "requestSubtitle": "Geben Sie die registrierte E-Mail-Adresse ein, und wir senden Ihnen einen Reset-Code.",
+      "resetSubtitle": "Geben Sie den Reset-Code aus Ihrer E-Mail ein und wählen Sie ein neues Passwort.",
+      "sent": "Falls ein Konto mit dieser E-Mail existiert, wurde ein Reset-Code gesendet.",
+      "devCode": "Entwicklungscode (keine E-Mail konfiguriert):",
+      "tokenLabel": "Reset-Code",
+      "tokenPlaceholder": "Reset-Code aus Ihrer E-Mail einfügen",
+      "tokenRequired": "Reset-Code ist erforderlich",
+      "newPasswordLabel": "Neues Passwort",
+      "sendCode": "Reset-Code senden",
+      "sendNewCode": "Neuen Code senden",
+      "sending": "Wird gesendet...",
+      "resetPassword": "Passwort zurücksetzen",
+      "resetting": "Wird zurückgesetzt...",
+      "requestFailed": "Reset-Code konnte nicht gesendet werden. Versuchen Sie es erneut.",
+      "resetFailed": "Ihr Passwort konnte nicht zurückgesetzt werden. Versuchen Sie es erneut.",
+      "success": "Ihr Passwort wurde zurückgesetzt. Sie können sich jetzt damit anmelden.",
+      "backToLogin": "Zurück zur Anmeldung"
     }
   }
 }
