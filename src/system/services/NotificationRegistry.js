@@ -1,9 +1,18 @@
 // src/system/services/NotificationRegistry.js
-import { createContext, useContext, useState, useRef, useEffect } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+} from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
 const NotificationContext = createContext();
 const HISTORY_LIMIT = 100;
+const MAX_VISIBLE_TOASTS = 5;
+const bypassesDnd = (toast) => toast.persistent || Boolean(toast.action);
 
 function readHistory(key) {
   if (!key || typeof window === 'undefined') return [];
@@ -111,11 +120,39 @@ export const NotificationProvider = ({ children, accountId }) => {
   const { history, record, markAsRead, dismissHistory, clearHistory } =
     useNotificationHistory(accountId);
   const [dndState, setDndState] = useState({ accountId: null, enabled: false });
+  const [toastState, setToastState] = useState({
+    accountId,
+    notifications: [],
+    queue: [],
+  });
   const dndKey = accountId ? `orbitos:notification-dnd:${accountId}` : null;
   const dndRef = useRef(false);
   const activeAccount = useRef(accountId);
   activeAccount.current = accountId;
   const doNotDisturb = dndState.accountId === accountId && dndState.enabled;
+
+  const applyDnd = useCallback(
+    (enabled) => {
+      dndRef.current = enabled;
+      setDndState({ accountId, enabled });
+      if (!enabled) return;
+
+      // Drop ordinary toasts from both lists without changing history.
+      // Fill freed slots with waiting actions and persistent notices in order.
+      setToastState((current) => {
+        if (current.accountId !== accountId) return current;
+        const kept = [...current.notifications, ...current.queue].filter(
+          bypassesDnd,
+        );
+        return {
+          accountId,
+          notifications: kept.slice(0, MAX_VISIBLE_TOASTS),
+          queue: kept.slice(MAX_VISIBLE_TOASTS),
+        };
+      });
+    },
+    [accountId],
+  );
 
   useEffect(() => {
     const sync = () => {
@@ -125,8 +162,7 @@ export const NotificationProvider = ({ children, accountId }) => {
       } catch {
         // Storage may be unavailable.
       }
-      dndRef.current = enabled;
-      setDndState({ accountId, enabled });
+      applyDnd(enabled);
     };
     sync();
     const onStorage = (event) => {
@@ -134,23 +170,17 @@ export const NotificationProvider = ({ children, accountId }) => {
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [accountId, dndKey]);
+  }, [applyDnd, dndKey]);
 
   const setDoNotDisturb = (enabled) => {
     if (activeAccount.current !== accountId) return;
-    dndRef.current = enabled;
-    setDndState({ accountId, enabled });
+    applyDnd(enabled);
     try {
       if (dndKey) localStorage.setItem(dndKey, String(enabled));
     } catch {
       // Keep the setting in memory when storage is unavailable.
     }
   };
-  const [toastState, setToastState] = useState({
-    accountId,
-    notifications: [],
-    queue: [],
-  });
   useEffect(() => {
     setToastState((current) =>
       current.accountId === accountId
@@ -198,15 +228,14 @@ export const NotificationProvider = ({ children, accountId }) => {
       });
     }
 
-    if (dndRef.current && !notification.persistent && !notification.action)
-      return;
+    if (dndRef.current && !bypassesDnd(notification)) return;
 
     setToastState((current) => {
       const { notifications, queue } =
         current.accountId === accountId
           ? current
           : { notifications: [], queue: [] };
-      if (notifications.length < 5) {
+      if (notifications.length < MAX_VISIBLE_TOASTS) {
         return {
           accountId,
           notifications: [...notifications, notification],

@@ -265,6 +265,74 @@ describe('notification review regressions', () => {
     expect(action).toHaveBeenCalledTimes(1);
   });
 
+  test('enabling DND clears ordinary toasts and brings queued actions forward', () => {
+    render(view('alice'));
+    const reload = jest.fn();
+    act(() => {
+      for (let i = 0; i < 5; i += 1) controls.showNotification(`Visible ${i}`);
+      controls.showNotification('Waiting');
+      controls.showNotification('Pinned', 'info', 0, { persistent: true });
+      controls.showNotification('Update ready', 'info', 5000, {
+        action: { label: 'Reload', onClick: reload },
+      });
+    });
+    expect(screen.queryByText('Update ready')).not.toBeInTheDocument();
+    expect(controls.unreadCount).toBe(8);
+    const history = controls.history;
+
+    act(() => controls.setDoNotDisturb(true));
+    expect(screen.queryAllByText(/^Visible /)).toHaveLength(0);
+    expect(screen.getByText('Pinned')).toBeInTheDocument();
+    expect(screen.getByText('Update ready')).toBeInTheDocument();
+    expect(controls.history).toEqual(history);
+    expect(controls.unreadCount).toBe(8);
+
+    act(() => controls.setDoNotDisturb(false));
+    expect(screen.queryByText('Waiting')).not.toBeInTheDocument();
+    expect(screen.queryAllByText(/^Visible /)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  test('remote DND skips queued ordinary toasts and keeps the five-slot FIFO', () => {
+    jest.useFakeTimers();
+    try {
+      render(view('alice'));
+      const pin = (message) =>
+        controls.showNotification(message, 'info', 0, { persistent: true });
+      act(() => {
+        for (let i = 0; i < 5; i += 1) pin(`Pinned ${i}`);
+        controls.showNotification('Waiting');
+        pin('Next');
+        pin('Last');
+      });
+      const dndKey = 'orbitos:notification-dnd:alice';
+      localStorage.setItem(dndKey, 'true');
+      act(() =>
+        window.dispatchEvent(new StorageEvent('storage', { key: dndKey })),
+      );
+      expect(controls.doNotDisturb).toBe(true);
+      expect(screen.queryByText('Next')).not.toBeInTheDocument();
+
+      const dismissFirst = () => {
+        fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]);
+        act(() => jest.advanceTimersByTime(350));
+      };
+      dismissFirst();
+      expect(screen.queryByText('Waiting')).not.toBeInTheDocument();
+      expect(screen.getByText('Next')).toBeInTheDocument();
+      expect(screen.queryByText('Last')).not.toBeInTheDocument();
+      dismissFirst();
+      expect(screen.getByText('Last')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(
+        5,
+      );
+      expect(controls.unreadCount).toBe(8);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test('isolates DND and visible toasts across accounts and remounts', () => {
     const { rerender, unmount } = render(view('alice'));
     act(() => controls.showNotification('Private message'));
