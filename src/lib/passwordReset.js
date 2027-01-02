@@ -12,14 +12,15 @@ export const hashResetToken = (token) =>
   crypto.createHash('sha256').update(token).digest('hex');
 
 /**
- * The link emailed to the user. ORBITOS_APP_URL wins when set (correct
- * behind proxies); otherwise the request's own host is used, which is
- * what a self-hosted instance served directly would want.
+ * The link emailed to the user, built only from ORBITOS_APP_URL.
+ *
+ * Never derive it from the request: X-Forwarded-Host/Host are
+ * client-controlled, so a forged request could email the victim a
+ * link to an attacker's site carrying the real reset code. When
+ * ORBITOS_APP_URL is unset there is no link and the email carries
+ * just the code, which the user types into the app themselves.
  */
-export const resetUrlFor = (req, token) => {
-  const configured = process.env.ORBITOS_APP_URL?.replace(/\/$/, '');
-  if (configured) return `${configured}/auth?resetToken=${token}`;
-  const proto = req.headers['x-forwarded-proto']?.split(',')[0] || 'http';
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return host ? `${proto}://${host}/auth?resetToken=${token}` : null;
+export const resetUrlFor = (token) => {
+  const configured = process.env.ORBITOS_APP_URL?.trim().replace(/\/+$/, '');
+  return configured ? `${configured}/auth?resetToken=${token}` : null;
 };

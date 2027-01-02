@@ -173,7 +173,13 @@ export default function Auth() {
               key="forgot"
               theme={theme}
               initialToken={initialResetToken}
-              onBack={() => setStep('login')}
+              onBack={() => {
+                // Forget any code that arrived in the URL: an expired
+                // link must not reopen the reset step with the dead
+                // code when the user next taps "Forgot password?".
+                setInitialResetToken('');
+                setStep('login');
+              }}
             />
           )}
 

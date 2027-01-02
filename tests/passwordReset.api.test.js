@@ -1,13 +1,16 @@
 // Forgot password: request a reset code by email, then set a new
 // password with it. The login screen's "Forgot password?" button used
 // to do nothing.
-import forgotPassword from '@/pages/api/auth/forgot-password';
+import forgotPassword, {
+  FORGOT_PASSWORD_EMAIL_LIMIT,
+} from '@/pages/api/auth/forgot-password';
 import resetPassword from '@/pages/api/auth/reset-password';
-import { hashResetToken } from '@/lib/passwordReset';
+import { hashResetToken, resetUrlFor } from '@/lib/passwordReset';
 
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@/lib/mailer', () => ({
   sendPasswordResetEmail: jest.fn(async () => true),
+  isSmtpConfigured: jest.fn(() => true),
 }));
 jest.mock('@/models/User', () => ({
   __esModule: true,
@@ -17,18 +20,22 @@ jest.mock('@/models/User', () => ({
 const User = jest.requireMock('@/models/User').default;
 const mailer = jest.requireMock('@/lib/mailer');
 
-const KNOWN_EMAIL = 'ada@example.com';
 const TOKEN = 'a'.repeat(64);
 
 let ipCounter = 0;
-// Each test gets its own IP so rate-limit buckets don't leak between tests.
+// Each test gets its own IP and its own email, so neither the per-IP nor
+// the per-email rate-limit buckets leak between tests.
 const freshIp = () => `198.51.101.${++ipCounter}`;
+const freshEmail = () => `ada${++ipCounter}@example.com`;
 
-function request(body, { ip = freshIp(), method = 'POST' } = {}) {
+function request(
+  body,
+  { ip = freshIp(), method = 'POST', headers = { host: 'example.test' } } = {},
+) {
   return {
     method,
     body,
-    headers: { host: 'example.test' },
+    headers,
     socket: { remoteAddress: ip },
   };
 }
@@ -69,7 +76,7 @@ const asQuery = (value) => ({
 function storedUser(overrides = {}) {
   return {
     _id: 'user-1',
-    email: KNOWN_EMAIL,
+    email: freshEmail(),
     isActive: true,
     passwordHash: 'hashed-old',
     passwordChangedAt: null,
@@ -89,6 +96,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'info').mockImplementation(() => {});
+  mailer.isSmtpConfigured.mockReturnValue(true);
+  delete process.env.ORBITOS_APP_URL;
   user = storedUser();
   users = [user];
   User.findOne.mockImplementation((filter) =>
@@ -108,19 +117,22 @@ beforeEach(() => {
 
 afterEach(() => {
   process.env.NODE_ENV = 'test';
+  delete process.env.ORBITOS_APP_URL;
+  mailer.isSmtpConfigured.mockReturnValue(true);
 });
 
 describe('POST /api/auth/forgot-password', () => {
   it('stores only the hash of the emailed code, with an expiry', async () => {
+    process.env.ORBITOS_APP_URL = 'https://orbitos.example/';
     const before = Date.now();
-    const res = await call(forgotPassword, request({ email: KNOWN_EMAIL }));
+    const res = await call(forgotPassword, request({ email: user.email }));
 
     expect(res.statusCode).toBe(200);
     expect(mailer.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
     const [to, token, url] = mailer.sendPasswordResetEmail.mock.calls[0];
-    expect(to).toBe(KNOWN_EMAIL);
+    expect(to).toBe(user.email);
     expect(token).toMatch(/^[a-f0-9]{64}$/);
-    expect(url).toContain(`/auth?resetToken=${token}`);
+    expect(url).toBe(`https://orbitos.example/auth?resetToken=${token}`);
     // The raw code never lands in the database.
     expect(user.passwordResetTokenHash).toBe(hashResetToken(token));
     expect(user.passwordResetTokenHash).not.toBe(token);
@@ -146,7 +158,7 @@ describe('POST /api/auth/forgot-password', () => {
 
   it('treats a deactivated account like an unknown email', async () => {
     user.isActive = false;
-    const res = await call(forgotPassword, request({ email: KNOWN_EMAIL }));
+    const res = await call(forgotPassword, request({ email: user.email }));
 
     expect(res.statusCode).toBe(200);
     expect(mailer.sendPasswordResetEmail).not.toHaveBeenCalled();
@@ -154,7 +166,7 @@ describe('POST /api/auth/forgot-password', () => {
 
   it('hands the code back in development only', async () => {
     process.env.NODE_ENV = 'development';
-    const res = await call(forgotPassword, request({ email: KNOWN_EMAIL }));
+    const res = await call(forgotPassword, request({ email: user.email }));
 
     expect(res.statusCode).toBe(200);
     const [, token] = mailer.sendPasswordResetEmail.mock.calls[0];
@@ -171,9 +183,101 @@ describe('POST /api/auth/forgot-password', () => {
   it('rejects non-POST methods', async () => {
     const res = await call(
       forgotPassword,
-      request({ email: KNOWN_EMAIL }, { method: 'GET' }),
+      request({ email: user.email }, { method: 'GET' }),
     );
     expect(res.statusCode).toBe(405);
+  });
+
+  it('never builds the emailed link from request headers', async () => {
+    // No ORBITOS_APP_URL: even a forged X-Forwarded-Host must not put
+    // the real code on an attacker's site. The email carries only the
+    // code (null link).
+    const res = await call(
+      forgotPassword,
+      request(
+        { email: user.email },
+        {
+          headers: {
+            host: 'example.test',
+            'x-forwarded-host': 'evil.example',
+            'x-forwarded-proto': 'https',
+          },
+        },
+      ),
+    );
+
+    expect(res.statusCode).toBe(200);
+    const [, , url] = mailer.sendPasswordResetEmail.mock.calls[0];
+    expect(url).toBeNull();
+  });
+
+  it('refuses in production when SMTP is not configured, for every email', async () => {
+    process.env.NODE_ENV = 'production';
+    mailer.isSmtpConfigured.mockReturnValue(false);
+
+    const known = await call(forgotPassword, request({ email: user.email }));
+    const unknown = await call(
+      forgotPassword,
+      request({ email: freshEmail() }),
+    );
+
+    expect(known.statusCode).toBe(503);
+    expect(unknown.statusCode).toBe(503);
+    expect(unknown.body).toEqual(known.body);
+    expect(known.body.error).toMatch(/not available/);
+    // No code is minted, stored, mailed or handed back.
+    expect(mailer.sendPasswordResetEmail).not.toHaveBeenCalled();
+    expect(user.passwordResetTokenHash).toBeNull();
+    expect(user.save).not.toHaveBeenCalled();
+    expect(known.body.devResetToken).toBeUndefined();
+  });
+
+  it('does not wait for the mail server before answering', async () => {
+    let finishMail;
+    mailer.sendPasswordResetEmail.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishMail = resolve;
+        }),
+    );
+
+    const res = await call(forgotPassword, request({ email: user.email }));
+
+    // The response landed while the (unfinished) send is still pending,
+    // so mail latency cannot reveal whether the account exists.
+    expect(res.statusCode).toBe(200);
+    expect(res.body.message).toMatch(/password reset/);
+    finishMail(true);
+  });
+
+  it('caps requests per email across different IPs', async () => {
+    for (let i = 0; i < FORGOT_PASSWORD_EMAIL_LIMIT.max; i++) {
+      const res = await call(forgotPassword, request({ email: user.email }));
+      expect(res.statusCode).toBe(200);
+    }
+    expect(mailer.sendPasswordResetEmail).toHaveBeenCalledTimes(
+      FORGOT_PASSWORD_EMAIL_LIMIT.max,
+    );
+
+    const blocked = await call(forgotPassword, request({ email: user.email }));
+    expect(blocked.statusCode).toBe(429);
+    expect(mailer.sendPasswordResetEmail).toHaveBeenCalledTimes(
+      FORGOT_PASSWORD_EMAIL_LIMIT.max,
+    );
+  });
+});
+
+describe('resetUrlFor', () => {
+  it('returns null when ORBITOS_APP_URL is unset', () => {
+    delete process.env.ORBITOS_APP_URL;
+    expect(resetUrlFor(TOKEN)).toBeNull();
+  });
+
+  it('builds the link only from ORBITOS_APP_URL', () => {
+    process.env.ORBITOS_APP_URL = 'https://orbitos.example///';
+    expect(resetUrlFor(TOKEN)).toBe(
+      `https://orbitos.example/auth?resetToken=${TOKEN}`,
+    );
   });
 });
 

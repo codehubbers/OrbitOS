@@ -112,6 +112,17 @@ export default function ForgotPasswordForm({
     }
   };
 
+  // Back to the email step with a clean slate, for an expired or
+  // mistyped code: the old code is dropped, never retried.
+  const handleSendNewCode = () => {
+    setStep('request');
+    setToken('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setDevCode('');
+    setErrors({});
+  };
+
   // One border state per field, so two states can never compete in the
   // compiled stylesheet: 'error' | 'success' | 'neutral'.
   const inputClass = (state = 'neutral') =>
@@ -364,6 +375,14 @@ export default function ForgotPasswordForm({
               t('auth.forgotPassword.resetPassword'),
               t('auth.forgotPassword.resetting'),
             )}
+
+            <button
+              type="button"
+              onClick={handleSendNewCode}
+              className="w-full text-sm text-[color:var(--auth-link)] transition-colors hover:text-[color:var(--auth-heading)]"
+            >
+              {t('auth.forgotPassword.sendNewCode')}
+            </button>
           </form>
         )}
       </div>
